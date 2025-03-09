@@ -6,47 +6,6 @@ from PyQt5.QtQuick import QQuickView, QQuickItem
 from PyQt5.QtQml import QQmlComponent, QQmlEngine, QQmlApplicationEngine
 from PyQt5.QtCore import Qt
 
-class MapLayer(QObject):
-    def __init__(self, map_object):
-        super().__init__()
-        self.map_object = map_object
-
-    @pyqtSlot(float, float)
-    def add_marker(self, latitude, longitude):
-        print("in add_marker")
-        map_item = self.map_object.findChild(QQuickItem, "map")
-        if map_item:
-            # marker = QQuickItem(map_item)
-            # marker.setWidth(100)
-            # marker.setHeight(100)
-            # marker.setPosition(QPointF(latitude, longitude))
-            # marker.setVisible(True)
-            # marker.setOpacity(1.0)
-            # marker.setRotation(0)
-            # marker.setScale(1.0)
-            # marker.setParentItem(map_item)
-
-            engine = QQmlEngine()
-            component = QQmlComponent(engine)
-            component.setData(b"""
-                import QtQuick 2.15
-                Rectangle {
-                    width: 100
-                    height: 100
-                    color: "red"
-                    border.color: "black"
-                    border.width: 10
-                }
-            """, QUrl())
-            marker = component.create()
-            if marker:
-                marker.setParentItem(map_item)
-                # marker.setProperty('x', 0)
-                # marker.setProperty('y', 0)
-                marker.setVisible(True)
-            else:
-                print("error: " + component.errors())
-
 
 class MarkerModel(QtCore.QAbstractListModel):
     PositionRole, SourceRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 2)
@@ -69,6 +28,7 @@ class MarkerModel(QtCore.QAbstractListModel):
     def roleNames(self):
         return {MarkerModel.PositionRole: b"position_marker", MarkerModel.SourceRole: b"source_marker"}
 
+    @pyqtSlot(float, float)
     def appendMarker(self, marker):
         self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
         self._markers.append(marker)
@@ -122,8 +82,8 @@ class MainWindow(QMainWindow):
 
         # Expose the MapLayer object to QML
         # self.map_layer = MapLayer(self.map_view.rootObject())
-        self.map_layer = MapLayer(self.map_view)
-        self.map_view.rootContext().setContextProperty("mapLayer", self.map_layer)
+        # self.map_layer = MapLayer(self.map_view)
+        # self.map_view.rootContext().setContextProperty("mapLayer", self.map_layer)
 
         # test
         # self.add_marker(44.951, -93.192)
@@ -145,9 +105,8 @@ class MainWindow(QMainWindow):
         # Example parsing: simply display the content in the text area
         self.text_area.setPlainText(content)
         
-        # Example: Add markers to the map
-        self.add_marker(37.7749, -122.4194)  # Add a marker at San Francisco
-        self.add_marker(34.0522, -118.2437)  # Add a marker at Los Angeles
+        # Add markers to the map
+       
 
     def add_marker(self, latitude, longitude):
         self.map_layer.add_marker(latitude, longitude)
