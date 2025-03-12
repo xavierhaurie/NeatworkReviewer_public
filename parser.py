@@ -10,6 +10,9 @@ class Node:
         self.height = float(parsed_elements[1])
         self.delta_x = float(parsed_elements[2])
         self.delta_y = float(parsed_elements[3])
+        self.field_5 = float(parsed_elements[4])
+        self.field_6 = float(parsed_elements[5])
+        self.field_7 = int(parsed_elements[6])
 
 class Pipe:
     def __init__(self, parsed_elements):    
@@ -19,6 +22,10 @@ class Pipe:
         self.dest = parsed_elements[1]
         self.length = float(parsed_elements[2])
         self.diameter = float(parsed_elements[3])
+        self.field_5 = (parsed_elements[4])
+        self.field_6 = float(parsed_elements[5])
+        self.field_7 = int(parsed_elements[6])
+        self.field_8 = parsed_elements[7]
 
 class DefaultProperty:
     def __init__(self, parsed_elements):    
@@ -33,6 +40,7 @@ class LoadFactor:
             raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a load factor)")
         self.name = parsed_elements[0]
         self.value = float(parsed_elements[1])
+        self.field_3 = int(parsed_elements[2])
 
 class Diameter:
     def __init__(self, parsed_elements):    
@@ -42,18 +50,95 @@ class Diameter:
         self.name2 = parsed_elements[1]
         self.value1 = float(parsed_elements[2])
         self.value2 = float(parsed_elements[3])
-
+        self.field_5 = float(parsed_elements[4])
+        self.field_6 = float(parsed_elements[5])
+        self.field_7 = int(parsed_elements[6])
+        self.field_8 = float(parsed_elements[7])
+        self.field_9 = parsed_elements[8]
 
 class Orifice:
-    def __init__(self, parsed_elements):    
-        if len(parsed_elements) < 4:
-            raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should beat least 4 for an orifice)")
-        self.name = parsed_elements[0]
-        try:
-            self.value = float(parsed_elements[1]) 
-        except ValueError as e:
-            self.value = parsed_elements[1]
+    def __init__(self, parsed_elements): 
 
+        self.field_1 = parsed_elements[0]
+
+        if (self.field_1 == 'Global average'):
+            
+            if len(parsed_elements) != 10:
+                raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 10 for a global average orifice)")
+            
+            self.field_2 = parsed_elements[1]
+            if self.field_2 != '-':
+                raise Exception(f"Expected '-' in field 2 of global average orifice, got {self.field_2}")
+            
+            self.field_3 = parsed_elements[2]
+            if parsed_elements[2] != '-':
+                raise Exception(f"Expected '-' in field 3 of global average orifice, got {self.field_3}")
+            
+            self.field_4 = float(parsed_elements[3])
+
+            self.field_5 = parsed_elements[4]
+            if parsed_elements[2] != '-':
+                raise Exception(f"Expected '-' in field 3 of global average orifice, got {self.field_5}")
+
+            self.field_6 = parsed_elements[5]
+            if parsed_elements[2] != '-':
+                raise Exception(f"Expected '?' in field 6 of global average orifice, got {self.field_6}")
+
+            self.field_7 = float(parsed_elements[6])
+
+            self.field_8 = float(parsed_elements[7])
+
+            self.field_9 = int(parsed_elements[8])
+
+            self.field_10 = int(parsed_elements[9])
+            
+        elif '->' in self.field_1:
+
+            if len(parsed_elements) != 5:
+                raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 5 for an orifice starting with 'x -> y')")
+            
+            self.field_1 = parsed_elements[0]
+            self.field_2 = int(parsed_elements[1])
+            self.field_3 = float(parsed_elements[2])
+            self.field_4 = float(parsed_elements[3])
+            self.field_5 = int(parsed_elements[4])      
+
+        else:
+
+            if len(parsed_elements) != 11 and len(parsed_elements) != 10 and len(parsed_elements) != 4:
+                raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 4 or 10 for an orifice)")
+
+            if (len(parsed_elements) == 11):
+                self.field_1 = parsed_elements[0]
+                self.field_2 = int(parsed_elements[1])
+                self.field_3 = float(parsed_elements[2])
+                self.field_4 = float(parsed_elements[3])
+                self.field_5 = float(parsed_elements[4])
+                self.field_6 = float(parsed_elements[5])
+                self.field_7 = float(parsed_elements[6])
+                self.field_8 = float(parsed_elements[7])
+                self.field_9 = float(parsed_elements[8])
+                self.field_10 = parsed_elements[9]
+                self.field_11 = parsed_elements[10]
+
+            elif (len(parsed_elements) == 10):
+                self.field_1 = parsed_elements[0]
+                self.field_2 = int(parsed_elements[1])
+                self.field_3 = float(parsed_elements[2])
+                self.field_4 = float(parsed_elements[3])
+                self.field_5 = float(parsed_elements[4])
+                self.field_6 = float(parsed_elements[5])
+                self.field_7 = float(parsed_elements[6])
+                self.field_8 = float(parsed_elements[7])
+                self.field_9 = float(parsed_elements[8])
+                self.field_10 = int(parsed_elements[9])
+                
+            else:
+                self.field_1 = parsed_elements[0]
+                self.field_2 = float(parsed_elements[1])
+                self.field_3 = float(parsed_elements[2])
+                self.field_4 = int(parsed_elements[3])
+            
 class Property:
     def __init__(self, parsed_elements):    
         if len(parsed_elements) != 3:
@@ -140,22 +225,37 @@ class Parser:
         str = ''
         str += '\n!Nodes'
         for node in self.nodes:
-            str += f"\n{node.name},{node.height},{node.delta_x},{node.delta_y}" 
+            str += f"\n{node.name},{node.height},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{node.field_7}" 
+        
         str += '\n!Pipes'
         for pipe in self.pipes:
-            str += f"\n{pipe.source},{pipe.dest},{pipe.length},{pipe.diameter}"
+            str += f"\n{pipe.source},{pipe.dest},{pipe.length},{pipe.diameter},{pipe.field_5},{pipe.field_6},{pipe.field_7},{pipe.field_8}"
+        
         str += '\n!Default Properties'
         for prop in self.default_properties:
             str += f"\n{prop.name},{prop.value}"
+        
         str += '\n!loadfactor'
         for factor in self.load_factor:
-            str += f"\n{factor.name},{factor.value}"
+            str += f"\n{factor.name},{factor.value},{factor.field_3}"
+        
         str += '\n!Diameters'
         for diameter in self.diameters:
-            str += f"\n{diameter.name1},{diameter.name2},{diameter.value1},{diameter.value1}"
+            str += f"\n{diameter.name1},{diameter.name2},{diameter.value1},{diameter.value1},{diameter.field_5},{diameter.field_6},{diameter.field_7},{diameter.field_8},{diameter.field_9}"
+        
         str += '\n!Orifices'
         for orifice in self.orifices:
-            str += f"\n{orifice.name},{orifice.value}"
+            if (orifice.field_1 == 'Global average'):
+                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10}"
+            elif ('->' in orifice.field_1):
+                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5}"
+            elif hasattr(orifice, 'field_11'):
+                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10},{orifice.field_11}"
+            elif hasattr(orifice, 'field_10'):
+                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10}"
+            else:
+                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4}"    
+        
         str += '\n!properties'
         for prop in self.properties:
             str += f"\n{prop.name},{prop.value1},{prop.value2}"
