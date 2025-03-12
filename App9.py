@@ -111,6 +111,9 @@ class MainWindow(QMainWindow):
         print("\nParsed data:")
         print(parser.to_string())
 
+        for node in parser.nodes:
+            self.add_marker(node.delta_x, node.delta_y)
+
     # delta_x and delta_y in meters
     def add_marker(self, delta_x, delta_y):
 
