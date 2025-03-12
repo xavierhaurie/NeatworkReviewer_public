@@ -5,7 +5,9 @@ from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QSp
 from PyQt5.QtQuick import QQuickView, QQuickItem
 from PyQt5.QtQml import QQmlComponent, QQmlEngine, QQmlApplicationEngine
 from PyQt5.QtCore import Qt
-
+from geopy import distance, Point
+from math import sqrt, atan2, degrees
+from parser import Parser
 
 class MarkerModel(QtCore.QAbstractListModel):
     PositionRole, SourceRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 2)
@@ -30,12 +32,17 @@ class MarkerModel(QtCore.QAbstractListModel):
 
     @pyqtSlot(float, float)
     def appendMarker(self, marker):
+
         self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
         self._markers.append(marker)
         self.endInsertRows()
 
 
 class MainWindow(QMainWindow):
+
+    ref_latitude = 44.951
+    ref_longitude = -93.192
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -46,7 +53,7 @@ class MainWindow(QMainWindow):
         menu_bar = self.menuBar()
         file_menu = menu_bar.addMenu("File")
         
-        open_action = QAction("Open", self)
+        open_action = QAction("Open .tpo, .dsg or .sim File", self)
         open_action.triggered.connect(self.open_file)
         file_menu.addAction(open_action)
         
@@ -67,9 +74,12 @@ class MainWindow(QMainWindow):
         splitter = QSplitter(Qt.Horizontal)
 
         # Create the QML map view
-        model = MarkerModel(self)
-        self.map_view = QQuickView()
-        self.map_view.rootContext().setContextProperty("markermodel", model)
+        self.model = MarkerModel(self)
+
+                        # self.map_view.rootContext().contextProperty("markermodel").appendMarker({"position": coord, "source": source})
+
+        self.map_view = QQuickView()        
+        self.map_view.rootContext().setContextProperty("markermodel", self.model)
         self.map_view.setSource(QUrl("main9.qml"))
         self.map_container = QWidget.createWindowContainer(self.map_view)
         splitter.addWidget(self.map_container)
@@ -80,36 +90,45 @@ class MainWindow(QMainWindow):
 
         layout.addWidget(splitter)
 
-        # Expose the MapLayer object to QML
-        # self.map_layer = MapLayer(self.map_view.rootObject())
-        # self.map_layer = MapLayer(self.map_view)
-        # self.map_view.rootContext().setContextProperty("mapLayer", self.map_layer)
-
         # test
-        # self.add_marker(44.951, -93.192)
-        u = "http://maps.gstatic.com/mapfiles/ridefinder-images/mm_20_red.png"
-        source = QtCore.QUrl(u)
-        coord = QtPositioning.QGeoCoordinate(44.951, -93.192)
-        model.appendMarker({"position": coord , "source": source})
-
+        self.add_marker(0.0, 0.0)
+        self.add_marker(100.0, 100.0)
 
     def open_file(self):
+        content = None
         options = QFileDialog.Options()
-        file_name, _ = QFileDialog.getOpenFileName(self, "Open NeatWork Topographic or Design File", "", "NeatWork Design or Topography Files (*.tpo *.dsg);;All Files (*)", options=options)
+        file_name, _ = QFileDialog.getOpenFileName(self, "Open NeatWork Topographic or Design File", "", "NeatWork Design or Topography Files (*.tpo *.dsg *.sim);;All Files (*)", options=options)
         if file_name:
             with open(file_name, 'r') as file:
                 content = file.read()
-                self.parse_content(content)
 
-    def parse_content(self, content):
         # Example parsing: simply display the content in the text area
         self.text_area.setPlainText(content)
         
-        # Add markers to the map
-       
+        # parse the data, for any file type (.tpo, .dsg, .sim)
+        parser = Parser(content, file_name.split('.')[-1])
+        parser.parse(content)
+        print("\nParsed data:")
+        print(parser.to_string())
 
-    def add_marker(self, latitude, longitude):
-        self.map_layer.add_marker(latitude, longitude)
+    # delta_x and delta_y in meters
+    def add_marker(self, delta_x, delta_y):
+
+        # This calculation ignores the fact that the earth is round (elipsoid, really)
+        original_point = Point(self.ref_latitude, self.ref_longitude)
+        d = sqrt(delta_x**2 + delta_y**2)
+        bearing = degrees(atan2(delta_y, delta_x))
+
+        dest_point = distance.distance(meters=d).destination(original_point, bearing)
+        dest_latitude = dest_point.latitude
+        dest_longitude = dest_point.longitude
+        dest_coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
+      
+        u = "http://maps.gstatic.com/mapfiles/ridefinder-images/mm_20_red.png"
+        source = QtCore.QUrl(u)
+
+        self.model.appendMarker({"position": dest_coord , "source": source})
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
