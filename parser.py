@@ -4,28 +4,32 @@ import re
 
 class Node:
     def __init__(self, parsed_elements):
-        if len(parsed_elements) != 7:
-            raise Exception(f"Invalid number of elements for a node at line: {", ".join(parsed_elements)}, should be 7 for a node)")
+        # TODO: 6 is expected in a tpo file, and 7 in a dsg os sim file
+        if len(parsed_elements) != 7 and len(parsed_elements) != 6:
+            raise Exception(f"Invalid number of elements for a node at line: {", ".join(parsed_elements)}, should be 6 or 7 for a node)")
         self.name = parsed_elements[0]
         self.height = float(parsed_elements[1])
         self.delta_x = float(parsed_elements[2])
         self.delta_y = float(parsed_elements[3])
         self.field_5 = float(parsed_elements[4])
         self.field_6 = float(parsed_elements[5])
-        self.field_7 = int(parsed_elements[6])
+        if len(parsed_elements) == 7:
+            self.field_7 = int(parsed_elements[6])
 
 class Pipe:
     def __init__(self, parsed_elements):    
-        if len(parsed_elements) != 8:
+        # TODO: expected line length depends on file type
+        if len(parsed_elements) != 8 and len(parsed_elements) != 3:
             raise Exception(f"Invalid number of elements for a pipe at line: {', '.join(parsed_elements)}, should be 8 for a pipe)")
         self.source = parsed_elements[0]
         self.dest = parsed_elements[1]
         self.length = float(parsed_elements[2])
-        self.diameter = float(parsed_elements[3])
-        self.field_5 = (parsed_elements[4])
-        self.field_6 = float(parsed_elements[5])
-        self.field_7 = int(parsed_elements[6])
-        self.field_8 = parsed_elements[7]
+        if len(parsed_elements) > 3:
+            self.diameter = float(parsed_elements[3])
+            self.field_5 = (parsed_elements[4])
+            self.field_6 = float(parsed_elements[5])
+            self.field_7 = int(parsed_elements[6])
+            self.field_8 = parsed_elements[7]
 
 class DefaultProperty:
     def __init__(self, parsed_elements):    
@@ -225,11 +229,17 @@ class Parser:
         str = ''
         str += '\n!Nodes'
         for node in self.nodes:
-            str += f"\n{node.name},{node.height},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{node.field_7}" 
+            if self.file_extension == 'tpo':
+                str += f"\n{node.name},{node.height},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6}"
+            else:
+                str += f"\n{node.name},{node.height},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{node.field_7}"
         
         str += '\n!Pipes'
         for pipe in self.pipes:
-            str += f"\n{pipe.source},{pipe.dest},{pipe.length},{pipe.diameter},{pipe.field_5},{pipe.field_6},{pipe.field_7},{pipe.field_8}"
+            if self.file_extension == 'tpo':
+                str += f"\n{pipe.source},{pipe.dest},{pipe.length}"
+            else:
+                str += f"\n{pipe.source},{pipe.dest},{pipe.length},{pipe.diameter},{pipe.field_5},{pipe.field_6},{pipe.field_7},{pipe.field_8}"
         
         str += '\n!Default Properties'
         for prop in self.default_properties:

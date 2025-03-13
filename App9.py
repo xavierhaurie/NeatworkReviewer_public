@@ -38,8 +38,40 @@ class MarkerModel(QtCore.QAbstractListModel):
         self.endInsertRows()
 
 
+class SegmentModel(QtCore.QAbstractListModel):
+    StartPositionRole, EndPositionRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 2)
+
+    def __init__(self, parent=None):
+        super(SegmentModel, self).__init__(parent)
+        self._segments = []
+
+    def rowCount(self, parent=QtCore.QModelIndex()):
+        return len(self._segments)
+
+    def data(self, index, role=QtCore.Qt.DisplayRole):
+        if 0 <= index.row() < self.rowCount():
+            if role == SegmentModel.StartPositionRole:
+                return self._segments[index.row()]["start"]
+            elif role == SegmentModel.EndPositionRole:
+                return self._segments[index.row()]["end"]
+        return QtCore.QVariant()
+
+    def roleNames(self):
+        return {
+            SegmentModel.StartPositionRole: b"start_position_segment",
+            SegmentModel.EndPositionRole: b"end_position_segment",
+        }
+
+    @pyqtSlot(float, float, float, float)
+    def appendSegment(self, segment):
+        self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
+        self._segments.append(segment)
+        self.endInsertRows()
+
+
 class MainWindow(QMainWindow):
 
+    # temporary reference point
     ref_latitude = 44.951
     ref_longitude = -93.192
 
@@ -74,12 +106,11 @@ class MainWindow(QMainWindow):
         splitter = QSplitter(Qt.Horizontal)
 
         # Create the QML map view
-        self.model = MarkerModel(self)
-
-                        # self.map_view.rootContext().contextProperty("markermodel").appendMarker({"position": coord, "source": source})
-
+        self.markermodel = MarkerModel(self)
+        self.segmentmodel = SegmentModel(self)
         self.map_view = QQuickView()        
-        self.map_view.rootContext().setContextProperty("markermodel", self.model)
+        self.map_view.rootContext().setContextProperty("markermodel", self.markermodel)
+        self.map_view.rootContext().setContextProperty("segmentmodel", self.segmentmodel)
         self.map_view.setSource(QUrl("main9.qml"))
         self.map_container = QWidget.createWindowContainer(self.map_view)
         splitter.addWidget(self.map_container)
@@ -89,10 +120,6 @@ class MainWindow(QMainWindow):
         splitter.addWidget(self.text_area)
 
         layout.addWidget(splitter)
-
-        # test
-        self.add_marker(0.0, 0.0)
-        self.add_marker(100.0, 100.0)
 
     def open_file(self):
         content = None
@@ -111,8 +138,17 @@ class MainWindow(QMainWindow):
         print("\nParsed data:")
         print(parser.to_string())
 
+        nodeMap = dict()
         for node in parser.nodes:
+            nodeMap[node.name] = node
             self.add_marker(node.delta_x, node.delta_y)
+
+        for segment in parser.pipes:
+            ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
+            source_node = nodeMap[segment.source]
+            dest_node = nodeMap[segment.dest]
+            self.add_segment(source_node.delta_x, source_node.delta_y, dest_node.delta_x, dest_node.delta_y)
+
 
     # delta_x and delta_y in meters
     def add_marker(self, delta_x, delta_y):
@@ -131,17 +167,42 @@ class MainWindow(QMainWindow):
         # <a href="https://www.flaticon.com/free-icons/spot" title="spot icons">Spot icons created by meaicon - Flaticon</a>
         # <a href="https://www.flaticon.com/free-icons/google-maps" title="google maps icons">Google maps icons created by IDStudio - Flaticon</a>
 
-       
-       
         if delta_x == 0.0 and delta_y == 0.0:
-            u = 'node.png'
+            u = 'source.png'
             # u = "http://maps.gstatic.com/mapfiles/ridefinder-images/mm_20_red.png"
         else:
             u = "node.png"
     
         source = QtCore.QUrl(u)
 
-        self.model.appendMarker({"position": dest_coord , "source": source})
+        self.markermodel.appendMarker({"position": dest_coord , "source": source})
+
+
+    def add_segment(self, x1, y1, x2, y2):
+
+        # This calculation ignores the fact that the earth is round (elipsoid, really)
+       
+        original_point = Point(self.ref_latitude, self.ref_longitude)
+        distanceToPoint1 = sqrt(x1**2 + y1**2)
+        bearingToPoint1 = degrees(atan2(y1, x1))
+
+        dest_point1 = distance.distance(meters=distanceToPoint1).destination(original_point, bearingToPoint1)
+        dest_latitude1 = dest_point1.latitude
+        dest_longitude1 = dest_point1.longitude
+        dest_coord1 = QtPositioning.QGeoCoordinate(dest_latitude1, dest_longitude1)
+      
+        delta_y = y2 - y1
+        delta_x = x2 - x1
+
+        distanceToPoint2 = sqrt(delta_x**2 + delta_y**2)
+        bearingToPoint2 = degrees(atan2(delta_y, delta_x))
+
+        dest_point2 = distance.distance(meters=distanceToPoint2).destination(dest_point1, bearingToPoint2)
+        dest_latitude2 = dest_point2.latitude
+        dest_longitude2 = dest_point2.longitude
+        dest_coord2 = QtPositioning.QGeoCoordinate(dest_latitude2, dest_longitude2)
+
+        self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2})
 
 
 if __name__ == "__main__":

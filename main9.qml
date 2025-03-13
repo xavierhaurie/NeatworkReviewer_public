@@ -19,16 +19,29 @@ Rectangle {
         zoomLevel: 10
 
         MapItemView {
+            model: segmentmodel
+            delegate: MapPolyline {
+                path: [
+                    model.start_position_segment,
+                    model.end_position_segment
+                ]
+                line.width: 8
+                line.color: "blue"
+            }
+        }
+        
+        MapItemView {
             model: markermodel
             delegate: MapQuickItem {
                 coordinate: model.position_marker
-                anchorPoint.x: image.width
-                anchorPoint.y: image.height
+                anchorPoint.x: image.width/2
+                anchorPoint.y: image.height/2
                 sourceItem: Image {
                     id: image
                     source: model.source_marker
                 }
             }
         }
+ 
     }
 }
