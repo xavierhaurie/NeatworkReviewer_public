@@ -17,7 +17,7 @@ Rectangle {
         anchors.fill: parent
         plugin: osmPlugin
         center: QtPositioning.coordinate(44.951, -93.192)
-        zoomLevel: 10
+        zoomLevel: 15
 
         MapItemView {
             model: segmentmodel
@@ -32,8 +32,7 @@ Rectangle {
                     anchors.fill: parent
                     onClicked: {
                         console.log("clicked segment")
-                        segmentText.text = "Segment from: " + model.start_position_segment.latitude + ", " + model.start_position_segment.longitude +
-                                            " to: " + model.end_position_segment.latitude + ", " + model.end_position_segment.longitude
+                        segmentText.text = model.text_segment
                         segmentPopup.open()
                     }
                 }
@@ -80,6 +79,8 @@ Rectangle {
                 id: markerText
                 anchors.centerIn: parent
                 text: 'not initialized'
+                font.pixelSize: 14
+                color: "blue"
             }
         }
     }
@@ -94,7 +95,6 @@ Rectangle {
         Rectangle {
             width: parent.width
             height: parent.height
-            color: "white"
             border.color: "black"
             Text {
                 id: segmentText

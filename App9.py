@@ -90,9 +90,8 @@ class MainWindow(QMainWindow):
 
         for segment in parser.pipes:
             ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
-            source_node = nodeMap[segment.source]
-            dest_node = nodeMap[segment.dest]
-            self.add_segment(source_node.delta_x, source_node.delta_y, dest_node.delta_x, dest_node.delta_y)
+            ### handle "composite" pipes (2 pipes of different lengths connected in series)
+            self.add_segment(segment, nodeMap[segment.source], nodeMap[segment.dest])
 
     def clear(self):
         self.markermodel.clear()
@@ -126,15 +125,20 @@ class MainWindow(QMainWindow):
     
         source = QtCore.QUrl(u)
 
-        popupText = f"{node.name} {node.height}m\n({delta_x},{delta_y})"
+        popupText = f"{node.name}\nh: {node.height}m\ncoord: ( {delta_x} , {delta_y} )"
 
         self.markermodel.appendMarker({"position": dest_coord , "source": source, "text": popupText})
 
 
-    def add_segment(self, x1, y1, x2, y2):
+    def add_segment(self, pipe, source, dest):
 
         # This calculation ignores the fact that the earth is round (elipsoid, really)
        
+        x1 = source.delta_x
+        y1 = source.delta_y
+        x2 = dest.delta_x
+        y2 = dest.delta_y
+        
         original_point = Point(self.ref_latitude, self.ref_longitude)
         distanceToPoint1 = sqrt(x1**2 + y1**2)
         bearingToPoint1 = degrees(atan2(y1, x1))
@@ -144,6 +148,8 @@ class MainWindow(QMainWindow):
         dest_longitude1 = dest_point1.longitude
         dest_coord1 = QtPositioning.QGeoCoordinate(dest_latitude1, dest_longitude1)
       
+      ### !! delta_* does not have the same meaning here as in the markers context
+      # not the same meaning
         delta_y = y2 - y1
         delta_x = x2 - x1
 
@@ -155,7 +161,10 @@ class MainWindow(QMainWindow):
         dest_longitude2 = dest_point2.longitude
         dest_coord2 = QtPositioning.QGeoCoordinate(dest_latitude2, dest_longitude2)
 
-        self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2})
+        popupText = f"""{pipe.source} - {pipe.dest}m\nlength: {distanceToPoint2}
+diameter: {pipe.diameter if pipe.diameter else ''}"""
+
+        self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2, "text": popupText})
 
 
 class MarkerModel(QtCore.QAbstractListModel):
@@ -193,7 +202,7 @@ class MarkerModel(QtCore.QAbstractListModel):
 
 
 class SegmentModel(QtCore.QAbstractListModel):
-    StartPositionRole, EndPositionRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 2)
+    StartPositionRole, EndPositionRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
 
     def __init__(self, parent=None):
         super(SegmentModel, self).__init__(parent)
@@ -212,12 +221,15 @@ class SegmentModel(QtCore.QAbstractListModel):
                 return self._segments[index.row()]["start"]
             elif role == SegmentModel.EndPositionRole:
                 return self._segments[index.row()]["end"]
+            elif role == MarkerModel.TextRole:
+                return self._segments[index.row()]["text"]
         return QtCore.QVariant()
 
     def roleNames(self):
         return {
             SegmentModel.StartPositionRole: b"start_position_segment",
             SegmentModel.EndPositionRole: b"end_position_segment",
+            SegmentModel.TextRole: b"text_segment"
         }
 
     @pyqtSlot(float, float, float, float)
