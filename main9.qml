@@ -26,7 +26,7 @@ Rectangle {
                     model.start_position_segment,
                     model.end_position_segment
                 ]
-                line.width: 2
+                line.width: 10
                 line.color: "blue"
                 MouseArea {
                     anchors.fill: parent
@@ -43,8 +43,8 @@ Rectangle {
             model: markermodel
             delegate: MapQuickItem {
                 coordinate: model.position_marker
-                anchorPoint.x: 0
-                anchorPoint.y: 0
+                anchorPoint.x: image.width/2
+                anchorPoint.y: image.height/2
                 sourceItem: Item {
                     Image {
                         id: image
@@ -53,7 +53,7 @@ Rectangle {
                             anchors.fill: parent
                             onClicked: {
                                 console.log("clicked marker")
-                                markerText.text = "Marker at: " + model.position_marker.latitude + ", " + model.position_marker.longitude
+                                markerText.text = model.text_marker
                                 markerPopup.open()
                             }
                         }
@@ -79,7 +79,7 @@ Rectangle {
             Text {
                 id: markerText
                 anchors.centerIn: parent
-                text: markerPopup.text
+                text: 'not initialized'
             }
         }
     }
@@ -99,8 +99,8 @@ Rectangle {
             Text {
                 id: segmentText
                 anchors.centerIn: parent
-                font.pixelSize: 24
-                text: segmentPopup.text
+                font.pixelSize: 14
+                text: 'not initialized'
                 color: "green"
             }
         }

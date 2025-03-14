@@ -9,65 +9,6 @@ from geopy import distance, Point
 from math import sqrt, atan2, degrees
 from parser import Parser
 
-class MarkerModel(QtCore.QAbstractListModel):
-    PositionRole, SourceRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 2)
-
-    def __init__(self, parent=None):
-        super(MarkerModel, self).__init__(parent)
-        self._markers = []
-
-    def rowCount(self, parent=QtCore.QModelIndex()):
-        return len(self._markers)
-
-    def data(self, index, role=QtCore.Qt.DisplayRole):
-        if 0 <= index.row() < self.rowCount():
-            if role == MarkerModel.PositionRole:
-                return self._markers[index.row()]["position"]
-            elif role == MarkerModel.SourceRole:
-                return self._markers[index.row()]["source"]
-        return QtCore.QVariant()
-
-    def roleNames(self):
-        return {MarkerModel.PositionRole: b"position_marker", MarkerModel.SourceRole: b"source_marker"}
-
-    @pyqtSlot(float, float)
-    def appendMarker(self, marker):
-        self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
-        self._markers.append(marker)
-        self.endInsertRows()
-
-
-class SegmentModel(QtCore.QAbstractListModel):
-    StartPositionRole, EndPositionRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 2)
-
-    def __init__(self, parent=None):
-        super(SegmentModel, self).__init__(parent)
-        self._segments = []
-
-    def rowCount(self, parent=QtCore.QModelIndex()):
-        return len(self._segments)
-
-    def data(self, index, role=QtCore.Qt.DisplayRole):
-        if 0 <= index.row() < self.rowCount():
-            if role == SegmentModel.StartPositionRole:
-                return self._segments[index.row()]["start"]
-            elif role == SegmentModel.EndPositionRole:
-                return self._segments[index.row()]["end"]
-        return QtCore.QVariant()
-
-    def roleNames(self):
-        return {
-            SegmentModel.StartPositionRole: b"start_position_segment",
-            SegmentModel.EndPositionRole: b"end_position_segment",
-        }
-
-    @pyqtSlot(float, float, float, float)
-    def appendSegment(self, segment):
-        self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
-        self._segments.append(segment)
-        self.endInsertRows()
-
-
 class MainWindow(QMainWindow):
 
     # temporary reference point
@@ -84,9 +25,13 @@ class MainWindow(QMainWindow):
         menu_bar = self.menuBar()
         file_menu = menu_bar.addMenu("File")
         
-        open_action = QAction("Open .tpo, .dsg or .sim File", self)
+        open_action = QAction("Open...", self)
         open_action.triggered.connect(self.open_file)
         file_menu.addAction(open_action)
+        
+        clear_action = QAction("Clear", self)
+        clear_action.triggered.connect(self.clear)
+        file_menu.addAction(clear_action)
         
         quit_action = QAction("Quit", self)
         quit_action.triggered.connect(QApplication.instance().quit)
@@ -96,6 +41,7 @@ class MainWindow(QMainWindow):
         toolbar = QToolBar("Main Toolbar")
         self.addToolBar(toolbar)
         toolbar.addAction(open_action)
+        toolbar.addAction(clear_action)
         toolbar.addAction(quit_action)
 
         central_widget = QWidget()
@@ -140,7 +86,7 @@ class MainWindow(QMainWindow):
         nodeMap = dict()
         for node in parser.nodes:
             nodeMap[node.name] = node
-            self.add_marker(node.delta_x, node.delta_y)
+            self.add_marker(node)
 
         for segment in parser.pipes:
             ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
@@ -148,9 +94,15 @@ class MainWindow(QMainWindow):
             dest_node = nodeMap[segment.dest]
             self.add_segment(source_node.delta_x, source_node.delta_y, dest_node.delta_x, dest_node.delta_y)
 
+    def clear(self):
+        self.markermodel.clear()
+        self.segmentmodel.clear()
 
     # delta_x and delta_y in meters
-    def add_marker(self, delta_x, delta_y):
+    def add_marker(self, node):
+
+        delta_x = node.delta_x
+        delta_y = node.delta_y
 
         # This calculation ignores the fact that the earth is round (elipsoid, really)
         original_point = Point(self.ref_latitude, self.ref_longitude)
@@ -174,7 +126,9 @@ class MainWindow(QMainWindow):
     
         source = QtCore.QUrl(u)
 
-        self.markermodel.appendMarker({"position": dest_coord , "source": source})
+        popupText = f"{node.name} {node.height}m\n({delta_x},{delta_y})"
+
+        self.markermodel.appendMarker({"position": dest_coord , "source": source, "text": popupText})
 
 
     def add_segment(self, x1, y1, x2, y2):
@@ -202,6 +156,75 @@ class MainWindow(QMainWindow):
         dest_coord2 = QtPositioning.QGeoCoordinate(dest_latitude2, dest_longitude2)
 
         self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2})
+
+
+class MarkerModel(QtCore.QAbstractListModel):
+    PositionRole, SourceRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
+
+    def __init__(self, parent=None):
+        super(MarkerModel, self).__init__(parent)
+        self._markers = []
+
+    def clear(self):
+        self._markers = []
+        self.layoutChanged.emit()
+        
+    def rowCount(self, parent=QtCore.QModelIndex()):
+        return len(self._markers)
+
+    def data(self, index, role=QtCore.Qt.DisplayRole):
+        if 0 <= index.row() < self.rowCount():
+            if role == MarkerModel.PositionRole:
+                return self._markers[index.row()]["position"]
+            elif role == MarkerModel.SourceRole:
+                return self._markers[index.row()]["source"]
+            elif role == MarkerModel.TextRole:
+                return self._markers[index.row()]["text"]
+        return QtCore.QVariant()
+
+    def roleNames(self):
+        return {MarkerModel.PositionRole: b"position_marker", MarkerModel.SourceRole: b"source_marker", MarkerModel.TextRole: b"text_marker"}
+
+    @pyqtSlot(str, float, float, float)
+    def appendMarker(self, marker):
+        self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
+        self._markers.append(marker)
+        self.endInsertRows()
+
+
+class SegmentModel(QtCore.QAbstractListModel):
+    StartPositionRole, EndPositionRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 2)
+
+    def __init__(self, parent=None):
+        super(SegmentModel, self).__init__(parent)
+        self._segments = []
+
+    def clear(self):
+        self._segments = []
+        self.layoutChanged.emit()
+
+    def rowCount(self, parent=QtCore.QModelIndex()):
+        return len(self._segments)
+
+    def data(self, index, role=QtCore.Qt.DisplayRole):
+        if 0 <= index.row() < self.rowCount():
+            if role == SegmentModel.StartPositionRole:
+                return self._segments[index.row()]["start"]
+            elif role == SegmentModel.EndPositionRole:
+                return self._segments[index.row()]["end"]
+        return QtCore.QVariant()
+
+    def roleNames(self):
+        return {
+            SegmentModel.StartPositionRole: b"start_position_segment",
+            SegmentModel.EndPositionRole: b"end_position_segment",
+        }
+
+    @pyqtSlot(float, float, float, float)
+    def appendSegment(self, segment):
+        self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
+        self._segments.append(segment)
+        self.endInsertRows()
 
 
 if __name__ == "__main__":
