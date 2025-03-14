@@ -32,7 +32,6 @@ class MarkerModel(QtCore.QAbstractListModel):
 
     @pyqtSlot(float, float)
     def appendMarker(self, marker):
-
         self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
         self._markers.append(marker)
         self.endInsertRows()
