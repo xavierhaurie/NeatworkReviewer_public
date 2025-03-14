@@ -14,7 +14,12 @@ class MainWindow(QMainWindow):
     # temporary reference point
     ref_latitude = 44.951
     ref_longitude = -93.192
+    ref_zoom = 12
 
+    def recenter(self):
+        # the following seems like it works..
+        self.map_view.setSource(QUrl("main9.qml"))
+        
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -22,28 +27,33 @@ class MainWindow(QMainWindow):
         self.setGeometry(100, 100, 800, 600)
 
         # Create the menu bar
-        menu_bar = self.menuBar()
-        file_menu = menu_bar.addMenu("File")
+        # menu_bar = self.menuBar()
+        # file_menu = menu_bar.addMenu("File")
         
         open_action = QAction("Open...", self)
         open_action.triggered.connect(self.open_file)
-        file_menu.addAction(open_action)
+        # file_menu.addAction(open_action)
         
         clear_action = QAction("Clear", self)
         clear_action.triggered.connect(self.clear)
-        file_menu.addAction(clear_action)
+        # file_menu.addAction(clear_action)
         
+        center_action = QAction("Re-Center", self)
+        center_action.triggered.connect(self.recenter)
+        # file_menu.addAction(center_action)
+
         quit_action = QAction("Quit", self)
         quit_action.triggered.connect(QApplication.instance().quit)
-        file_menu.addAction(quit_action)
+        # file_menu.addAction(quit_action)
 
         # Create the toolbar
         toolbar = QToolBar("Main Toolbar")
         self.addToolBar(toolbar)
         toolbar.addAction(open_action)
         toolbar.addAction(clear_action)
+        toolbar.addAction(center_action)
         toolbar.addAction(quit_action)
-
+        
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
         layout = QVBoxLayout(central_widget)
@@ -96,6 +106,7 @@ class MainWindow(QMainWindow):
     def clear(self):
         self.markermodel.clear()
         self.segmentmodel.clear()
+        self.text_area.setPlainText('')
 
     # delta_x and delta_y in meters
     def add_marker(self, node):

@@ -193,7 +193,7 @@ class Parser:
                     # no phase change here, just a blank line
                     # hence do nothing
                     # need a dummt statemenet -- where is NOOP when I need it?
-                    xyz = 0
+                    pass
                 else:
                     raise Exception(f"Invalid line: {line}; previously completed phase is '{phase}'")                
             
