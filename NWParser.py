@@ -6,7 +6,7 @@ class Node:
     def __init__(self, parsed_elements):
         # TODO: 6 is expected in a tpo file, and 7 in a dsg os sim file
         if len(parsed_elements) != 7 and len(parsed_elements) != 6:
-            raise Exception(f"Invalid number of elements for a node at line: {", ".join(parsed_elements)}, should be 6 or 7 for a node)")
+            raise Exception(f"Invalid number of elements for a node at line: {', '.join(parsed_elements)}, should be 6 or 7 for a node)")
         self.name = parsed_elements[0]
         self.height = float(parsed_elements[1])
         self.delta_x = float(parsed_elements[2])
