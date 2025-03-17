@@ -123,7 +123,7 @@ class MainWindow(QMainWindow):
         dest_longitude = dest_point.longitude
         dest_coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
       
-        # some oimages used for free with attribution to <a href="https://www.flaticon.com/free-icons/location-marker" title="location marker icons">Location marker icons created by Earthz Stocker - Flaticon</a>
+        # some images used for free with attribution to <a href="https://www.flaticon.com/free-icons/location-marker" title="location marker icons">Location marker icons created by Earthz Stocker - Flaticon</a>
         # <a href="https://www.flaticon.com/free-icons/spot" title="spot icons">Spot icons created by meaicon - Flaticon</a>
         # <a href="https://www.flaticon.com/free-icons/google-maps" title="google maps icons">Google maps icons created by IDStudio - Flaticon</a>
 
