@@ -1,9 +1,11 @@
-# from pyxtension.streams import stream
 import re
+from geopy import distance, Point
+from math import sqrt, atan2, degrees
+from PyQt5 import QtCore, QtPositioning
 
 
 class Node:
-    def __init__(self, parsed_elements):
+    def __init__(self, parsed_elements, ref_point):
         # TODO: 6 is expected in a tpo file, and 7 in a dsg os sim file
         if len(parsed_elements) != 7 and len(parsed_elements) != 6:
             raise Exception(f"Invalid number of elements for a node at line: {', '.join(parsed_elements)}, should be 6 or 7 for a node)")
@@ -15,6 +17,21 @@ class Node:
         self.field_6 = float(parsed_elements[5])
         if len(parsed_elements) == 7:
             self.field_7 = int(parsed_elements[6])
+
+        # calculate the geographic coordinates right away, as we will need them in multiple places
+        delta_x = self.delta_x
+        delta_y = self.delta_y
+
+        # This calculation ignores the fact that the earth is round (elipsoid, really)
+        d = sqrt(delta_x**2 + delta_y**2)
+        bearing = degrees(atan2(delta_y, delta_x))
+
+        dest_point = distance.distance(meters=d).destination(ref_point, bearing)
+        dest_latitude = dest_point.latitude
+        dest_longitude = dest_point.longitude
+        self.coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
+      
+        
 
 class Pipe:
     def __init__(self, parsed_elements):    
@@ -163,7 +180,7 @@ class Parser:
         self.orifices = []
         self.properties = []
 
-    def parse(self, content):
+    def parse(self, content, ref_point):
         lines = content.split('\n')
         phase = 'start'
         i = 0
@@ -199,7 +216,7 @@ class Parser:
             
             else:    
                 if phase == 'nodes':
-                    self.nodes.append(Node(line_elements))
+                    self.nodes.append(Node(line_elements, ref_point))
                 elif phase == 'pipes':
                     self.pipes.append(Pipe(line_elements))
                 elif phase == 'default_properties':

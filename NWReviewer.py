@@ -7,6 +7,7 @@ from PyQt5.QtCore import Qt
 from geopy import distance, Point
 from math import sqrt, atan2, degrees
 from NWParser import Parser
+import NWShapeGenerator
 
 class MainWindow(QMainWindow):
 
@@ -14,6 +15,7 @@ class MainWindow(QMainWindow):
     ref_latitude = 44.951
     ref_longitude = -93.192
     ref_zoom = 12
+    ref_point = Point(ref_latitude, ref_longitude)
 
     def recenter(self):
         # the following seems like it works..
@@ -88,7 +90,7 @@ class MainWindow(QMainWindow):
         
         # parse the data, for any file type (.tpo, .dsg, .sim)
         parser = Parser(content, file_name.split('.')[-1])
-        parser.parse(content)
+        parser.parse(content, self.ref_point)
         print("\nParsed data:")
         print(parser.to_string())
 
@@ -110,34 +112,19 @@ class MainWindow(QMainWindow):
     # delta_x and delta_y in meters
     def add_marker(self, node):
 
-        delta_x = node.delta_x
-        delta_y = node.delta_y
-
-        # This calculation ignores the fact that the earth is round (elipsoid, really)
-        original_point = Point(self.ref_latitude, self.ref_longitude)
-        d = sqrt(delta_x**2 + delta_y**2)
-        bearing = degrees(atan2(delta_y, delta_x))
-
-        dest_point = distance.distance(meters=d).destination(original_point, bearing)
-        dest_latitude = dest_point.latitude
-        dest_longitude = dest_point.longitude
-        dest_coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
-      
         # some images used for free with attribution to <a href="https://www.flaticon.com/free-icons/location-marker" title="location marker icons">Location marker icons created by Earthz Stocker - Flaticon</a>
         # <a href="https://www.flaticon.com/free-icons/spot" title="spot icons">Spot icons created by meaicon - Flaticon</a>
         # <a href="https://www.flaticon.com/free-icons/google-maps" title="google maps icons">Google maps icons created by IDStudio - Flaticon</a>
 
-        if delta_x == 0.0 and delta_y == 0.0:
+        if node.delta_x == 0.0 and node.delta_y == 0.0:
             u = 'images/source.png'
             # u = "http://maps.gstatic.com/mapfiles/ridefinder-images/mm_20_red.png"
         else:
             u = "images/node.png"
-    
         source = QtCore.QUrl(u)
 
-        popupText = f"{node.name}\nh: {node.height}m\ncoord: ( {delta_x} , {delta_y} )"
-
-        self.markermodel.appendMarker({"position": dest_coord , "source": source, "text": popupText})
+        popupText = f"{node.name}\nh: {node.height}m\ncoord: ( {node.delta_x} , {node.delta_y} )"
+        self.markermodel.appendMarker({"position": node.coord , "source": source, "text": popupText})
 
 
     def add_segment(self, pipe, source, dest):
@@ -171,8 +158,8 @@ class MainWindow(QMainWindow):
         dest_longitude2 = dest_point2.longitude
         dest_coord2 = QtPositioning.QGeoCoordinate(dest_latitude2, dest_longitude2)
 
-        popupText = f"""{pipe.source} - {pipe.dest}m\nlength: {distanceToPoint2}
-diameter: {pipe.diameter if pipe.diameter else ''}"""
+        popupText = f"""{pipe.source} - {pipe.dest}m\nlength: {distanceToPoint2}"""
+#diameter: {pipe.diameter if pipe.diameter > 0 else ''}"""
 
         self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2, "text": popupText})
 
