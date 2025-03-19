@@ -1,0 +1,84 @@
+# import QtQuick 2.15
+# import QtQuick.Controls 2.15
+# import QtLocation 5.15
+# import QtPositioning 5.15
+
+
+
+The trick was to install the module via conda (while conda was in the NeatWork environment):
+conda install pyside6
+
+Same should apply to PyQt6
+
+Also had to do this:
+
+remove all 3 directories belonging to shiboken6 in C:\Users\xavie\anaconda3\envs\NeatWork-3-12-9\Lib\site-packages
+
+pip install PySide6-Addons
+
+
+in system variables, set: (and restart the IDE)
+QT_PLUGIN_PATH = C:\Qt\6.8.2\mingw_64\plugins
+
+
+
+
+I uninstalled some plugins in Anaconda -- forget which ones exactly.... and it worked.
+
+
+
+
+tried:
+
+conda install PySide6 # in a fresh conda environment
+
+followed by:
+
+pip install PySide6-Addons
+
+
+
+don't forget to set VSCode's python interpreter accordingly
+
+
+
+
+
+STARTED FROM SCRATCH
+
+fresh Condo env NW-Reviewer-3-12-9
+
+from PyQt6.QtLocation import QGeoServiceProvider, QDeclarativeGeoMap, QDeclarativeGeoMapItemView
+
+sadd to user and system path:    C:\Users\xavie\anaconda3\envs\NW-Reviewer-py-3-12-9\Scripts
+
+
+
+
+
+
+pip install PySide6
+pip install PySide6-Addons  (remove shiboken stuff first)
+Nothiing worked on either Mac or PC 
+I had to regress to PyQt5 and that worked on both platforms
+
+
+
+
+
+
+When installing PyQt5 via conda, the imports of the sub-packages don't work.
+Instead I had to do it on the command line:
+
+python -m pip install --upgrade --force-reinstall PyQt5
+
+which I ran in VSCode's terminal.
+
+See: https://stackoverflow.com/questions/70677148/sudden-importerror-cannot-import-name-qtcore-from-pyqt5
+
+
+
+
+for generating shape files:
+added networkx geopandas shapely via conda
+
