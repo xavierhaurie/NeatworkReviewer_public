@@ -1,21 +1,19 @@
 #
 #
-# Combines the data model for a network with the parsing and output functionalities
+# Combines the data model for a network with the parsing functionality
 #
 #
 
 import re
-from geopy import distance, Point
+from geopy import distance
 from math import sqrt, atan2, degrees
-from PyQt5 import QtCore, QtPositioning
-import networkx as nx
+from PyQt5 import QtPositioning
 import geopandas as gpd
-from shapely.geometry import Point, LineString
 
 
 class Node:
     def __init__(self, parsed_elements, ref_point):
-        # TODO: 6 is expected in a tpo file, and 7 in a dsg os sim file
+        # TODO: 6 is expected in a tpo file, and 7 in a dsg or sim file
         if len(parsed_elements) != 7 and len(parsed_elements) != 6:
             raise Exception(f"Invalid number of elements for a node at line: {', '.join(parsed_elements)}, should be 6 or 7 for a node)")
         self.name = parsed_elements[0]
@@ -35,12 +33,15 @@ class Node:
         d = sqrt(delta_x**2 + delta_y**2)
         bearing = degrees(atan2(delta_y, delta_x))
 
+        # TODO: the 'dest_' prefix is misleading. These variables are not about the destinatio of a pipe
         dest_point = distance.distance(meters=d).destination(ref_point, bearing)
         dest_latitude = dest_point.latitude
         dest_longitude = dest_point.longitude
         self.coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
+
       
-        
+class Faucet(Node):
+    pass
 
 class Pipe:
     def __init__(self, parsed_elements):    
@@ -181,13 +182,14 @@ class Network:
     def __init__(self, content, file_extension):
         self.file_extension = file_extension
         self.content = content
-        self.nodes = []
-        self.pipes = []
-        self.default_properties = []
-        self.load_factor = []
-        self.diameters = []
-        self.orifices = []
-        self.properties = []
+        self.source = None
+        self.nodes = dict()
+        self.pipes = set()
+        self.default_properties = set()
+        self.load_factor = set()
+        self.diameters = dict()
+        self.orifices = dict()
+        self.properties = set()
 
     def parse(self, content, ref_point):
         lines = content.split('\n')
@@ -225,136 +227,21 @@ class Network:
             
             else:    
                 if phase == 'nodes':
-                    self.nodes.append(Node(line_elements, ref_point))
+                    self.nodes[line_elements[0]] = Node(line_elements, ref_point)
                 elif phase == 'pipes':
-                    self.pipes.append(Pipe(line_elements))
+                    self.pipes.add(Pipe(line_elements))
                 elif phase == 'default_properties':
-                    self.default_properties.append(DefaultProperty(line_elements))
+                    self.default_properties.add(DefaultProperty(line_elements))
                 elif phase == 'load_factor':
-                    self.load_factor.append(LoadFactor(line_elements))
+                    self.load_factor.add(LoadFactor(line_elements))
                 elif phase == 'diameters':
-                    self.diameters.append(Diameter(line_elements))
+                    self.diameters[line_elements[0]] = Diameter(line_elements)
                 elif phase == 'orifices':
-                    self.orifices.append(Orifice(line_elements))
+                    self.orifices[line_elements[0]] = Orifice(line_elements)
                 elif phase == 'properties':
-                    self.properties.append(Property(line_elements))
+                    self.properties.add(Property(line_elements))
                 else:
                     raise Exception(f"Invalid line: {line} in {phase} section")
 
             i += 1
-
-
-    #######################
-    # A great test would be to compare the input content with the output
-    # of the to_string method. For that we still need to understand a bunch of inputs.
-    #######################
-
-
-    def to_string(self):
-
-        str = ''
-        str += '\n!Nodes'
-        for node in self.nodes:
-            if self.file_extension == 'tpo':
-                str += f"\n{node.name},{node.height},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6}"
-            else:
-                str += f"\n{node.name},{node.height},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{node.field_7}"
-        
-        str += '\n!Pipes'
-        for pipe in self.pipes:
-            if self.file_extension == 'tpo':
-                str += f"\n{pipe.source},{pipe.dest},{pipe.length}"
-            else:
-                str += f"\n{pipe.source},{pipe.dest},{pipe.length},{pipe.diameter},{pipe.field_5},{pipe.field_6},{pipe.field_7},{pipe.field_8}"
-        
-        str += '\n!Default Properties'
-        for prop in self.default_properties:
-            str += f"\n{prop.name},{prop.value}"
-        
-        str += '\n!loadfactor'
-        for factor in self.load_factor:
-            str += f"\n{factor.name},{factor.value},{factor.field_3}"
-        
-        str += '\n!Diameters'
-        for diameter in self.diameters:
-            str += f"\n{diameter.name1},{diameter.name2},{diameter.value1},{diameter.value1},{diameter.field_5},{diameter.field_6},{diameter.field_7},{diameter.field_8},{diameter.field_9}"
-        
-        str += '\n!Orifices'
-        for orifice in self.orifices:
-            if (orifice.field_1 == 'Global average'):
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10}"
-            elif ('->' in orifice.field_1):
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5}"
-            elif hasattr(orifice, 'field_11'):
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10},{orifice.field_11}"
-            elif hasattr(orifice, 'field_10'):
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10}"
-            else:
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4}"    
-        
-        str += '\n!properties'
-        for prop in self.properties:
-            str += f"\n{prop.name},{prop.value1},{prop.value2}"
-
-        return str
-    
-
-    def to_shape_files(self, root_name): 
-        # Create a directed graph
-        G = nx.DiGraph()
-
-        # Add nodes with coordinates (latitude, longitude)
-        for n in self.nodes:
-            coord = n.coord
-            latitude = coord.latitude
-            longitude = coord.longitude
-            G.add_node(n.name, pos=(latitude, longitude))
-
-        # Add edges with attributes
-        for p in self.pipes:
-            if p.length and p.diameter:
-                G.add_edge(p.source, p.dest, length=p.length, diameter=p.diameter)
-            elif p.length:
-                G.add_edge(p.source, p.dest, length=p.length)
-            elif p.diameter:
-                G.add_edge(p.source, p.dest, diameter=p.diameter)
-            else:
-                G.add_edge(p.source, p.dest)
-            
-        # Create a GeoDataFrame for nodes
-        n_data = {
-            'id': [],
-            'geometry': []
-        }
-        for g_node, g_data in G.nodes(data=True):
-            n_data['id'].append(g_node)
-            n_data['geometry'].append(Point(g_data['pos'][1](), g_data['pos'][0]()))  # Note: (longitude, latitude)
-
-        nodes_gdf = gpd.GeoDataFrame(n_data, crs="EPSG:4326")
-
-        # Create a GeoDataFrame for edges
-        edge_data = {
-            'source': [],
-            'target': [],
-            'length': [],
-            'diameter': [],
-            'geometry': []
-        }
-        for u, v, g_data in G.edges(data=True):
-            edge_data['source'].append(u)
-            edge_data['target'].append(v)
-            edge_data['length'].append(g_data['length'])
-            edge_data['diameter'].append(g_data['diameter'])
-            edge_data['geometry'].append(LineString([Point(G.nodes[u]['pos'][1](), G.nodes[u]['pos'][0]()),
-                                                    Point(G.nodes[v]['pos'][1](), G.nodes[v]['pos'][0]())]))
-
-        edges_gdf = gpd.GeoDataFrame(edge_data, crs="EPSG:4326")
-
-        # Export nodes to a shapefile
-        nodes_gdf.to_file(f"data_export/{root_name}_nodes.shp")
-
-        # Export edges to a shapefile
-        edges_gdf.to_file(f"data_export/{root_name}_pipes.shp")
-
-            
 

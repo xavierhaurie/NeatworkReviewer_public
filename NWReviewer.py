@@ -6,8 +6,11 @@ from PyQt5.QtQuick import QQuickView
 from PyQt5.QtCore import Qt
 from geopy import distance, Point
 from math import sqrt, atan2, degrees
-from NWParser import Parser
-import NWShapeGenerator
+from Network import Network
+from NetworkExport import NetworkExport
+from NetworkEditor import NetworkEditor
+import copy
+
 
 class MainWindow(QMainWindow):
 
@@ -43,6 +46,14 @@ class MainWindow(QMainWindow):
         center_action.triggered.connect(self.recenter)
         # file_menu.addAction(center_action)
 
+        export_action = QAction("Export to Shapes...", self)
+        export_action.triggered.connect(self.export_to_shapes)
+        # file_menu.addAction(open_action)
+       
+        robustify_action = QAction("Robustify...", self)
+        robustify_action.triggered.connect(self.robustify)
+        # file_menu.addAction(open_action)
+       
         quit_action = QAction("Quit", self)
         quit_action.triggered.connect(QApplication.instance().quit)
         # file_menu.addAction(quit_action)
@@ -53,6 +64,8 @@ class MainWindow(QMainWindow):
         toolbar.addAction(open_action)
         toolbar.addAction(clear_action)
         toolbar.addAction(center_action)
+        toolbar.addAction(export_action)
+        toolbar.addAction(robustify_action)
         toolbar.addAction(quit_action)
         
         central_widget = QWidget()
@@ -89,21 +102,39 @@ class MainWindow(QMainWindow):
         self.text_area.setPlainText(content)
         
         # parse the data, for any file type (.tpo, .dsg, .sim)
-        parser = Parser(content, file_name.split('.')[-1])
-        parser.parse(content, self.ref_point)
-        print("\nParsed data:")
-        print(parser.to_string())
+        self.network = Network(content, file_name.split('.')[-1])
+        self.network.parse(content, self.ref_point)
+        # print("\nParsed data:")
+        # print(parser.to_string())
 
-        nodeMap = dict()
-        for node in parser.nodes:
-            nodeMap[node.name] = node
-            self.add_marker(node)
+        nodeMap = dict
+        nodes = self.network.nodes
+        for key in nodes.keys():
+            self.add_marker(nodes[key])
 
-        for segment in parser.pipes:
+        for segment in self.network.pipes:
             ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
             ### handle "composite" pipes (2 pipes of different lengths connected in series)
-            self.add_segment(segment, nodeMap[segment.source], nodeMap[segment.dest])
+            self.add_segment(segment, nodes[segment.source], nodes[segment.dest])
 
+    def export_to_shapes(self):
+        NetworkExport.to_shape_files(self.network, '_')
+        
+
+    def robustify(self):  # default value of 1.0 means no change
+        # robust_network = copy.deepcopy(self.network)  # this does not work. Clobber the existing network for now.
+        print("========================================================")
+        print("original network:")
+        print(NetworkExport.to_string(self.network))
+        # TODO get sf value from user
+        NetworkEditor.robustify(self.network, 1.2)
+        print("========================================================")
+        print("Robustified network:")
+        print(NetworkExport.to_string(self.network))
+        print("========================================================")
+
+
+    # clear
     def clear(self):
         self.markermodel.clear()
         self.segmentmodel.clear()
