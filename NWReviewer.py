@@ -133,7 +133,7 @@ class MainWindow(QMainWindow):
         text_orig = NetworkExport.to_string(self.network)
         # Create and show the dialog
         # save a reference to the window in the main window, otherwise it will get garbage-collected
-        self.dialog_orig = DisplayTextWindow(text_orig, "Original network", 100)
+        self.dialog_orig = DisplayTextWindow(text_orig, "Original network", 50)
         self.dialog_orig.show()
         # output to console for debugging
         print(text_orig)
@@ -155,7 +155,6 @@ class MainWindow(QMainWindow):
     def clear(self):
         self.markermodel.clear()
         self.segmentmodel.clear()
-        self.text_area.setPlainText('')
 
     # delta_x and delta_y in meters
     def add_marker(self, node):

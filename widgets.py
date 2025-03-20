@@ -20,7 +20,7 @@ class DisplayTextWindow(QWidget):
         super().__init__()
         self.setWindowTitle("title")
         self.setWindowTitle(title)
-        self.setGeometry(x, 100, 500, 800)
+        self.setGeometry(x, 150, 500, 800)
 
         # self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint)
         layout = QVBoxLayout()
