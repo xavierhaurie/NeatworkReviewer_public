@@ -4,8 +4,8 @@ import QtLocation 5.11
 import QtQuick.Controls 2.11
 
 Rectangle {
-    width: 640
-    height: 480
+    width: 900
+    height: 900
 
     Plugin {
         id: osmPlugin
