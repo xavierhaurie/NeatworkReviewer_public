@@ -103,13 +103,15 @@ class MainWindow(QMainWindow):
         self.network.parse(content, self.ref_point)
         # print("\nParsed data:")
         # print(parser.to_string())
+        self.update_view(self.network.nodes, self.network.pipes)
 
-        nodeMap = dict
-        nodes = self.network.nodes
+
+    def update_view(self, nodes, pipes):
+        
         for key in nodes.keys():
             self.add_marker(nodes[key])
 
-        for segment in self.network.pipes:
+        for segment in pipes:
             ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
             ### handle "composite" pipes (2 pipes of different lengths connected in series)
             self.add_segment(segment, nodes[segment.source], nodes[segment.dest])
@@ -122,7 +124,8 @@ class MainWindow(QMainWindow):
     def robustify(self):  # default value of 1.0 means no change
         sf, ok = QInputDialog().getDouble(self, "Safety Factor (SF):", "Enter a number:", 1.2, 0, 1000.00, 2)
         if not ok: raise Exception("Did not get a valid numeric value for the safety factor")
-
+        self.network.height_safety_factor = sf
+        
         # display the value in the UI
         # self.doubleLabel.setText("Safety Factor: {}".format(sf))
             
@@ -133,7 +136,7 @@ class MainWindow(QMainWindow):
         text_orig = NetworkExport.to_string(self.network)
         # Create and show the dialog
         # save a reference to the window in the main window, otherwise it will get garbage-collected
-        self.dialog_orig = DisplayTextWindow(text_orig, "Original network", 50)
+        self.dialog_orig = DisplayTextWindow(text_orig, "Original network", 50, 250, 500, 800)
         self.dialog_orig.show()
         # output to console for debugging
         print(text_orig)
@@ -142,14 +145,16 @@ class MainWindow(QMainWindow):
         NetworkEditor.robustify(self.network, sf)
         print("========================================================")
         print("Robustified network:")
-        text_sf = NetworkExport.to_string(self.network)
+        text_sf = NetworkExport.to_string_robustified(self.network)
         # save a reference to the window in the main window, otherwise it will get garbage-collected
-        self.dialog_sf = DisplayTextWindow(text_sf, f"Robustified network, SF = {sf}", 500)
+        self.dialog_sf = DisplayTextWindow(text_sf, f"Robustified network, SF = {sf}", 500, 250, 500, 800)
         self.dialog_sf.show()
         # output to console for debugging
         print(text_sf)
         print("========================================================")
-    
+        # update the map
+        self.clear()
+        self.update_view(self.network.nodes, self.network.pipes)
 
     # clear
     def clear(self):
@@ -170,7 +175,8 @@ class MainWindow(QMainWindow):
             u = "images/node.png"
         source = QtCore.QUrl(u)
 
-        popupText = f"{node.name}\nh: {node.height}m\ncoord: ( {node.delta_x} , {node.delta_y} )"
+        node_text = f"({node.height}) {node.robust_height:.2f}" if (node.robust_height != node.height) else node.height
+        popupText = f"{node.name}\nh: {node_text}m\ncoord: ( {node.delta_x} , {node.delta_y} )"
         self.markermodel.appendMarker({"position": node.coord , "source": source, "text": popupText})
 
 
@@ -291,118 +297,70 @@ if __name__ == "__main__":
  
     # temporary, for saving time spent manually testing
     
-test_content = """
-!Nodes
+test_content = """!Nodes
 Source,0.0,0.0,0.0,0.0,0.0,0
-A,-10.0,100,20,0.0,0.0,1
-B,-15.0,30,45,0.0,0.0,1
-C,-20.0,-200,300,0.0,0.0,1
-P2,-9.0,-500,340,0.0,0.0,1
-P3,-18.0,400,1000,0.0,0.0,1
-P2_a,-9.0,40,-960,0.00613021,0.0056,2
-P2_b,-9.0,45,-1300,0.00613021,0.0056,2
-P2_c,-9.0,10,-500,0.00613021,0.0056,2
-P3_a,-18.0,12,-530,0.00360937,0.0037,2
-P3_b,-18.0,-320,-100,0.00360937,0.0037,2
-P1,-12.0,400,400,0.00442978,0.0044,2
-P4,-50.0,500,500,0.0025316,0.0024,2
+A,-5.0,0.0,0.0,500.0,0.0,1
+B,-15.0,-800.0,300.0,0.0,0.0,1
+C,-20.0,-800.0,-300.0,0.0,0.0,1
+P2,-16.0,-800.0,350.0,0.0,0.0,1
+P3,-25.0,-1000.0,-300.0,0.0,0.0,1
+P2_a,-19.0,-1200.0,400.0,0.00613021,0.0056,2
+P2_b,-17.0,-1200.0,350.0,0.00613021,0.0056,2
+P2_c,-55.0,-1200.0,300.0,0.00613021,0.0056,2
+P3_a,-60.0,-1200.0,-200.0,0.00360937,0.0037,2
+P3_b,-65.0,-1200.0,-400.0,0.00360937,0.0037,2
+P1,-22.0,-900.0,250.0,0.00442978,0.0044,2
+P4,-50.0,-800.0,-400.0,0.0025316,0.0024,2
 !Pipes
-Source,A,20.0,20.0,D001,0.0,0,N
-A,B,50.0,50.0,D001,0.0,0,N
 A,C,70.0,70.0,D001,0.0,0,N
-B,P2,8.0,8.0,D001,0.0,0,N
-C,P3,9.0,9.0,D001,0.0,0,N
-P2,P2_a,1.0,1.0,D001,0.0,0,N
+A,B,50.0,50.0,D001,0.0,0,N
 P2,P2_b,1.0,1.0,D001,0.0,0,N
 P2,P2_c,1.0,1.0,D001,0.0,0,N
-P3,P3_a,1.0,1.0,D001,0.0,0,N
-P3,P3_b,1.0,1.0,D001,0.0,0,N
+Source,A,20.0,20.0,D001,0.0,0,N
+C,P3,9.0,9.0,D001,0.0,0,N
 B,P1,12.0,12.0,D001,0.0,0,N
+B,P2,8.0,8.0,D001,0.0,0,N
+P3,P3_b,1.0,1.0,D001,0.0,0,N
+P2,P2_a,1.0,1.0,D001,0.0,0,N
 C,P4,11.0,11.0,D001,0.0,0,N
+P3,P3_a,1.0,1.0,D001,0.0,0,N
 !Default properties
-servicequal,0.95
-limitbudget,1.0E9
-pipelength,6.0
-faucetcoef,2.0E-8
-watertemp,20.0
-targetflow,0.12
-seuil,0.06
-opentaps,0.28
+limitbudget,1000000000.0
+faucetcoef,2e-08
 orifcoef,0.59
+opentaps,0.28
+pipelength,6.0
+watertemp,20.0
+servicequal,0.95
+seuil,0.06
+targetflow,0.12
 !loadfactor
-P1,1.0,0
-C,2.29,0
-B,2.74,0
-A,3.98,0
-Source,3.98,0
-P2_c,1.0,0
-P2_b,1.0,0
-P2_a,1.0,0
-P4,1.0,0
-P3_b,1.0,0
 P3,1.82,0
 P3_a,1.0,0
+P3_b,1.0,0
+P4,1.0,0
+A,3.98,0
+P2_a,1.0,0
+P2_b,1.0,0
+P2_c,1.0,0
+Source,3.98,0
 P2,2.29,0
+C,2.29,0
+P1,1.0,0
+B,2.74,0
 !Diameters
-D003,C,30.0,0.032,126.0,70.0,1,0.0015,N
-D002,B,30.0,0.025,90.0,70.0,1,0.0015,N
-D001,A,30.0,0.02,85.0,70.0,1,0.0015,N
-D008,H,30.0,0.2,1315.0,70.0,1,0.0015,N
-D007,G,30.0,0.15,974.0,70.0,1,0.0015,N
-D006,F,30.0,0.1,580.0,70.0,1,0.0015,N
-D005,E,30.0,0.075,391.0,70.0,1,0.0015,N
-D004,D,30.0,0.05,277.0,70.0,1,0.0015,N
+D003,C,30.0,30.0,126.0,70.0,1,0.0015,N
+D002,B,30.0,30.0,90.0,70.0,1,0.0015,N
+D001,A,30.0,30.0,85.0,70.0,1,0.0015,N
+D008,H,30.0,30.0,1315.0,70.0,1,0.0015,N
+D007,G,30.0,30.0,974.0,70.0,1,0.0015,N
+D006,F,30.0,30.0,580.0,70.0,1,0.0015,N
+D005,E,30.0,30.0,391.0,70.0,1,0.0015,N
+D004,D,30.0,30.0,277.0,70.0,1,0.0015,N
 !Orifices
-Global average,-,-,0.1336,-,?,4.19,0,0,-1
-P1,43,0.1058,0.1305,0.1607,12.49,0,0,0,-1
-P2_1,39,0.134,0.1701,0.1961,11.94,0,0,0,-1
-P2_2,25,0.0895,0.1199,0.1515,15.61,20,0,0,-1
-P2_3,9,0.0755,0.1006,0.1178,14.31,44.44,0,0,-1
-P3_1,49,0.1263,0.1403,0.1521,5.41,0,0,0,-1
-P3_2,11,0.1086,0.1255,0.1354,6,0,0,0,-1
-P4,39,0.1045,0.1109,0.1149,2.4,0,0,0,-1
-P1,43,0.1058,0.1133,0.1178,0.1284,0.1407,0.1589,0.1607,N,N
-P2_1,39,0.134,0.1356,0.1495,0.1748,0.1848,0.1961,0.1961,N,N
-P2_2,25,0.0895,0.099,0.1082,0.1107,0.1402,0.1429,0.1515,N,N
-P2_3,9,0.0755,0.0755,0.0925,0.1081,0.1103,0.1178,0.1178,N,N
-P3_1,49,0.1263,0.1299,0.1341,0.1414,0.1471,0.148,0.1521,N,N
-P3_2,11,0.1086,0.1154,0.1209,0.1297,0.1305,0.1305,0.1354,N,N
-P4,39,0.1045,0.1079,0.1087,0.1099,0.1127,0.1149,0.1149,N,N
-Source -> A,100,1.11,1.94,-1
-A -> B,100,0.67,1.24,-1
-A -> C,100,0.44,1.11,-1
-B -> P2,100,0.49,1.13,-1
-C -> P3,100,0.31,0.86,-1
-B -> P1,43,0.42,0.51,-1
-P2 -> P2_1,39,0.54,0.62,-1
-P2 -> P2_2,25,0.38,0.48,-1
-P2 -> P2_3,9,0.32,0.38,-1
-P3 -> P3_1,49,0.45,0.48,-1
-P3 -> P3_2,11,0.4,0.43,-1
-C -> P4,39,0.35,0.37,-1
-Source,0,0,0
-A,5.54,8.13,10
-B,7.3,11.1,15
-C,10.54,16.66,20
-P2,0.99,5.22,9
-P3,8.22,15.16,18
-P1,-0,6.84,12
-P2_a,-0,6.54,9
-P2_b,-0,6.98,9
-P2_c,-0,8.19,9
-P3_a,-0,12.66,18
-P3_b,-0,16.02,18
-P4,-0,30.5,50
 !properties
-typeorifice,commercial,N
-maxcriticalflow,0.3,N
-simopentaps,0.4,N
-typesimu,random,N
-mincriticalflow,0.1,N
-nbsim,100,N
-targetflow,0.2,N
 """
 
-window.load_network_from_text(test_content, 'sim')
+window.load_network_from_text(test_content, 'tpo')
 
 sys.exit(app.exec_())

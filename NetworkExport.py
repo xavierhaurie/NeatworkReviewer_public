@@ -6,16 +6,23 @@ from shapely.geometry import Point, LineString
 class NetworkExport:
 
     @staticmethod
-    def to_string(network):
+    def to_string_robustified(network):
+        return NetworkExport.to_string(network, robust=True)
+
+
+    @staticmethod
+    def to_string(network, robust=False):
 
         str = ''
         str += '\n!Nodes'
         for key in network.nodes.keys():
             node = network.nodes[key]
+            if (robust): node_height = node.robust_height
+            else: node_height = node.height
             if network.file_extension == 'tpo':
-                str += f"\n{node.name},{node.height},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6}"
+                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6}"
             else:
-                str += f"\n{node.name},{node.height},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{node.field_7}"
+                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{node.field_7}"
         
         str += '\n!Pipes'
         for pipe in network.pipes:
@@ -57,8 +64,14 @@ class NetworkExport:
 
         return str
     
+    
     @staticmethod
-    def to_shape_files(network, name_prefix = '_'): 
+    def to_shape_files_robustified(network, name_prefix = '_'):
+        return NetworkExport.to_shape_files(network, name_prefix, robust=True)
+
+
+    @staticmethod
+    def to_shape_files(network, name_prefix = '_', robust=False): 
         # Create a directed graph
         G = nx.DiGraph()
 
@@ -67,7 +80,7 @@ class NetworkExport:
             coord = n.coord
             latitude = coord.latitude
             longitude = coord.longitude
-            G.add_node(n.name, pos=(latitude, longitude), label=n.name)
+            G.add_node(n.name, pos=(latitude, longitude), label=f"{n.name} {n.height:.f}")
 
         # Add edges with attributes
         for p in network.pipes:

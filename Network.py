@@ -18,6 +18,8 @@ class Node:
             raise Exception(f"Invalid number of elements for a node at line: {', '.join(parsed_elements)}, should be 6 or 7 for a node)")
         self.name = parsed_elements[0]
         self.height = float(parsed_elements[1])
+        self.robust_height = self.height
+        self.height_safety_factor = 1
         self.delta_x = float(parsed_elements[2])
         self.delta_y = float(parsed_elements[3])
         self.field_5 = float(parsed_elements[4])
@@ -223,7 +225,9 @@ class Network:
                     # need a dummt statemenet -- where is NOOP when I need it?
                     pass
                 else:
-                    raise Exception(f"Invalid line: {line}; previously completed phase is '{phase}'")                
+                    print(line)
+                    print(phase)
+                    raise Exception(f"Invalid line: >>{line}<<; previously completed phase is '{phase}'")                
             
             else:    
                 if phase == 'nodes':

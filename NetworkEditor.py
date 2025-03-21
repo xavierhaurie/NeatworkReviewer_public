@@ -38,7 +38,7 @@ class NetworkEditor:
             h_final = -1000000
             for nh in new_heights:
                 if nh > h_final: h_final = nh
-            src_node.height = nh
+            src_node.robust_height = h_final
 
         
 

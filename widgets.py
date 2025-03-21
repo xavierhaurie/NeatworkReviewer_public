@@ -16,11 +16,11 @@ class TextDialog(QDialog):
 
 
 class DisplayTextWindow(QWidget):
-    def __init__(self, text, title, x):
+    def __init__(self, text, title, x, y, w, h):
         super().__init__()
         self.setWindowTitle("title")
         self.setWindowTitle(title)
-        self.setGeometry(x, 150, 500, 800)
+        self.setGeometry(x, y, w, h)
 
         # self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint)
         layout = QVBoxLayout()
