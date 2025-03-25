@@ -185,7 +185,7 @@ class MainWindow(QMainWindow):
             print(f"File selected: {root_file}")
             sim_file_root_path = '.'.join(root_file.split('.')[0:-2])
             self.simViewer = SimViewer(sim_file_root_path)
-            self.simViewer.show_aggregate_plots()
+            self.simViewer.show_aggregate_plots(self)
 
 
     # clear
