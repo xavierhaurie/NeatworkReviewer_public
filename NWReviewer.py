@@ -184,7 +184,7 @@ class MainWindow(QMainWindow):
         self.flows_window.hide()
         self.flows_window.stackUnder(self)
         self.flows_window.setWindowTitle("Flow at faucets")
-        self.flows_window.setGeometry(500, 250, 500, 800)
+        self.flows_window.setGeometry(500, 500, 500, 500)
         #### self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint)
         layout = QVBoxLayout()
         ##### self.button = QPushButton("Push for Window")
