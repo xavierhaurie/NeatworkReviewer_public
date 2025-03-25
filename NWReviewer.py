@@ -1,5 +1,5 @@
 import sys
-from PyQt5 import QtCore, QtPositioning
+from PyQt5 import QtCore, QtPositioning, QtWidgets
 from PyQt5.QtCore import QUrl, pyqtSlot
 from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QSplitter, QAction, QToolBar, QFileDialog, QTextEdit, QInputDialog
 from PyQt5.QtQuick import QQuickView
@@ -9,7 +9,8 @@ from math import sqrt, atan2, degrees
 from Network import Network
 from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
-from widgets import DisplayTextWindow 
+from SimViewer import SimViewer
+from widgets import DisplayTextWindow, ModalQuestion, ModalAlert 
 
 class MainWindow(QMainWindow):
 
@@ -19,10 +20,6 @@ class MainWindow(QMainWindow):
     ref_zoom = 12
     ref_point = Point(ref_latitude, ref_longitude)
 
-    def recenter(self):
-        # the following seems like it works..
-        self.map_view.setSource(QUrl("NWReviewer.qml"))
-        
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -53,6 +50,10 @@ class MainWindow(QMainWindow):
         robustify_action.triggered.connect(self.robustify)
         # file_menu.addAction(open_action)
        
+        plots_action = QAction("Simulation results...", self)
+        plots_action.triggered.connect(self.show_plots)
+        # file_menu.addAction(open_action)
+       
         quit_action = QAction("Quit", self)
         quit_action.triggered.connect(QApplication.instance().quit)
         # file_menu.addAction(quit_action)
@@ -65,6 +66,7 @@ class MainWindow(QMainWindow):
         toolbar.addAction(center_action)
         toolbar.addAction(export_action)
         toolbar.addAction(robustify_action)
+        toolbar.addAction(plots_action)
         toolbar.addAction(quit_action)
         
         central_widget = QWidget()
@@ -84,6 +86,11 @@ class MainWindow(QMainWindow):
         self.layout.addWidget(self.map_container)
 
 
+    def recenter(self):
+        # the following seems like it works..
+        self.map_view.setSource(QUrl("NWReviewer.qml"))
+
+
     def open_file(self, content):
         content = None
         options = QFileDialog.Options()
@@ -92,14 +99,15 @@ class MainWindow(QMainWindow):
             with open(file_name, 'r') as file:
                 content = file.read()
         file_extension = file_name.split('.')[-1]
-        self.load_network_from_text(content, file_extension)
+        file_name_root = '.'.join(file_name[0:-2])
+        self.load_network_from_text(content, file_name_root, file_extension)
 
 
-    def load_network_from_text(self, content, file_extension):
+    def load_network_from_text(self, content, file_name_root, file_extension):
         print("in load_network_from_text()")
 
         # parse the data, for any file type (.tpo, .dsg, .sim)
-        self.network = Network(content, file_extension)
+        self.network = Network(file_name_root, file_extension)
         self.network.parse(content, self.ref_point)
         # print("\nParsed data:")
         # print(parser.to_string())
@@ -156,6 +164,42 @@ class MainWindow(QMainWindow):
         self.clear()
         self.update_view(self.network.nodes, self.network.pipes)
 
+        # save to a file
+        filename = f"data_export/{self.network.file_name_root}_SF{sf:.3}.{self.network.file_extension}"
+        self.modal_yes_or_no_dialog = ModalQuestion(f"Save robustified topology as {filename}?")
+        result = self.modal_yes_or_no_dialog.exec()
+        if (result == QtWidgets.QMessageBox.Yes):
+            with open(filename, mode="wt") as f:
+                f.write(text_sf)
+                f.close
+            self.alert = ModalAlert(f"{filename} was saved.")
+            self.alert.exec()
+
+
+    # show plots
+    def show_plots(self):
+        # make windows children of the main window so they stay open until
+        # the user closes them or the main window (the program) closes 
+        self.flows_window = QWidget()
+        self.flows_window.hide()
+        self.flows_window.stackUnder(self)
+        self.flows_window.setWindowTitle("Flow at faucets")
+        self.flows_window.setGeometry(500, 250, 500, 800)
+        #### self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint)
+        layout = QVBoxLayout()
+        ##### self.button = QPushButton("Push for Window")
+        ###### layout.addWidget(self.button)
+        self.flows_window.setLayout(layout)
+        
+        options = QFileDialog.Options()
+        root_file, _ = QFileDialog.getOpenFileName(self, "Select any of the simulation results files", "", "Simulation results files (*.sim*.csv)", options=options)
+        if root_file:
+            print(f"File selected: {root_file}")
+            sim_file_root_path = '.'.join(root_file.split('.')[0:-2])
+            self.simViewer = SimViewer(sim_file_root_path)
+            self.simViewer.show_aggregate_plots(self.flows_window)
+
+
     # clear
     def clear(self):
         self.markermodel.clear()
@@ -175,7 +219,7 @@ class MainWindow(QMainWindow):
             u = "images/node.png"
         source = QtCore.QUrl(u)
 
-        node_text = f"({node.height}) {node.robust_height:.2f}" if (node.robust_height != node.height) else node.height
+        node_text = f"{node.height} ({node.robust_height:.2f})" if (node.robust_height != node.height) else node.height
         popupText = f"{node.name}\nh: {node_text}m\ncoord: ( {node.delta_x} , {node.delta_y} )"
         self.markermodel.appendMarker({"position": node.coord , "source": source, "text": popupText})
 
@@ -297,7 +341,7 @@ if __name__ == "__main__":
  
     # temporary, for saving time spent manually testing
     
-test_content = """!Nodes
+text_content = """!Nodes
 Source,0.0,0.0,0.0,0.0,0.0,0
 A,-5.0,0.0,0.0,500.0,0.0,1
 B,-15.0,-800.0,300.0,0.0,0.0,1
@@ -361,6 +405,6 @@ D004,D,30.0,30.0,277.0,70.0,1,0.0015,N
 !properties
 """
 
-window.load_network_from_text(test_content, 'tpo')
+window.load_network_from_text(text_content, 'auto_test_data', 'tpo')
 
 sys.exit(app.exec_())

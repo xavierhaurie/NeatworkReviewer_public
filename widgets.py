@@ -1,5 +1,6 @@
-from PyQt5.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QWidget, QTextEdit
+from PyQt5.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QWidget, QTextEdit, QMessageBox
 from PyQt5 import Qt
+
 
 class TextDialog(QDialog):
     def __init__(self, text, label):
@@ -33,3 +34,23 @@ class DisplayTextWindow(QWidget):
         self.text_edit.setText(text)
         layout.addWidget(self.text_edit)
         self.show()
+
+
+class ModalAlert(QMessageBox):
+    def __init__(self, message):
+        super().__init__()
+        self.message = message
+        self.setWindowTitle("Information")
+        self.setText(message)
+        self.setIcon(QMessageBox.Icon.Information)
+    
+class ModalQuestion(QMessageBox):
+    def __init__(self, message):
+        super().__init__()
+        self.message = message
+        self.setWindowTitle("Please Confirm")
+        self.setText(message)
+        self.setInformativeText("")
+        self.setIcon(QMessageBox.Icon.Question)
+        self.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        self.setDefaultButton(QMessageBox.StandardButton.No)

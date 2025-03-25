@@ -180,10 +180,11 @@ class Property:
         self.value1 = parsed_elements[1]
         self.value2 = parsed_elements[2]
 
+
 class Network:
-    def __init__(self, content, file_extension):
+    def __init__(self, file_name_root, file_extension):
+        self.file_name_root = file_name_root
         self.file_extension = file_extension
-        self.content = content
         self.source = None
         self.nodes = dict()
         self.pipes = set()
@@ -193,7 +194,9 @@ class Network:
         self.orifices = dict()
         self.properties = set()
 
+
     def parse(self, content, ref_point):
+        self.content = content
         lines = content.split('\n')
         phase = 'start'
         i = 0
