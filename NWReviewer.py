@@ -178,18 +178,6 @@ class MainWindow(QMainWindow):
 
     # show plots
     def show_plots(self):
-        # make windows children of the main window so they stay open until
-        # the user closes them or the main window (the program) closes 
-        self.flows_window = QWidget()
-        self.flows_window.hide()
-        self.flows_window.stackUnder(self)
-        self.flows_window.setWindowTitle("Flow at faucets")
-        self.flows_window.setGeometry(500, 500, 500, 500)
-        #### self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint)
-        layout = QVBoxLayout()
-        ##### self.button = QPushButton("Push for Window")
-        ###### layout.addWidget(self.button)
-        self.flows_window.setLayout(layout)
         
         options = QFileDialog.Options()
         root_file, _ = QFileDialog.getOpenFileName(self, "Select any of the simulation results files", "", "Simulation results files (*.sim*.csv)", options=options)
@@ -197,7 +185,7 @@ class MainWindow(QMainWindow):
             print(f"File selected: {root_file}")
             sim_file_root_path = '.'.join(root_file.split('.')[0:-2])
             self.simViewer = SimViewer(sim_file_root_path)
-            self.simViewer.show_aggregate_plots(self.flows_window)
+            self.simViewer.show_aggregate_plots()
 
 
     # clear
