@@ -5,6 +5,15 @@
 
 
 
+When deploying from a zip file obtained from GitHub:
+
+pip3 install geopy
+pip3 install PyQt5
+
+????
+
+
+
 The trick was to install the module via conda (while conda was in the NeatWork environment):
 conda install pyside6
 
