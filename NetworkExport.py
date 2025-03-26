@@ -31,7 +31,7 @@ class NetworkExport:
             else:
                 str += f"\n{pipe.source},{pipe.dest},{pipe.length},{pipe.diameter},{pipe.field_5},{pipe.field_6},{pipe.field_7},{pipe.field_8}"
         
-        str += '\n!Default Properties'
+        str += '\n!Default properties'
         for prop in network.default_properties:
             str += f"\n{prop.name},{prop.value}"
         
@@ -80,7 +80,7 @@ class NetworkExport:
             coord = n.coord
             latitude = coord.latitude
             longitude = coord.longitude
-            G.add_node(n.name, pos=(latitude, longitude), label=f"{n.name} {n.height:.f}")
+            G.add_node(n.name, pos=(latitude, longitude), label=f"{n.name} {n.height:.1f}")
 
         # Add edges with attributes
         for p in network.pipes:
@@ -131,5 +131,7 @@ class NetworkExport:
 
         # Export edges to a shapefile
         edges_gdf.to_file(f"data_export/{name_prefix}_pipes.shp")
+
+        return f"data_export/{name_prefix}_nodes.shp and data_export/{name_prefix}_pipes.shp"
 
             

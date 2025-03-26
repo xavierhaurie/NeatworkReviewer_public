@@ -15,6 +15,9 @@ class NetworkEditor:
         #     the set of pipes for which they are a source
         #   and other_nodes (a set)
 
+
+        #### TODO: how to handle nodes that feed a faucet but also a sub-tree?
+        
         all_faucets = set(net.nodes.keys())
         for p in net.pipes:
             source = p.source

@@ -126,7 +126,10 @@ class MainWindow(QMainWindow):
         
 
     def export_to_shapes(self):
-        NetworkExport.to_shape_files(self.network, '_')
+        saved_file_name = NetworkExport.to_shape_files(self.network, '_')
+        if saved_file_name: self.alert = ModalAlert(f"{saved_file_name} were saved.")
+        else: self.alert(ModalAlert(f"An error occurred and {saved_file_name} were NOT saved."))
+        self.alert.exec()
         
 
     def robustify(self):  # default value of 1.0 means no change
