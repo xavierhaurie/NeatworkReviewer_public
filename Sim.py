@@ -21,15 +21,17 @@ class Flows:
 
 class Flow:   
     def __init__(self, row):
+        # cast all values to their correct type. Otherwise they are all treated as Strings,
+        # and they don't plot correctly - see https://stackoverflow.com/questions/48062499/matplotlib-y-axis-values-are-not-ordered
         self.faucet_id = row[0]
-        self.num_occurrences = row[1]
-        self.min = row[2]
-        self.avg = row[3]
-        self.max = row[4]
-        self.variability = row[5]
-        self.lt_10pct = row[6]
-        self.gt_30pct = row[7]
-        self.failures = row[8]
+        self.num_occurrences = int(row[1])
+        self.min = float(row[2])
+        self.avg = float(row[3])
+        self.max = float(row[4])
+        self.variability = float(row[5])
+        self.ltpt1 = float(row[6])
+        self.gtpt3 = float(row[7])
+        self.failures = int(row[8])
     
 
 class Percentiles:

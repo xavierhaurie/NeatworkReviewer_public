@@ -28,6 +28,7 @@ class SimViewer():
         # self.flows_fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
         # self.flows_fig.canvas.manager.window.activateWindow()
         self.show_flows_plot(main_window)
+        self.show_flow_stats_plot(main_window)
 
         # self.percentiles_fig = plt.figure("Percentiles")
         # self.percentiles_fig.canvas.manager.window.setGeometry(150, 150, 800, 600)
@@ -51,12 +52,14 @@ class SimViewer():
         min = [row.min for row in sorted_flow]
         max = [row.max for row in sorted_flow]
 
-        fig = plt.figure()
+        # fig = plt.figure()
+        fig, axes = plt.subplots(1)
+
+        fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
 
         axes = fig.add_axes([0.1, 0.1, 0.9, 0.9])
         
         axes.figure.canvas.parent = main_window
-        # axes.figure.canvas.parent = self.flows_fig
 
         axes.plot(n, avg, marker='', label='Avg faucet flow')
         axes.plot(n, min, marker='', label='Min faucet flow')
@@ -66,9 +69,33 @@ class SimViewer():
         axes.axes.set_ylabel('Flow')
         axes.legend()
         axes.grid(True)
-        # self.flows_fig.canvas.draw()
-        # self.flows_fig.canvas.manager.window.activateWindow()
-        # self.flows_fig.show()
+
+
+    def show_flow_stats_plot(self, main_window):
+        
+        sorted_flow = sorted(self.flows.flows, key=lambda x: x.variability)
+        n = [row.faucet_id for row in sorted_flow]
+        var = [row.variability for row in sorted_flow]
+        ltpt1 = [row.ltpt1 for row in sorted_flow]
+        gtpt3 = [row.gtpt3 for row in sorted_flow]
+        failures = [row.failures for row in sorted_flow]
+
+        fig = plt.figure()
+        fig.canvas.manager.window.setGeometry(150, 150, 800, 600)
+
+        axes = fig.add_axes([0.1, 0.1, 0.9, 0.9])
+        
+        axes.figure.canvas.parent = main_window
+
+        axes.plot(n, var, marker='', label='Variability')
+        axes.plot(n, ltpt1, marker='', label='< 0.1')
+        axes.plot(n, gtpt3, marker='', label='> 0.3')
+        axes.plot(n, failures, marker='x', label='failures')
+        axes.set_title('Faucet flow variability, etc.')
+        axes.set_xlabel('faucet id')
+        axes.axes.set_ylabel('%')
+        axes.legend()
+        axes.grid(True)
 
 
 # self.canvas.draw()
