@@ -9,6 +9,7 @@ from geopy import distance
 from math import sqrt, atan2, degrees
 from PyQt5 import QtPositioning
 import geopandas as gpd
+import logging
 
 
 class Node:
@@ -228,8 +229,8 @@ class Network:
                     # need a dummt statemenet -- where is NOOP when I need it?
                     pass
                 else:
-                    print(line)
-                    print(phase)
+                    logging.info(line)
+                    logging.info(phase)
                     raise Exception(f"Invalid line: >>{line}<<; previously completed phase is '{phase}'")                
             
             else:    

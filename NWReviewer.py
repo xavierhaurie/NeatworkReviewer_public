@@ -1,9 +1,10 @@
 import sys
 from PyQt5 import QtCore, QtPositioning, QtWidgets
 from PyQt5.QtCore import QUrl, pyqtSlot
-from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QSplitter, QAction, QToolBar, QFileDialog, QTextEdit, QInputDialog
+from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog, QLineEdit
 from PyQt5.QtQuick import QQuickView
 from PyQt5.QtCore import Qt
+from PyQt5 import QtGui
 from geopy import distance, Point
 from math import sqrt, atan2, degrees
 from Network import Network
@@ -11,7 +12,17 @@ from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
 from SimViewer import SimViewer
 from widgets import DisplayTextWindow, ModalQuestion, ModalAlert 
+import logging
 
+# Configure logging
+logging.basicConfig(
+    filename="NWReviewer.log",  # Log file name
+    level=logging.INFO,          # Log level
+    format="%(asctime)s - %(levelname)s - %(message)s"  # Log format
+)
+
+# Replace print statements with logging.info
+logging.info("NWReviewer applicati-on started")
 class MainWindow(QMainWindow):
 
     # temporary reference point
@@ -104,13 +115,13 @@ class MainWindow(QMainWindow):
 
 
     def load_network_from_text(self, content, file_name_root, file_extension):
-        print("in load_network_from_text()")
+        logging.info("in load_network_from_text()")
 
         # parse the data, for any file type (.tpo, .dsg, .sim)
         self.network = Network(file_name_root, file_extension)
         self.network.parse(content, self.ref_point)
-        # print("\nParsed data:")
-        # print(parser.to_string())
+        # logging.info("\nParsed data:")
+        # logging.info(parser.to_string())
         self.update_view(self.network.nodes, self.network.pipes)
 
 
@@ -126,11 +137,26 @@ class MainWindow(QMainWindow):
         
 
     def export_to_shapes(self):
-        saved_file_name = NetworkExport.to_shape_files(self.network, '_')
-        if saved_file_name: self.alert = ModalAlert(f"{saved_file_name} were saved.")
-        else: self.alert(ModalAlert(f"An error occurred and {saved_file_name} were NOT saved."))
-        self.alert.exec()
+        # QInputDialog.getText(self, "Modify if needed", "Enter a file prefix:", QLineEdit.Normal, self.network.file_name_root)
         
+        dlg = QInputDialog(self)
+        dlg.setInputMode(QInputDialog.TextInput)
+        dlg.setLabelText("Shape files' core name:")
+        dlg.setWindowTitle("Export to Shapefiles")
+        dlg.setTextValue(self.network.file_name_root)
+        dlg.setFixedSize(500, 100)
+        ok = dlg.exec_()
+        if not ok:
+            pass
+        else:
+            core_file_name = dlg.textValue()
+
+            message = NetworkExport.to_shape_files(self.network, core_file_name)
+            if message: self.alert = ModalAlert(f"{message}")
+            else: self.alert(ModalAlert(f"An error occurred and no files were saved."))
+            self.alert.exec()
+            
+            # follow with a text window explaining what to do with it?
 
     def robustify(self):  # default value of 1.0 means no change
         sf, ok = QInputDialog().getDouble(self, "Safety Factor (SF):", "Enter a number:", 1.2, 0, 1000.00, 2)
@@ -142,42 +168,45 @@ class MainWindow(QMainWindow):
             
         # robust_network = copy.deepcopy(self.network)  # this does not work. Clobber the network in memory for now (but 
         # leaves the file on disk the same).
-        print("========================================================")
-        print("original network:")
+        logging.info("========================================================")
+        logging.info("original network:")
         text_orig = NetworkExport.to_string(self.network)
         # Create and show the dialog
         # save a reference to the window in the main window, otherwise it will get garbage-collected
         self.dialog_orig = DisplayTextWindow(text_orig, "Original network", 50, 250, 500, 800)
         self.dialog_orig.show()
         # output to console for debugging
-        print(text_orig)
+        logging.info(text_orig)
 
         # TODO get sf value from user
         NetworkEditor.robustify(self.network, sf)
-        print("========================================================")
-        print("Robustified network:")
+        logging.info("========================================================")
+        logging.info("Robustified network:")
         text_sf = NetworkExport.to_string_robustified(self.network)
         # save a reference to the window in the main window, otherwise it will get garbage-collected
         self.dialog_sf = DisplayTextWindow(text_sf, f"Robustified network, SF = {sf}", 500, 250, 500, 800)
         self.dialog_sf.show()
         # output to console for debugging
-        print(text_sf)
-        print("========================================================")
+        logging.info(text_sf)
+        logging.info("========================================================")
         # update the map
         self.clear()
         self.update_view(self.network.nodes, self.network.pipes)
 
         # save to a file
-        filename = f"data_export/{self.network.file_name_root}_SF{sf:.3}.{self.network.file_extension}"
-        self.modal_yes_or_no_dialog = ModalQuestion(f"Save robustified topology as {filename}?")
-        result = self.modal_yes_or_no_dialog.exec()
-        if (result == QtWidgets.QMessageBox.Yes):
-            with open(filename, mode="wt") as f:
+        proposed_filename = f"data_export/{self.network.file_name_root}_SF{sf:.3}.{self.network.file_extension}"
+        options = QFileDialog.Options()
+        options |= QFileDialog.DontUseNativeDialog
+        file_name, _ = QFileDialog.getSaveFileName(self, "Save File", proposed_filename, "All Files(*);;Text Files(*.txt)", options=options)
+        if file_name:
+            with open(file_name, 'w') as f:
                 f.write(text_sf)
                 f.close
-            self.alert = ModalAlert(f"{filename} was saved.")
+            self.alert = ModalAlert(f"{file_name} was saved.")
             self.alert.exec()
-
+        else:
+            pass # nothing to do, most likely the user clicked Cancel
+            
 
     # show plots
     def show_plots(self):
@@ -185,7 +214,7 @@ class MainWindow(QMainWindow):
         options = QFileDialog.Options()
         root_file, _ = QFileDialog.getOpenFileName(self, "Select any of the simulation results files", "", "Simulation results files (*.sim*.csv)", options=options)
         if root_file:
-            print(f"File selected: {root_file}")
+            logging.info(f"File selected: {root_file}")
             sim_file_root_path = '.'.join(root_file.split('.')[0:-2])
             self.simViewer = SimViewer(sim_file_root_path)
             self.simViewer.show_aggregate_plots(self)

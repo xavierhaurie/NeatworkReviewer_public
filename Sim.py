@@ -1,4 +1,5 @@
 import csv
+import logging
 
 
 class Flows:
@@ -40,7 +41,7 @@ class Percentiles:
         with open(csv_file_path, newline='') as csvfile:
             reader = csv.reader(csvfile, delimiter=',', quotechar='"')
             for row in reader:
-                print(', '.join(row))
+                logging.info(', '.join(row))
                 self.percentiles.append(Percentile(row))
 
 
@@ -63,7 +64,7 @@ class Speeds:
         with open(csv_file_path, newline='') as csvfile:
             reader = csv.reader(csvfile, delimiter=',', quotechar='"')
             for row in reader:
-                print(', '.join(row))
+                logging.info(', '.join(row))
                 self.speeds.append(Speed(row))
 
 
@@ -81,7 +82,7 @@ class Pressures:
         with open(csv_file_path, newline='') as csvfile:
             reader = csv.reader(csvfile, delimiter=',', quotechar='"')
             for row in reader:
-                print(', '.join(row))
+                logging.info(', '.join(row))
                 self.pressures.append(Pressure(row))
 
 
