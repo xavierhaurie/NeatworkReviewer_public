@@ -161,39 +161,28 @@ class MainWindow(QMainWindow):
 
     def improve_design(self):  # default value of 1.0 means no change
         sf, ok = QInputDialog().getDouble(self, "Safety Factor (SF)", "Enter a value for the safety factor (SF):", 1.2, 0, 1000.00, 2)
-        if not ok: raise Exception("Did not get a valid numeric value for the safety factor")
+        if not ok: return
         self.network.height_safety_factor = sf
-        # sf = self.open_double_input_dialog()
-        # if sf is None: return  # cancelled
-        # self.network.height_safety_factor = sf
-
-        # display the value in the UI
-        # self.doubleLabel.setText("Safety Factor: {}".format(sf))
-            
-        # improved_network = copy.deepcopy(self.network)  # this does not work. Clobber the network in memory for now (but 
+        
         # leaves the file on disk the same).
         logging.info("========================================================")
         logging.info("original network:")
         text_orig = NetworkExport.to_string(self.network)
-        # Create and show the dialog
-        # save a reference to the window in the main window, otherwise it will get garbage-collected
-        self.dialog_orig = DisplayTextWindow(text_orig, "Original network", 50, 250, 500, 800)
-        self.dialog_orig.show()
-        # output to console for debugging
+        # log the original design
         logging.info(text_orig)
 
         # TODO get sf value from user
         NetworkEditor.improve_design(self.network, sf)
+        
+        # log the improved design
         logging.info("========================================================")
         logging.info("improved network:")
         text_sf = NetworkExport.to_string_improved(self.network)
-        # save a reference to the window in the main window, otherwise it will get garbage-collected
-        self.dialog_sf = DisplayTextWindow(text_sf, f"improved network, SF = {sf}", 500, 250, 500, 800)
-        self.dialog_sf.show()
-        # output to console for debugging
         logging.info(text_sf)
         logging.info("========================================================")
-        # update the map
+        
+        # update the map (it's not visible at first, but we need to set the values 
+        # that will appear in the popups now)
         self.clear()
         self.update_view(self.network.nodes, self.network.pipes)
 
