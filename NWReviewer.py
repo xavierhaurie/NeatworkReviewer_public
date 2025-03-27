@@ -1,7 +1,7 @@
 import sys
 from PyQt5 import QtCore, QtPositioning, QtWidgets
 from PyQt5.QtCore import QUrl, pyqtSlot
-from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog, QLineEdit
+from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog, QDialog
 from PyQt5.QtQuick import QQuickView
 from PyQt5.QtCore import Qt
 from PyQt5 import QtGui
@@ -34,8 +34,10 @@ class MainWindow(QMainWindow):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.setWindowTitle("PyQt5 Map Example")
-        self.setGeometry(100, 100, 900, 900)
+        QApplication.setAttribute(Qt.ApplicationAttribute.AA_DisableWindowContextHelpButton)
+
+        self.setWindowTitle("NeatWork Reviewer")
+        self.setGeometry(100, 100, 900, 700)
 
         # Create the menu bar
         # menu_bar = self.menuBar()
@@ -57,8 +59,8 @@ class MainWindow(QMainWindow):
         export_action.triggered.connect(self.export_to_shapes)
         # file_menu.addAction(open_action)
        
-        robustify_action = QAction("Robustify...", self)
-        robustify_action.triggered.connect(self.robustify)
+        improve_action = QAction("Improve design...", self)
+        improve_action.triggered.connect(self.improve_design)
         # file_menu.addAction(open_action)
        
         plots_action = QAction("Simulation results...", self)
@@ -76,7 +78,7 @@ class MainWindow(QMainWindow):
         toolbar.addAction(clear_action)
         toolbar.addAction(center_action)
         toolbar.addAction(export_action)
-        toolbar.addAction(robustify_action)
+        toolbar.addAction(improve_action)
         toolbar.addAction(plots_action)
         toolbar.addAction(quit_action)
         
@@ -156,17 +158,19 @@ class MainWindow(QMainWindow):
             else: self.alert(ModalAlert(f"An error occurred and no files were saved."))
             self.alert.exec()
             
-            # follow with a text window explaining what to do with it?
 
-    def robustify(self):  # default value of 1.0 means no change
-        sf, ok = QInputDialog().getDouble(self, "Safety Factor (SF):", "Enter a number:", 1.2, 0, 1000.00, 2)
+    def improve_design(self):  # default value of 1.0 means no change
+        sf, ok = QInputDialog().getDouble(self, "Safety Factor (SF)", "Enter a value for the safety factor (SF):", 1.2, 0, 1000.00, 2)
         if not ok: raise Exception("Did not get a valid numeric value for the safety factor")
         self.network.height_safety_factor = sf
-        
+        # sf = self.open_double_input_dialog()
+        # if sf is None: return  # cancelled
+        # self.network.height_safety_factor = sf
+
         # display the value in the UI
         # self.doubleLabel.setText("Safety Factor: {}".format(sf))
             
-        # robust_network = copy.deepcopy(self.network)  # this does not work. Clobber the network in memory for now (but 
+        # improved_network = copy.deepcopy(self.network)  # this does not work. Clobber the network in memory for now (but 
         # leaves the file on disk the same).
         logging.info("========================================================")
         logging.info("original network:")
@@ -179,12 +183,12 @@ class MainWindow(QMainWindow):
         logging.info(text_orig)
 
         # TODO get sf value from user
-        NetworkEditor.robustify(self.network, sf)
+        NetworkEditor.improve_design(self.network, sf)
         logging.info("========================================================")
-        logging.info("Robustified network:")
-        text_sf = NetworkExport.to_string_robustified(self.network)
+        logging.info("improved network:")
+        text_sf = NetworkExport.to_string_improved(self.network)
         # save a reference to the window in the main window, otherwise it will get garbage-collected
-        self.dialog_sf = DisplayTextWindow(text_sf, f"Robustified network, SF = {sf}", 500, 250, 500, 800)
+        self.dialog_sf = DisplayTextWindow(text_sf, f"improved network, SF = {sf}", 500, 250, 500, 800)
         self.dialog_sf.show()
         # output to console for debugging
         logging.info(text_sf)
@@ -239,7 +243,7 @@ class MainWindow(QMainWindow):
             u = "images/node.png"
         source = QtCore.QUrl(u)
 
-        node_text = f"{node.height} ({node.robust_height:.2f})" if (node.robust_height != node.height) else node.height
+        node_text = f"{node.height} ({node.improve_height:.2f})" if (node.improve_height != node.height) else node.height
         popupText = f"{node.name}\nh: {node_text}m\ncoord: ( {node.delta_x} , {node.delta_y} )"
         self.markermodel.appendMarker({"position": node.coord , "source": source, "text": popupText})
 

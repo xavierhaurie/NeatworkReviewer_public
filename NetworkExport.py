@@ -9,18 +9,18 @@ import logging
 class NetworkExport:
 
     @staticmethod
-    def to_string_robustified(network):
-        return NetworkExport.to_string(network, robust=True)
+    def to_string_improved(network):
+        return NetworkExport.to_string(network, improved=True)
 
 
     @staticmethod
-    def to_string(network, robust=False):
+    def to_string(network, improved=False):
 
         str = ''
         str += '\n!Nodes'
         for key in network.nodes.keys():
             node = network.nodes[key]
-            if (robust): node_height = node.robust_height
+            if (improved): node_height = node.improve_height
             else: node_height = node.height
             if network.file_extension == 'tpo':
                 str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6}"
@@ -69,12 +69,12 @@ class NetworkExport:
     
     
     @staticmethod
-    def to_shape_files_robustified(network, name_prefix = '_'):
-        return NetworkExport.to_shape_files(network, name_prefix, robust=True)
+    def to_shape_files_improved(network, name_prefix = '_'):
+        return NetworkExport.to_shape_files(network, name_prefix, improved=True)
 
 
     @staticmethod
-    def to_shape_files(network, name_prefix = '_', robust=False): 
+    def to_shape_files(network, name_prefix = '_', improved=False): 
         # Create a directed graph
         G = nx.DiGraph()
 

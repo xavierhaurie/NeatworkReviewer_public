@@ -1,6 +1,6 @@
 class NetworkEditor:
     
-    def robustify(net, sf=1.0):
+    def improve_design(net, sf=1.0):
     
         # sf is the safety factor
         
@@ -41,7 +41,7 @@ class NetworkEditor:
             h_final = -1000000
             for nh in new_heights:
                 if nh > h_final: h_final = nh
-            src_node.robust_height = h_final
+            src_node.improve_height = h_final
 
         
 
