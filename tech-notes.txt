@@ -107,3 +107,8 @@ Use Callout Lines: To connect labels to their features, enable callout lines. Th
 ^^ hmm callouts didn't work for me
 Can also select at which zoom levels the labels are displayed, so it doesn't get crowded
 
+
+
+make a .exe distributable:
+
+pyinstaller --windowed --add-data=NWReviewer.qml:. --add-data=data_import:. --add-data=data_export:. --add-data=README.md:. NWReviewer.py

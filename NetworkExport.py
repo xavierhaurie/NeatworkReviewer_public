@@ -2,7 +2,11 @@ from geopy import Point
 import networkx as nx
 import shapely
 from shapely.geometry import Point, LineString
+<<<<<<< HEAD
 import geopandas as gpd
+=======
+import logging
+>>>>>>> 2129857fb7b755ca71929ff6dec162dff1c2ac74
 
 
 class NetworkExport:
@@ -134,6 +138,6 @@ class NetworkExport:
         # Export edges to a shapefile
         edges_gdf.to_file(f"data_export/{name_prefix}_pipes.shp")
 
-        return f"data_export/{name_prefix}_nodes.shp and data_export/{name_prefix}_pipes.shp"
+        return f"data_export/{name_prefix}_nodes.shp and data_export/{name_prefix}_pipes.shp and friends were created"
 
             
