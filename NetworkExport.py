@@ -2,11 +2,8 @@ from geopy import Point
 import networkx as nx
 import shapely
 from shapely.geometry import Point, LineString
-<<<<<<< HEAD
 import geopandas as gpd
-=======
 import logging
->>>>>>> 2129857fb7b755ca71929ff6dec162dff1c2ac74
 
 
 class NetworkExport:
