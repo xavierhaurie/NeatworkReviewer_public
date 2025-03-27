@@ -1,7 +1,8 @@
 from geopy import Point
 import networkx as nx
-import geopandas as gpd
+import shapely
 from shapely.geometry import Point, LineString
+import geopandas as gpd
 import logging
 
 
