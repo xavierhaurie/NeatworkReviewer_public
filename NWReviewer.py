@@ -142,9 +142,9 @@ class MainWindow(QMainWindow):
         dlg = QInputDialog(self)
         dlg.setInputMode(QInputDialog.TextInput)
         dlg.setLabelText("Shape files' core name:")
-        dlg.setWindowTitle("Export to Shapefiles")
+        dlg.setWindowTitle("Export to shape files")
         dlg.setTextValue(self.network.file_name_root)
-        dlg.setFixedSize(500, 100)
+        dlg.setFixedSize(300, 150)
         ok = dlg.exec_()
         if not ok:
             pass
