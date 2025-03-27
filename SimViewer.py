@@ -49,21 +49,14 @@ class SimViewer():
         sorted_flow = sorted(self.flows.flows, key=lambda x: x.avg)
         n = [row.faucet_id for row in sorted_flow]
         avg = [row.avg for row in sorted_flow]
-        min = [row.min for row in sorted_flow]
-        max = [row.max for row in sorted_flow]
-
-        # fig = plt.figure()
+        
         fig, axes = plt.subplots(1)
-
         fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
 
         axes = fig.add_axes([0.1, 0.1, 0.9, 0.9])
-        
         axes.figure.canvas.parent = main_window
 
         axes.plot(n, avg, marker='', label='Avg faucet flow')
-        axes.plot(n, min, marker='', label='Min faucet flow')
-        axes.plot(n, max, marker='', label='Max faucet flow')
         axes.set_title('Average faucet flow')
         axes.set_xlabel('faucet id')
         axes.axes.set_ylabel('Flow')
