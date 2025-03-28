@@ -112,8 +112,13 @@ class MainWindow(QMainWindow):
             with open(file_name, 'r') as file:
                 content = file.read()
         file_extension = file_name.split('.')[-1]
-        file_name_root = '.'.join(file_name[0:-2])
-        self.load_network_from_text(content, file_name_root, file_extension)
+        # band-aid for not opening a file meant for design improvement
+        if 'SF' in file_name:
+            self.alert = ModalAlert(f"Cannot improve an already improved design.")
+            self.alert.exec()
+        else:
+            file_name_root = '.'.join(file_name[0:-2])
+            self.load_network_from_text(content, file_name_root, file_extension)
 
 
     def load_network_from_text(self, content, file_name_root, file_extension):
@@ -268,7 +273,7 @@ class MainWindow(QMainWindow):
         dest_longitude2 = dest_point2.longitude
         dest_coord2 = QtPositioning.QGeoCoordinate(dest_latitude2, dest_longitude2)
 
-        popupText = f"""{pipe.source} - {pipe.dest}m\nlength: {distanceToPoint2}"""
+        popupText = f"""{pipe.source} - {pipe.dest}\nlength: {distanceToPoint2:.1f}m"""
 #diameter: {pipe.diameter if pipe.diameter > 0 else ''}"""
 
         self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2, "text": popupText})
