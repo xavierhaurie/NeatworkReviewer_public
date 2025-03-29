@@ -17,7 +17,7 @@ Rectangle {
         anchors.fill: parent
         plugin: osmPlugin
         center: QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude)
-        zoomLevel: 13
+        zoomLevel: 14
 
         MapItemView {
             model: segmentmodel
@@ -63,45 +63,44 @@ Rectangle {
         
     }
 
+    
     Popup {
         id: markerPopup
-        width: 200
-        height: 100
-        modal: true
+        width: 250
+        height: 150
+        modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         Rectangle {
             width: parent.width
             height: parent.height
             color: "white"
-            border.color: "black"
             Text {
                 id: markerText
                 anchors.centerIn: parent
                 text: 'not initialized'
                 font.pixelSize: 14
-                color: "blue"
+                color: "green"
             }
         }
     }
 
     Popup {
         id: segmentPopup
-        width: 300
-        height: 100
-        modal: true
+        width: 200
+        height: 80
+        modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         Rectangle {
             width: parent.width
             height: parent.height
-            border.color: "black"
             Text {
                 id: segmentText
                 anchors.centerIn: parent
                 font.pixelSize: 14
                 text: 'not initialized'
-                color: "green"
+                color: "blue"
             }
         }
     }

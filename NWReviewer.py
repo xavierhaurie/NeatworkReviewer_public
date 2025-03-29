@@ -22,7 +22,7 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s"  # Log format
 )
 logging.info("=========================================================")
-logging.info("NWReviewer application started")
+logging.info("NeatWork Reviewer application started")
 logging.info("")
 
 
@@ -31,6 +31,8 @@ class MainWindow(QMainWindow):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        logging.info("Initializing MainWindow")
+
         # get rid of the annoying question mark in the titel bar of popup dialogs
         QApplication.setAttribute(Qt.ApplicationAttribute.AA_DisableWindowContextHelpButton)
 
@@ -38,7 +40,7 @@ class MainWindow(QMainWindow):
         self.setGeometry(100, 100, 900, 700)
         # start at the North Pole
         self.ref_latitude = 0.0
-        self.ref_longitude = 90.0
+        self.ref_longitude = 0.0
 
         # Create the menu bar
         # menu_bar = self.menuBar()
@@ -255,8 +257,13 @@ class MainWindow(QMainWindow):
             u = "images/node.png"
         source = QtCore.QUrl(u)
 
-        node_text = f"{node.height} ({node.improve_height:.2f})" if (node.improve_height != node.height) else node.height
-        popupText = f"{node.name}\nh: {node_text}m\ncoord: ( {node.delta_x} , {node.delta_y} )"
+        node_text = f"{node.height}m ({node.improve_height:.2d}m)" if (node.improve_height != node.height) else f"{node.height}m"
+        popupText = f"""{node.name}
+h: {node_text}
+pos: {node.delta_x}m, {node.delta_y}m
+lat: {node.coord.latitude():.6f} deg
+lon: {node.coord.longitude():.6f} deg"""
+        
         self.markermodel.appendMarker({"position": node.coord , "source": source, "text": popupText})
 
 
