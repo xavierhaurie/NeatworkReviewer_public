@@ -28,6 +28,7 @@ logging.info("")
 
 class MainWindow(QMainWindow):
 
+    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -36,9 +37,8 @@ class MainWindow(QMainWindow):
         # get rid of the annoying question mark in the titel bar of popup dialogs
         QApplication.setAttribute(Qt.ApplicationAttribute.AA_DisableWindowContextHelpButton)
 
-        self.setWindowTitle("NeatWork Reviewer")
         self.setGeometry(100, 100, 900, 700)
-        # start at the North Pole
+        # start at the equator
         self.ref_latitude = 0.0
         self.ref_longitude = 0.0
 
@@ -109,7 +109,18 @@ class MainWindow(QMainWindow):
         self.map_container = QWidget.createWindowContainer(self.map_view)
         self.layout.addWidget(self.map_container)
 
+        self.file_name = None
+        self.updateWindowTitle()
+        self.network = Network('empty', 'tpo')
  
+
+    def updateWindowTitle(self):
+        if self.file_name:
+            self.setWindowTitle(f"NeatWork Reviewer  -  {self.file_name}")
+        else:
+            self.setWindowTitle("NeatWork Reviewer  -  No network loaded")
+ 
+
     def set_reference_coordinates(self):
         self.ref_latitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference latitude:", self.ref_latitude, -90, 90.0, 10)
         if not ok: return        
@@ -117,8 +128,8 @@ class MainWindow(QMainWindow):
         if not ok: return
         self.coordinate_manager.latitude = self.ref_latitude
         self.coordinate_manager.longitude = self.ref_longitude
-        
         self.ref_point = Point(self.ref_latitude, self.ref_longitude)
+        self.update_view(self.network.nodes, self.network.pipes)
 
 
     def recenter(self):
@@ -134,13 +145,9 @@ class MainWindow(QMainWindow):
             with open(file_name, 'r') as file:
                 content = file.read()
         file_extension = file_name.split('.')[-1]
-        # band-aid for not opening a file meant for design improvement
-        if 'SF' in file_name:
-            self.alert = ModalAlert(f"Cannot improve an already improved design.")
-            self.alert.exec()
-        else:
-            file_name_root = '.'.join(file_name[0:-2])
-            self.load_network_from_text(content, file_name_root, file_extension)
+        file_name_root = '.'.join(file_name[0:-2])
+        self.file_name = file_name
+        self.load_network_from_text(content, file_name_root, file_extension)
 
 
     def load_network_from_text(self, content, file_name_root, file_extension):
@@ -156,6 +163,7 @@ class MainWindow(QMainWindow):
 
     def update_view(self, nodes, pipes):
         
+        self.clear()
         for key in nodes.keys():
             self.add_marker(nodes[key])
 
@@ -164,6 +172,7 @@ class MainWindow(QMainWindow):
             ### handle "composite" pipes (2 pipes of different lengths connected in series)
             self.add_segment(segment, nodes[segment.source], nodes[segment.dest])
         
+        self.updateWindowTitle()
 
     def export_to_shapes(self):        
         dlg = QInputDialog(self)
@@ -185,6 +194,11 @@ class MainWindow(QMainWindow):
             
 
     def improve_design(self):  # default value of 1.0 means no change
+         # band-aid for not opening a file meant for design improvement
+        if 'SF' in self.file_name:
+            self.alert = ModalAlert(f"Cannot improve an already improved design.")
+            self.alert.exec()
+            return
         sf, ok = QInputDialog().getDouble(self, "Safety Factor (SF)", "Enter a value for the safety factor (SF):", 1.2, 0, 1000.00, 2)
         if not ok: return
         self.network.height_safety_factor = sf
@@ -220,6 +234,7 @@ class MainWindow(QMainWindow):
             with open(file_name, 'w') as f:
                 f.write(text_sf)
                 f.close
+            self.file_name = file_name
             self.alert = ModalAlert(f"{file_name} was saved.")
             self.alert.exec()
         else:
@@ -257,10 +272,10 @@ class MainWindow(QMainWindow):
             u = "images/node.png"
         source = QtCore.QUrl(u)
 
-        node_text = f"{node.height}m ({node.improve_height:.2d}m)" if (node.improve_height != node.height) else f"{node.height}m"
+        node_text = f"{node.height:.1f}m ({node.improve_height:.1f}m)" if (node.improve_height != node.height) else f"{node.height:.1f}m"
         popupText = f"""{node.name}
 h: {node_text}
-pos: {node.delta_x}m, {node.delta_y}m
+pos: {node.delta_x:.1f}m, {node.delta_y:.1f}m
 lat: {node.coord.latitude():.6f} deg
 lon: {node.coord.longitude():.6f} deg"""
         
@@ -411,72 +426,5 @@ if __name__ == "__main__":
     window.show()
     window.set_reference_coordinates()
 
- 
-# temporary, for saving time spent manually testing    
-text_content = """!Nodes
-Source,0.0,0.0,0.0,0.0,0.0,0
-A,-5.0,0.0,0.0,500.0,0.0,1
-B,-15.0,-800.0,300.0,0.0,0.0,1
-C,-20.0,-800.0,-300.0,0.0,0.0,1
-P2,-16.0,-800.0,350.0,0.0,0.0,1
-P3,-25.0,-1000.0,-300.0,0.0,0.0,1
-P2_a,-19.0,-1200.0,400.0,0.00613021,0.0056,2
-P2_b,-17.0,-1200.0,350.0,0.00613021,0.0056,2
-P2_c,-55.0,-1200.0,300.0,0.00613021,0.0056,2
-P3_a,-60.0,-1200.0,-200.0,0.00360937,0.0037,2
-P3_b,-65.0,-1200.0,-400.0,0.00360937,0.0037,2
-P1,-22.0,-900.0,250.0,0.00442978,0.0044,2
-P4,-50.0,-800.0,-400.0,0.0025316,0.0024,2
-!Pipes
-A,C,70.0,70.0,D001,0.0,0,N
-A,B,50.0,50.0,D001,0.0,0,N
-P2,P2_b,1.0,1.0,D001,0.0,0,N
-P2,P2_c,1.0,1.0,D001,0.0,0,N
-Source,A,20.0,20.0,D001,0.0,0,N
-C,P3,9.0,9.0,D001,0.0,0,N
-B,P1,12.0,12.0,D001,0.0,0,N
-B,P2,8.0,8.0,D001,0.0,0,N
-P3,P3_b,1.0,1.0,D001,0.0,0,N
-P2,P2_a,1.0,1.0,D001,0.0,0,N
-C,P4,11.0,11.0,D001,0.0,0,N
-P3,P3_a,1.0,1.0,D001,0.0,0,N
-!Default properties
-limitbudget,1000000000.0
-faucetcoef,2e-08
-orifcoef,0.59
-opentaps,0.28
-pipelength,6.0
-watertemp,20.0
-servicequal,0.95
-seuil,0.06
-targetflow,0.12
-!loadfactor
-P3,1.82,0
-P3_a,1.0,0
-P3_b,1.0,0
-P4,1.0,0
-A,3.98,0
-P2_a,1.0,0
-P2_b,1.0,0
-P2_c,1.0,0
-Source,3.98,0
-P2,2.29,0
-C,2.29,0
-P1,1.0,0
-B,2.74,0
-!Diameters
-D003,C,30.0,30.0,126.0,70.0,1,0.0015,N
-D002,B,30.0,30.0,90.0,70.0,1,0.0015,N
-D001,A,30.0,30.0,85.0,70.0,1,0.0015,N
-D008,H,30.0,30.0,1315.0,70.0,1,0.0015,N
-D007,G,30.0,30.0,974.0,70.0,1,0.0015,N
-D006,F,30.0,30.0,580.0,70.0,1,0.0015,N
-D005,E,30.0,30.0,391.0,70.0,1,0.0015,N
-D004,D,30.0,30.0,277.0,70.0,1,0.0015,N
-!Orifices
-!properties
-"""
-
-window.load_network_from_text(text_content, 'auto_test_data', 'tpo')
 
 sys.exit(app.exec_())
