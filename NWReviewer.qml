@@ -1,7 +1,7 @@
-import QtQuick 2.11
-import QtPositioning 5.11
-import QtLocation 5.11
-import QtQuick.Controls 2.11
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtLocation 5.15
+import QtPositioning 5.15
 
 Rectangle {
     width: 900
@@ -16,8 +16,8 @@ Rectangle {
         id: map
         anchors.fill: parent
         plugin: osmPlugin
-        center: QtPositioning.coordinate(44.951, -93.192)
-        zoomLevel: 15
+        center: QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude)
+        zoomLevel: 13
 
         MapItemView {
             model: segmentmodel

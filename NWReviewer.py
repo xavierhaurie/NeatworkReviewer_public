@@ -1,43 +1,44 @@
 import sys
-from PyQt5 import QtCore, QtPositioning, QtWidgets
+from PyQt5 import QtCore, QtPositioning
 from PyQt5.QtCore import QUrl, pyqtSlot
-from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog, QDialog
+from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog
 from PyQt5.QtQuick import QQuickView
 from PyQt5.QtCore import Qt
-from PyQt5 import QtGui
 from geopy import distance, Point
 from math import sqrt, atan2, degrees
 from Network import Network
 from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
 from SimViewer import SimViewer
-from widgets import DisplayTextWindow, ModalQuestion, ModalAlert 
+from widgets import ModalAlert 
 import logging
+from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
+
 
 # Configure logging
 logging.basicConfig(
     filename="NWReviewer.log",  # Log file name
-    level=logging.INFO,          # Log level
+    level=logging.INFO,         # Log level
     format="%(asctime)s - %(levelname)s - %(message)s"  # Log format
 )
+logging.info("=========================================================")
+logging.info("NWReviewer application started")
+logging.info("")
 
-# Replace print statements with logging.info
-logging.info("NWReviewer applicati-on started")
+
 class MainWindow(QMainWindow):
-
-    # temporary reference point
-    ref_latitude = 44.951
-    ref_longitude = -93.192
-    ref_zoom = 12
-    ref_point = Point(ref_latitude, ref_longitude)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        # get rid of the annoying question mark in the titel bar of popup dialogs
         QApplication.setAttribute(Qt.ApplicationAttribute.AA_DisableWindowContextHelpButton)
 
         self.setWindowTitle("NeatWork Reviewer")
         self.setGeometry(100, 100, 900, 700)
+        # start at the North Pole
+        self.ref_latitude = 0.0
+        self.ref_longitude = 90.0
 
         # Create the menu bar
         # menu_bar = self.menuBar()
@@ -47,6 +48,10 @@ class MainWindow(QMainWindow):
         open_action.triggered.connect(self.open_file)
         # file_menu.addAction(open_action)
         
+        set_reference_action = QAction("Reference coordinates", self)
+        set_reference_action.triggered.connect(self.set_reference_coordinates)
+        # file_menu.addAction(center_action)
+
         clear_action = QAction("Clear", self)
         clear_action.triggered.connect(self.clear)
         # file_menu.addAction(clear_action)
@@ -75,6 +80,7 @@ class MainWindow(QMainWindow):
         toolbar = QToolBar("Main Toolbar")
         self.addToolBar(toolbar)
         toolbar.addAction(open_action)
+        toolbar.addAction(set_reference_action)
         toolbar.addAction(clear_action)
         toolbar.addAction(center_action)
         toolbar.addAction(export_action)
@@ -89,14 +95,28 @@ class MainWindow(QMainWindow):
         # Create the QML map view
         self.markermodel = MarkerModel(self)
         self.segmentmodel = SegmentModel(self)
+        self.coordinate_manager = CoordinateManager()
+
         self.map_view = QQuickView()      
         self.map_view.setWidth(900)
         self.map_view.setHeight(900)  
         self.map_view.rootContext().setContextProperty("markermodel", self.markermodel)
         self.map_view.rootContext().setContextProperty("segmentmodel", self.segmentmodel)
+        self.map_view.rootContext().setContextProperty("coordinate_manager", self.coordinate_manager)
         self.map_view.setSource(QUrl("NWReviewer.qml"))
         self.map_container = QWidget.createWindowContainer(self.map_view)
         self.layout.addWidget(self.map_container)
+
+ 
+    def set_reference_coordinates(self):
+        self.ref_latitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference latitude:", self.ref_latitude, -90, 90.0, 10)
+        if not ok: return        
+        self.ref_longitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference longitude:", self.ref_longitude, -180, 180.0, 10)
+        if not ok: return
+        self.coordinate_manager.latitude = self.ref_latitude
+        self.coordinate_manager.longitude = self.ref_longitude
+        
+        self.ref_point = Point(self.ref_latitude, self.ref_longitude)
 
 
     def recenter(self):
@@ -143,9 +163,7 @@ class MainWindow(QMainWindow):
             self.add_segment(segment, nodes[segment.source], nodes[segment.dest])
         
 
-    def export_to_shapes(self):
-        # QInputDialog.getText(self, "Modify if needed", "Enter a file prefix:", QLineEdit.Normal, self.network.file_name_root)
-        
+    def export_to_shapes(self):        
         dlg = QInputDialog(self)
         dlg.setInputMode(QInputDialog.TextInput)
         dlg.setLabelText("Shape files' core name:")
@@ -251,7 +269,7 @@ class MainWindow(QMainWindow):
         x2 = dest.delta_x
         y2 = dest.delta_y
         
-        original_point = Point(self.ref_latitude, self.ref_longitude)
+        original_point = self.ref_point
         distanceToPoint1 = sqrt(x1**2 + y1**2)
         bearingToPoint1 = degrees(atan2(y1, x1))
 
@@ -260,8 +278,8 @@ class MainWindow(QMainWindow):
         dest_longitude1 = dest_point1.longitude
         dest_coord1 = QtPositioning.QGeoCoordinate(dest_latitude1, dest_longitude1)
       
-      ### !! delta_* does not have the same meaning here as in the markers context
-      # not the same meaning
+        ### !! delta_* does not have the same meaning here as in the markers context
+        # not the same meaning
         delta_y = y2 - y1
         delta_x = x2 - x1
 
@@ -351,14 +369,43 @@ class SegmentModel(QtCore.QAbstractListModel):
         self.endInsertRows()
 
 
+class CoordinateManager(QObject):
+    coordinatesChanged = pyqtSignal()
+
+    def __init__(self):
+        super().__init__()
+        self._latitude = 0.0
+        self._longitude = 0.0
+
+    @pyqtProperty(float, notify=coordinatesChanged)
+    def latitude(self):
+        return self._latitude
+
+    @latitude.setter
+    def latitude(self, value):
+        if self._latitude != value:
+            self._latitude = value
+            self.coordinatesChanged.emit()
+
+    @pyqtProperty(float, notify=coordinatesChanged)
+    def longitude(self):
+        return self._longitude
+
+    @longitude.setter
+    def longitude(self, value):
+        if self._longitude != value:
+            self._longitude = value
+            self.coordinatesChanged.emit()
+
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = MainWindow()
     window.show()
+    window.set_reference_coordinates()
 
  
-    # temporary, for saving time spent manually testing
-    
+# temporary, for saving time spent manually testing    
 text_content = """!Nodes
 Source,0.0,0.0,0.0,0.0,0.0,0
 A,-5.0,0.0,0.0,500.0,0.0,1
