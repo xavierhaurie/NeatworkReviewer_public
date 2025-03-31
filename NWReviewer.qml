@@ -28,6 +28,9 @@ Rectangle {
                 ]
                 line.width: 10
                 line.color: "blue"
+                // antialiasing: true  // doesn't seem to help
+                // smooth: true  // doesn't seem to help
+                opacity: 0.4  // transparency makes diagonal lines easier for the eyes
                 MouseArea {
                     anchors.fill: parent
                     onClicked: {
