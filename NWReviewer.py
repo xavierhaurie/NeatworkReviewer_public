@@ -117,7 +117,7 @@ class MainWindow(QMainWindow):
 
     def updateWindowTitle(self):
         if self.file_name:
-            self.setWindowTitle(f"NeatWork Reviewer  -  {self.file_name}")
+            self.setWindowTitle(f"NeatWork Reviewer  -  {self.file_name.split('/')[-1]}")
         else:
             self.setWindowTitle("NeatWork Reviewer  -  No network loaded")
  
@@ -322,6 +322,7 @@ lon: {node.coord.longitude():.6f} deg"""
         file_path = os.path.join(current_directory, file_name)
         q_url = QUrl.fromLocalFile(file_path)
         return q_url
+
 
 class MarkerModel(QtCore.QAbstractListModel):
     PositionRole, ColorRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
