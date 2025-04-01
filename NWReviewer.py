@@ -1,4 +1,5 @@
 import sys
+import os
 from PyQt5 import QtCore, QtPositioning
 from PyQt5.QtCore import QUrl, pyqtSlot
 from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog
@@ -105,14 +106,14 @@ class MainWindow(QMainWindow):
         self.map_view.rootContext().setContextProperty("markermodel", self.markermodel)
         self.map_view.rootContext().setContextProperty("segmentmodel", self.segmentmodel)
         self.map_view.rootContext().setContextProperty("coordinate_manager", self.coordinate_manager)
-        self.map_view.setSource(QUrl("NWReviewer.qml"))
+        self.map_view.setSource(self.qml_source('NWReviewer.qml'))
         self.map_container = QWidget.createWindowContainer(self.map_view)
         self.layout.addWidget(self.map_container)
 
         self.file_name = None
         self.updateWindowTitle()
         self.network = Network('empty', 'tpo')
- 
+         
 
     def updateWindowTitle(self):
         if self.file_name:
@@ -134,7 +135,8 @@ class MainWindow(QMainWindow):
 
     def recenter(self):
         # the following seems like it works..
-        self.map_view.setSource(QUrl("NWReviewer.qml"))
+        path = os.path.dirname(__file__)
+        self.map_view.setSource(self.qml_source('NWReviewer.qml'))
 
 
     def open_file(self, content):
@@ -314,6 +316,12 @@ lon: {node.coord.longitude():.6f} deg"""
 
         self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2, "text": popupText})
 
+
+    def qml_source(self, file_name):
+        current_directory = os.path.dirname(os.path.abspath(__file__))
+        file_path = os.path.join(current_directory, file_name)
+        q_url = QUrl.fromLocalFile(file_path)
+        return q_url
 
 class MarkerModel(QtCore.QAbstractListModel):
     PositionRole, ColorRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
