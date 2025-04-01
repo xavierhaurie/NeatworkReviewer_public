@@ -261,16 +261,12 @@ class MainWindow(QMainWindow):
     # delta_x and delta_y in meters
     def add_marker(self, node):
 
-        # some images used for free with attribution to <a href="https://www.flaticon.com/free-icons/location-marker" title="location marker icons">Location marker icons created by Earthz Stocker - Flaticon</a>
-        # <a href="https://www.flaticon.com/free-icons/spot" title="spot icons">Spot icons created by meaicon - Flaticon</a>
-        # <a href="https://www.flaticon.com/free-icons/google-maps" title="google maps icons">Google maps icons created by IDStudio - Flaticon</a>
-
         if node.delta_x == 0.0 and node.delta_y == 0.0:
-            u = 'images/source.png'
-            # u = "http://maps.gstatic.com/mapfiles/ridefinder-images/mm_20_red.png"
+            color = 'blue'
+        elif node.is_faucet:
+            color = 'green'
         else:
-            u = "images/node.png"
-        source = QtCore.QUrl(u)
+            color = 'black'
 
         node_text = f"{node.height:.1f}m ({node.improve_height:.1f}m)" if (node.improve_height != node.height) else f"{node.height:.1f}m"
         popupText = f"""{node.name}
@@ -279,7 +275,7 @@ pos: {node.delta_x:.1f}m, {node.delta_y:.1f}m
 lat: {node.coord.latitude():.6f} deg
 lon: {node.coord.longitude():.6f} deg"""
         
-        self.markermodel.appendMarker({"position": node.coord , "source": source, "text": popupText})
+        self.markermodel.appendMarker({"position": node.coord , "color": color, "text": popupText})
 
 
     def add_segment(self, pipe, source, dest):
@@ -320,7 +316,7 @@ lon: {node.coord.longitude():.6f} deg"""
 
 
 class MarkerModel(QtCore.QAbstractListModel):
-    PositionRole, SourceRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
+    PositionRole, ColorRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
 
     def __init__(self, parent=None):
         super(MarkerModel, self).__init__(parent)
@@ -337,14 +333,14 @@ class MarkerModel(QtCore.QAbstractListModel):
         if 0 <= index.row() < self.rowCount():
             if role == MarkerModel.PositionRole:
                 return self._markers[index.row()]["position"]
-            elif role == MarkerModel.SourceRole:
-                return self._markers[index.row()]["source"]
+            elif role == MarkerModel.ColorRole:
+                return self._markers[index.row()]["color"]
             elif role == MarkerModel.TextRole:
                 return self._markers[index.row()]["text"]
         return QtCore.QVariant()
 
     def roleNames(self):
-        return {MarkerModel.PositionRole: b"position_marker", MarkerModel.SourceRole: b"source_marker", MarkerModel.TextRole: b"text_marker"}
+        return {MarkerModel.PositionRole: b"position_marker", MarkerModel.ColorRole: b"color_marker", MarkerModel.TextRole: b"text_marker"}
 
     @pyqtSlot(str, float, float, float)
     def appendMarker(self, marker):

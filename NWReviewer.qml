@@ -27,7 +27,7 @@ Rectangle {
                     model.end_position_segment
                 ]
                 line.width: 10
-                line.color: "blue"
+                line.color: "gray"
                 // antialiasing: true  // doesn't seem to help
                 // smooth: true  // doesn't seem to help
                 opacity: 0.4  // transparency makes diagonal lines easier for the eyes
@@ -45,12 +45,16 @@ Rectangle {
             model: markermodel
             delegate: MapQuickItem {
                 coordinate: model.position_marker
-                anchorPoint.x: image.width/2
-                anchorPoint.y: image.height/2
+                anchorPoint.x: 0
+                anchorPoint.y: 0
                 sourceItem: Item {
-                    Image {
-                        id: image
-                        source: model.source_marker
+                    Rectangle {
+                        id: rectangle
+                        anchors.centerIn: parent
+                        width: 20
+                        height: 20
+                        color: model.color_marker
+                        radius: width / 2
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
@@ -60,7 +64,9 @@ Rectangle {
                             }
                         }
                     }
+                    
                 }
+                
             }
         }
         

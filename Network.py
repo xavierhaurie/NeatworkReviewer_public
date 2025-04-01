@@ -42,12 +42,21 @@ class Node:
         dest_longitude = dest_point.longitude
         self.coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
 
+        # now keep track of which connections this node is a source for
+        # if there is at least one such segment, then the node is not a faucet.
+        # otherwise, it is.
+        # IMPORTANT: this assumes that the nodes are loaded before the pipies
+        # TODO: enforce the above
+        # it's a faucet, until proven otherwise
+        self.is_faucet = True
+
       
 class Faucet(Node):
     pass
 
+
 class Pipe:
-    def __init__(self, parsed_elements):    
+    def __init__(self, parsed_elements, network):    
         # TODO: expected line length depends on file type
         if len(parsed_elements) != 8 and len(parsed_elements) != 3:
             raise Exception(f"Invalid number of elements for a pipe at line: {', '.join(parsed_elements)}, should be 8 for a pipe)")
@@ -60,6 +69,8 @@ class Pipe:
             self.field_6 = float(parsed_elements[5])
             self.field_7 = int(parsed_elements[6])
             self.field_8 = parsed_elements[7]
+        network.nodes[self.source].is_faucet = False
+        pass
 
 class DefaultProperty:
     def __init__(self, parsed_elements):    
@@ -67,6 +78,7 @@ class DefaultProperty:
             raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 2 for a default property)")
         self.name = parsed_elements[0]
         self.value = float(parsed_elements[1])
+
 
 class LoadFactor:
     def __init__(self, parsed_elements):    
@@ -237,7 +249,7 @@ class Network:
                 if phase == 'nodes':
                     self.nodes[line_elements[0]] = Node(line_elements, ref_point)
                 elif phase == 'pipes':
-                    self.pipes.add(Pipe(line_elements))
+                    self.pipes.add(Pipe(line_elements, self))
                 elif phase == 'default_properties':
                     self.default_properties.add(DefaultProperty(line_elements))
                 elif phase == 'load_factor':
