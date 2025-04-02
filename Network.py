@@ -14,9 +14,10 @@ import logging
 
 class Node:
     def __init__(self, parsed_elements, ref_point):
+        logging.debug(f"parsed elements for Node = {parsed_elements}")
         # TODO: 6 is expected in a tpo file, and 7 in a dsg or sim file
-        if len(parsed_elements) != 7 and len(parsed_elements) != 6:
-            raise Exception(f"Invalid number of elements for a node at line: {', '.join(parsed_elements)}, should be 6 or 7 for a node)")
+        # if len(parsed_elements) != 7 and len(parsed_elements) != 6:
+        #     raise Exception(f"Invalid number of elements for a node at line: {', '.join(parsed_elements)}, should be 6 or 7 for a node)")
         self.name = parsed_elements[0]
         self.height = float(parsed_elements[1])
         self.improve_height = self.height
@@ -31,8 +32,6 @@ class Node:
         else:
             self.is_faucet = parsed_elements[5] == '2' 
             self.is_source = parsed_elements[5] == '0'
-
-        
 
         # calculate the geographic coordinates right away, as we will need them in multiple places
         delta_x = self.delta_x
@@ -51,10 +50,11 @@ class Node:
 
 
 class Pipe:
-    def __init__(self, parsed_elements, network):    
+    def __init__(self, parsed_elements):
+        logging.debug(f"parsed elements for Pipe = {parsed_elements}")
         # TODO: expected line length depends on file type
-        if len(parsed_elements) != 8 and len(parsed_elements) != 3:
-            raise Exception(f"Invalid number of elements for a pipe at line: {', '.join(parsed_elements)}, should be 8 for a pipe)")
+        # if len(parsed_elements) != 8 and len(parsed_elements) != 3:
+        #     raise Exception(f"Invalid number of elements for a pipe at line: {', '.join(parsed_elements)}, should be 8 for a pipe)")
         self.source = parsed_elements[0]
         self.dest = parsed_elements[1]
         self.length = float(parsed_elements[2])
@@ -68,24 +68,28 @@ class Pipe:
 
 class DefaultProperty:
     def __init__(self, parsed_elements):    
-        if len(parsed_elements) != 2:
-            raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 2 for a default property)")
+        logging.debug(f"parsed elements for DefaultProperty = {parsed_elements}")
+        # if len(parsed_elements) != 2:
+        #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 2 for a default property)")
         self.name = parsed_elements[0]
         self.value = float(parsed_elements[1])
 
 
 class LoadFactor:
     def __init__(self, parsed_elements):    
-        if len(parsed_elements) != 3:
-            raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a load factor)")
+        logging.debug(f"parsed elements for LoadFactor = {parsed_elements}")
+        # if len(parsed_elements) != 3:
+        #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a load factor)")
         self.name = parsed_elements[0]
         self.value = float(parsed_elements[1])
         self.field_3 = int(parsed_elements[2])
 
+
 class Diameter:
-    def __init__(self, parsed_elements):    
-        if len(parsed_elements) != 9:
-            raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 9 for a diameter)")
+    def __init__(self, parsed_elements):   
+        logging.debug(f"parsed elements for Diameter = {parsed_elements}") 
+        # if len(parsed_elements) != 9:
+        #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 9 for a diameter)")
         self.name1 = parsed_elements[0]
         self.name2 = parsed_elements[1]
         self.value1 = float(parsed_elements[2])
@@ -96,93 +100,87 @@ class Diameter:
         self.field_8 = float(parsed_elements[7])
         self.field_9 = parsed_elements[8]
 
+
 class Orifice:
     def __init__(self, parsed_elements): 
-
+        logging.debug(f"parsed elements for Orifice = {parsed_elements}") 
+        
         self.field_1 = parsed_elements[0]
 
         if (self.field_1 == 'Global average'):
             
-            if len(parsed_elements) != 10:
-                raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 10 for a global average orifice)")
-            
+            # if len(parsed_elements) != 10:
+            #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 10 for a global average orifice)")
             self.field_2 = parsed_elements[1]
             if self.field_2 != '-':
                 raise Exception(f"Expected '-' in field 2 of global average orifice, got {self.field_2}")
-            
             self.field_3 = parsed_elements[2]
             if parsed_elements[2] != '-':
                 raise Exception(f"Expected '-' in field 3 of global average orifice, got {self.field_3}")
-            
             self.field_4 = float(parsed_elements[3])
-
             self.field_5 = parsed_elements[4]
             if parsed_elements[2] != '-':
                 raise Exception(f"Expected '-' in field 3 of global average orifice, got {self.field_5}")
-
             self.field_6 = parsed_elements[5]
             if parsed_elements[2] != '-':
                 raise Exception(f"Expected '?' in field 6 of global average orifice, got {self.field_6}")
-
             self.field_7 = float(parsed_elements[6])
-
             self.field_8 = float(parsed_elements[7])
-
             self.field_9 = int(parsed_elements[8])
-
             self.field_10 = int(parsed_elements[9])
             
         elif '->' in self.field_1:
 
-            if len(parsed_elements) != 5:
-                raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 5 for an orifice starting with 'x -> y')")
+            # if len(parsed_elements) != 5:
+            #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 5 for an orifice starting with 'x -> y')")
             
             self.field_1 = parsed_elements[0]
             self.field_2 = int(parsed_elements[1])
-            self.field_3 = float(parsed_elements[2])
-            self.field_4 = float(parsed_elements[3])
+            self.field_3 = parsed_elements[2]
+            self.field_4 = parsed_elements[3]
             self.field_5 = int(parsed_elements[4])      
 
         else:
 
-            if len(parsed_elements) != 11 and len(parsed_elements) != 10 and len(parsed_elements) != 4:
-                raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 4 or 10 for an orifice)")
+            # if len(parsed_elements) != 11 and len(parsed_elements) != 10 and len(parsed_elements) != 4:
+            #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 4 or 10 for an orifice)")
 
             if (len(parsed_elements) == 11):
                 self.field_1 = parsed_elements[0]
-                self.field_2 = int(parsed_elements[1])
-                self.field_3 = float(parsed_elements[2])
-                self.field_4 = float(parsed_elements[3])
-                self.field_5 = float(parsed_elements[4])
-                self.field_6 = float(parsed_elements[5])
-                self.field_7 = float(parsed_elements[6])
-                self.field_8 = float(parsed_elements[7])
-                self.field_9 = float(parsed_elements[8])
+                self.field_2 = parsed_elements[1]
+                self.field_3 = parsed_elements[2]
+                self.field_4 = parsed_elements[3]
+                self.field_5 = parsed_elements[4]
+                self.field_6 = parsed_elements[5]
+                self.field_7 = parsed_elements[6]
+                self.field_8 = parsed_elements[7]
+                self.field_9 = parsed_elements[8]
                 self.field_10 = parsed_elements[9]
                 self.field_11 = parsed_elements[10]
 
             elif (len(parsed_elements) == 10):
                 self.field_1 = parsed_elements[0]
-                self.field_2 = int(parsed_elements[1])
-                self.field_3 = float(parsed_elements[2])
-                self.field_4 = float(parsed_elements[3])
-                self.field_5 = float(parsed_elements[4])
-                self.field_6 = float(parsed_elements[5])
-                self.field_7 = float(parsed_elements[6])
-                self.field_8 = float(parsed_elements[7])
-                self.field_9 = float(parsed_elements[8])
-                self.field_10 = int(parsed_elements[9])
+                self.field_2 = parsed_elements[1]
+                self.field_3 = parsed_elements[2]
+                self.field_4 = parsed_elements[3]
+                self.field_5 = parsed_elements[4]
+                self.field_6 = parsed_elements[5]
+                self.field_7 = parsed_elements[6]
+                self.field_8 = parsed_elements[7]
+                self.field_9 = parsed_elements[8]
+                self.field_10 = parsed_elements[9]
                 
             else:
                 self.field_1 = parsed_elements[0]
-                self.field_2 = float(parsed_elements[1])
-                self.field_3 = float(parsed_elements[2])
-                self.field_4 = int(parsed_elements[3])
+                self.field_2 = parsed_elements[1]
+                self.field_3 = parsed_elements[2]
+                self.field_4 = parsed_elements[3]
             
 class Property:
     def __init__(self, parsed_elements):    
-        if len(parsed_elements) != 3:
-            raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a property)")
+        logging.debug(f"parsed elements for Property = {parsed_elements}") 
+        # if len(parsed_elements) != 3:
+        #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a property)")
         self.name = parsed_elements[0]
         self.value1 = parsed_elements[1]
         self.value2 = parsed_elements[2]
@@ -190,6 +188,8 @@ class Property:
 
 class Network:
     def __init__(self, file_name_root, file_extension):
+        logging.info(f"Creating network with file name root {file_name_root} and extension {file_extension}")
+        # logging.info(f"Creating nertwork 
         self.file_name_root = file_name_root
         self.file_extension = file_extension
         self.source = None
@@ -203,6 +203,7 @@ class Network:
 
 
     def parse(self, content, ref_point):
+        logging.info("parsing network date")
         self.content = content
         lines = content.split('\n')
         phase = 'start'
@@ -232,7 +233,7 @@ class Network:
                 elif not element:
                     # no phase change here, just a blank line
                     # hence do nothing
-                    # need a dummt statemenet -- where is NOOP when I need it?
+                    # need a dummy statement
                     pass
                 else:
                     logging.info(line)
@@ -243,7 +244,7 @@ class Network:
                 if phase == 'nodes':
                     self.nodes[line_elements[0]] = Node(line_elements, ref_point)
                 elif phase == 'pipes':
-                    self.pipes.add(Pipe(line_elements, self))
+                    self.pipes.add(Pipe(line_elements))
                 elif phase == 'default_properties':
                     self.default_properties.add(DefaultProperty(line_elements))
                 elif phase == 'load_factor':
@@ -258,4 +259,6 @@ class Network:
                     raise Exception(f"Invalid line: {line} in {phase} section")
 
             i += 1
+
+        logging.info("Finished parsing network data")
 

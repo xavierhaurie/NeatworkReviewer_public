@@ -388,10 +388,10 @@ class MarkerModel(QtCore.QAbstractListModel):
 
     def clear(self):
         self._markers = []
-        logging.debug("map markers data cleared")
+        logging.info("map markers data cleared")
         self.layoutChanged.emit()
         
-    def rowCount(self, parent=QtCore.QModelIndex()):
+    def rowCount(self, anything=None):
         logging.debug(f"Row count for markers: {len(self._markers)}")
         return len(self._markers)
 
@@ -437,7 +437,7 @@ class SegmentModel(QtCore.QAbstractListModel):
         self.layoutChanged.emit()
 
 
-    def rowCount(self, parent=QtCore.QModelIndex()):
+    def rowCount(self, anything=None):
         logging.info(f"Row count for segments: {len(self._segments)}")
         return len(self._segments)
     
