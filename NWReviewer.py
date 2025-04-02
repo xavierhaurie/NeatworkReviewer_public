@@ -512,6 +512,31 @@ class CoordinateManager(QObject):
             logging.info("no need to update reference longitude (updating to current value)")
 
 
+def travelByCartesianCoords(start, delta_x, delta_y):
+    pass
+    # the following is javascript code
+    # function calculatePoint2(latitude1, longitude1, x, y) {
+    # const R = 6371000; // Earth's radius in meters
+    # const latitude2 = latitude1 + (y / R) * (Math.PI / 180);
+    # const longitude2 = longitude1 + (x / (R * Math.cos(latitude1 * Math.PI / 180))) * (Math.PI / 180);
+    # return [latitude2 * (180 / Math.PI), longitude2 * (180 / Math.PI)];
+    #
+    # also: https://www.movable-type.co.uk/scripts/latlong.html
+    # 
+
+
+def travelByDistanceAndBearing(start, distance, bearing):
+    # from https://www.movable-type.co.uk/scripts/latlong.html:
+    # JavaScript:
+    # (all angles
+    # in radians)
+    # const φ2 = Math.asin( Math.sin(φ1)*Math.cos(d/R) +
+    #                     Math.cos(φ1)*Math.sin(d/R)*Math.cos(brng) );
+    # const λ2 = λ1 + Math.atan2(Math.sin(brng)*Math.sin(d/R)*Math.cos(φ1),
+    #                         Math.cos(d/R)-Math.sin(φ1)*Math.sin(φ2))
+    pass
+
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = MainWindow()

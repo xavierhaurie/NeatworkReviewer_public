@@ -38,7 +38,6 @@ class Node:
         delta_x = self.delta_x
         delta_y = self.delta_y
 
-        # This calculation ignores the fact that the earth is round (elipsoid, really)
         # TODO: do the "correct" calculation instead -- some tpo files seem to refer to (0,0) terrestrial
         # coordinates, with "delta"s of thousands of kilometers
         d = sqrt(delta_x**2 + delta_y**2)
