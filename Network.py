@@ -13,7 +13,7 @@ import logging
 
 
 class Node:
-    def __init__(self, parsed_elements, ref_point):
+    def __init__(self, parsed_elements):
         logging.debug(f"parsed elements for Node = {parsed_elements}")
         # TODO: 6 is expected in a tpo file, and 7 in a dsg or sim file
         # if len(parsed_elements) != 7 and len(parsed_elements) != 6:
@@ -33,20 +33,6 @@ class Node:
             self.is_faucet = parsed_elements[5] == '2' 
             self.is_source = parsed_elements[5] == '0'
 
-        # calculate the geographic coordinates right away, as we will need them in multiple places
-        delta_x = self.delta_x
-        delta_y = self.delta_y
-
-        # TODO: do the "correct" calculation instead -- some tpo files seem to refer to (0,0) terrestrial
-        # coordinates, with "delta"s of thousands of kilometers
-        d = sqrt(delta_x**2 + delta_y**2)
-        bearing = degrees(atan2(delta_y, -delta_x))
-
-        # TODO: the 'dest_' prefix is misleading. These variables are not about the destinatio of a pipe
-        dest_point = distance.distance(meters=d).destination(ref_point, bearing)
-        dest_latitude = dest_point.latitude
-        dest_longitude = dest_point.longitude
-        self.coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
 
 
 class Pipe:
@@ -242,7 +228,7 @@ class Network:
             
             else:    
                 if phase == 'nodes':
-                    self.nodes[line_elements[0]] = Node(line_elements, ref_point)
+                    self.nodes[line_elements[0]] = Node(line_elements)
                 elif phase == 'pipes':
                     self.pipes.add(Pipe(line_elements))
                 elif phase == 'default_properties':

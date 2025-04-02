@@ -309,6 +309,22 @@ class MainWindow(QMainWindow):
 
     # delta_x and delta_y in meters
     def add_marker(self, node):
+        
+         # calculate the geographic coordinates right away, as we will need them in multiple places
+        delta_x = node.delta_x
+        delta_y = node.delta_y
+
+        # TODO: do the "correct" calculation instead -- some tpo files seem to refer to (0,0) terrestrial
+        # coordinates, with "delta"s of thousands of kilometers
+        d = sqrt(delta_x**2 + delta_y**2)
+        bearing = degrees(atan2(delta_y, -delta_x))
+
+        # TODO: the 'dest_' prefix is misleading. These variables are not about the destinatio of a pipe
+        dest_point = distance.distance(meters=d).destination(self.ref_point, bearing)
+        dest_latitude = dest_point.latitude
+        dest_longitude = dest_point.longitude
+        node.coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
+
         color = 'grey'
         logging.debug(f"adding marker to map: {node}")
         if node.is_source:
@@ -329,7 +345,6 @@ lat: {node.coord.latitude():.6f} deg
 lon: {node.coord.longitude():.6f} deg"""
         logging.debug(f"node coordinates: {node.coord}")
         logging.debug(f"popup text:\n{popup_text}")
-
         self.markermodel.appendMarker({"position": node.coord , "color": color, "text": popup_text})
 
 
@@ -352,7 +367,6 @@ lon: {node.coord.longitude():.6f} deg"""
         dest_coord1 = QtPositioning.QGeoCoordinate(dest_latitude1, dest_longitude1)
       
         ### !! delta_* does not have the same meaning here as in the markers context
-        # not the same meaning
         delta_y = y2 - y1
         delta_x = x2 - x1
 
@@ -438,7 +452,7 @@ class SegmentModel(QtCore.QAbstractListModel):
 
 
     def rowCount(self, anything=None):
-        logging.info(f"Row count for segments: {len(self._segments)}")
+        logging.debug(f"Row count for segments: {len(self._segments)}")
         return len(self._segments)
     
 
