@@ -19,7 +19,7 @@ from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
 # Configure logging
 logging.basicConfig(
     filename="NWReviewer.log",  # Log file name
-    level=logging.INFO,         # Log level
+    level=logging.DEBUG,         # Log level
     format="%(asctime)s - %(levelname)s - %(message)s"  # Log format
 )
 logging.info("=========================================================")
@@ -39,10 +39,18 @@ class MainWindow(QMainWindow):
         QApplication.setAttribute(Qt.ApplicationAttribute.AA_DisableWindowContextHelpButton)
 
         self.setGeometry(100, 100, 900, 700)
-        # start at the equator
-        self.ref_latitude = 0.0
-        self.ref_longitude = 0.0
 
+        # order of execution matters
+        logging.info("setting up an empty network")
+        self.file_name = None
+        self.network = Network('empty', 'tpo')
+        # Create the models underlying the QML map view
+        self.coordinate_manager = CoordinateManager()
+        self.markermodel = MarkerModel(self)
+        self.segmentmodel = SegmentModel(self)
+        self._set_reference_coordinates(0.0, 0.0)
+        self.updateWindowTitle()
+        
         # Create the menu bar
         # menu_bar = self.menuBar()
         # file_menu = menu_bar.addMenu("File")
@@ -76,7 +84,7 @@ class MainWindow(QMainWindow):
         # file_menu.addAction(open_action)
        
         quit_action = QAction("Quit", self)
-        quit_action.triggered.connect(QApplication.instance().quit)
+        quit_action.triggered.connect(self.quit_wrapper)
         # file_menu.addAction(quit_action)
 
         # Create the toolbar
@@ -95,11 +103,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
         self.layout = QVBoxLayout(central_widget)
 
-        # Create the QML map view
-        self.markermodel = MarkerModel(self)
-        self.segmentmodel = SegmentModel(self)
-        self.coordinate_manager = CoordinateManager()
-
+        logging.info("setting up the map")
         self.map_view = QQuickView()      
         self.map_view.setWidth(900)
         self.map_view.setHeight(900)  
@@ -109,74 +113,103 @@ class MainWindow(QMainWindow):
         self.map_view.setSource(self.qml_source('NWReviewer.qml'))
         self.map_container = QWidget.createWindowContainer(self.map_view)
         self.layout.addWidget(self.map_container)
-
-        self.file_name = None
-        self.updateWindowTitle()
-        self.network = Network('empty', 'tpo')
-         
+   
 
     def updateWindowTitle(self):
+        ref_coords_str = f"({self.ref_latitude}, {self.ref_longitude})"
         if self.file_name:
-            self.setWindowTitle(f"NeatWork Reviewer  -  {self.file_name.split('/')[-1]}")
+            title = f"NeatWork Reviewer  -  {self.file_name.split('/')[-1]} - {ref_coords_str}"
+            self.setWindowTitle(title)
+            logging.info(f"set window title to {title}")
         else:
-            self.setWindowTitle("NeatWork Reviewer  -  No network loaded")
+            title = f"NeatWork Reviewer  -  No network loaded - {ref_coords_str}"
+            self.setWindowTitle(title)
+            logging.info(f"set window title to {title}")
  
 
     def set_reference_coordinates(self):
-        self.ref_latitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference latitude:", self.ref_latitude, -90, 90.0, 10)
+        logging.info("interactively setting new reference coordinnates")
+        ref_latitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference latitude:", self.ref_latitude, -90, 90.0, 10)
         if not ok: return        
-        self.ref_longitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference longitude:", self.ref_longitude, -180, 180.0, 10)
+        ref_longitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference longitude:", self.ref_longitude, -180, 180.0, 10)
         if not ok: return
+        self._set_reference_coordinates(ref_latitude, ref_longitude)
+
+
+    def _set_reference_coordinates(self, ref_latitude, ref_longitude):
+        self.ref_latitude = ref_latitude
+        self.ref_longitude = ref_longitude
         self.coordinate_manager.latitude = self.ref_latitude
         self.coordinate_manager.longitude = self.ref_longitude
         self.ref_point = Point(self.ref_latitude, self.ref_longitude)
+        logging.info(f"set reference coordinates: {self.ref_point.latitude}, {self.ref_point.longitude}")
         self.update_view(self.network.nodes, self.network.pipes)
 
 
     def recenter(self):
+        logging.info("request received for re-centering the map")
         # the following seems like it works..
         path = os.path.dirname(__file__)
         self.map_view.setSource(self.qml_source('NWReviewer.qml'))
+        logging.info("map re-centered")
 
 
-    def open_file(self, content):
+    def open_file(self):
+        logging.info(f"interatively opening file")
         content = None
         options = QFileDialog.Options()
         file_name, _ = QFileDialog.getOpenFileName(self, "Open NeatWork Topographic or Design File", "", "NeatWork Design or Topography Files (*.tpo *.dsg *.sim);;All Files (*)", options=options)
         if file_name:
             with open(file_name, 'r') as file:
+                logging.info(f"opened {file_name}")
                 content = file.read()
+                logging.info("file content was read in:")
+                logging.info(f"first 100 characters: {content[0:99]}")
         file_extension = file_name.split('.')[-1]
         file_name_root = '.'.join(file_name[0:-2])
         self.file_name = file_name
+        logging.info(f"file name extension: {file_extension}")
+        logging.info(f"file name root: {file_name_root}")
         self.load_network_from_text(content, file_name_root, file_extension)
 
 
     def load_network_from_text(self, content, file_name_root, file_extension):
-        logging.info("in load_network_from_text()")
-
+        logging.info(f"parsing file content, with reference coordinates {self.ref_point}")
         # parse the data, for any file type (.tpo, .dsg, .sim)
+        logging.info("create an empty network")
         self.network = Network(file_name_root, file_extension)
+        logging.info("parsing the content into network elements (nodes, pipes, etc.)")
         self.network.parse(content, self.ref_point)
-        # logging.info("\nParsed data:")
-        # logging.info(parser.to_string())
         self.update_view(self.network.nodes, self.network.pipes)
 
 
     def update_view(self, nodes, pipes):
-        
+        logging.info("update the map with new nodes and pipes:")
+        if len(nodes) > 0:
+            logging.info(f"first node: {list(nodes.keys())[0]}")
+        else:
+            logging.info("empty node list")
+        if len(pipes) > 0:
+            logging.info(f"first segment: {list(pipes)[0]}")
+        else:
+            logging.info("empty segment list")
         self.clear()
+        
         for key in nodes.keys():
+            logging.debug(f"adding node '{key}'  -  {nodes[key]}")
             self.add_marker(nodes[key])
+        logging.info(f"{len(nodes)} markers added")
 
         for segment in pipes:
             ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
             ### handle "composite" pipes (2 pipes of different lengths connected in series)
             self.add_segment(segment, nodes[segment.source], nodes[segment.dest])
-        
+        logging.info(f"{len(pipes)} segments added")
         self.updateWindowTitle()
 
-    def export_to_shapes(self):        
+    def export_to_shapes(self):       
+        logging.info("exporting to shape files") 
+        logging.info("interactively setting file name")
         dlg = QInputDialog(self)
         dlg.setInputMode(QInputDialog.TextInput)
         dlg.setLabelText("Shape files' core name:")
@@ -185,13 +218,19 @@ class MainWindow(QMainWindow):
         dlg.setFixedSize(300, 150)
         ok = dlg.exec_()
         if not ok:
+            logging.error("did not input shapes file name")
             pass
         else:
             core_file_name = dlg.textValue()
-
+            logging.info(f"setting shapes file core name to {core_file_name}")
             message = NetworkExport.to_shape_files(self.network, core_file_name)
-            if message: self.alert = ModalAlert(f"{message}")
-            else: self.alert(ModalAlert(f"An error occurred and no files were saved."))
+            if message: 
+                logging.info(f"result message of exporting network to shapes: {message}")
+                self.alert = ModalAlert(f"{message}")
+            else:
+                logging.info(f"an error occurred and no shapes files were saved")
+                self.alert(ModalAlert(f"An error occurred and no files were saved."))
+
             self.alert.exec()
             
 
@@ -255,29 +294,43 @@ class MainWindow(QMainWindow):
             self.simViewer.show_aggregate_plots(self)
 
 
+    def quit_wrapper(self, _):
+        logging.info("quitting")
+        logging.info("")
+        QApplication.instance().quit()
+
+
     # clear
     def clear(self):
+        logging.info("clearing markers and segments from map")
         self.markermodel.clear()
         self.segmentmodel.clear()
 
+
     # delta_x and delta_y in meters
     def add_marker(self, node):
-
-        if node.delta_x == 0.0 and node.delta_y == 0.0:
+        color = 'grey'
+        logging.debug(f"adding marker to map: {node}")
+        if node.is_source:
+            logging.debug("node is source -- represented as blue")
             color = 'blue'
         elif node.is_faucet:
+            logging.debug("node is faucet -- represented as green")
             color = 'green'
         else:
+            logging.debug("node is intermediate node -- represented as black")
             color = 'black'
 
         node_text = f"{node.height:.1f}m ({node.improve_height:.1f}m)" if (node.improve_height != node.height) else f"{node.height:.1f}m"
-        popupText = f"""{node.name}
+        popup_text = f"""{node.name}
 h: {node_text}
 pos: {node.delta_x:.1f}m, {node.delta_y:.1f}m
 lat: {node.coord.latitude():.6f} deg
 lon: {node.coord.longitude():.6f} deg"""
-        
-        self.markermodel.appendMarker({"position": node.coord , "color": color, "text": popupText})
+        logging.debug(f"node coordinates: {node.coord}")
+        logging.debug(f"popup text:\n{popup_text}")
+
+        self.markermodel.appendMarker({"position": node.coord , "color": color, "text": popup_text})
 
 
     def add_segment(self, pipe, source, dest):
@@ -291,7 +344,7 @@ lon: {node.coord.longitude():.6f} deg"""
         
         original_point = self.ref_point
         distanceToPoint1 = sqrt(x1**2 + y1**2)
-        bearingToPoint1 = degrees(atan2(y1, x1))
+        bearingToPoint1 = degrees(atan2(y1, -x1))
 
         dest_point1 = distance.distance(meters=distanceToPoint1).destination(original_point, bearingToPoint1)
         dest_latitude1 = dest_point1.latitude
@@ -304,7 +357,7 @@ lon: {node.coord.longitude():.6f} deg"""
         delta_x = x2 - x1
 
         distanceToPoint2 = sqrt(delta_x**2 + delta_y**2)
-        bearingToPoint2 = degrees(atan2(delta_y, delta_x))
+        bearingToPoint2 = degrees(atan2(delta_y, -delta_x))
 
         dest_point2 = distance.distance(meters=distanceToPoint2).destination(dest_point1, bearingToPoint2)
         dest_latitude2 = dest_point2.latitude
@@ -318,9 +371,11 @@ lon: {node.coord.longitude():.6f} deg"""
 
 
     def qml_source(self, file_name):
+        logging.info(f"creating URL object for loading QML file: {file_name}")
         current_directory = os.path.dirname(os.path.abspath(__file__))
         file_path = os.path.join(current_directory, file_name)
         q_url = QUrl.fromLocalFile(file_path)
+        logging.info(f"URL of source QML: {q_url.toString()}")
         return q_url
 
 
@@ -333,29 +388,39 @@ class MarkerModel(QtCore.QAbstractListModel):
 
     def clear(self):
         self._markers = []
+        logging.debug("map markers data cleared")
         self.layoutChanged.emit()
         
     def rowCount(self, parent=QtCore.QModelIndex()):
+        logging.debug(f"Row count for markers: {len(self._markers)}")
         return len(self._markers)
 
     def data(self, index, role=QtCore.Qt.DisplayRole):
         if 0 <= index.row() < self.rowCount():
             if role == MarkerModel.PositionRole:
-                return self._markers[index.row()]["position"]
+                d = self._markers[index.row()]["position"]
+                logging.debug(f"QML requested marker position at index{index.row()}: {d}")
+                return d
             elif role == MarkerModel.ColorRole:
-                return self._markers[index.row()]["color"]
+                d = self._markers[index.row()]["color"]
+                logging.debug(f"QML requested marker color at index{index.row()}: {d}")
+                return d
             elif role == MarkerModel.TextRole:
-                return self._markers[index.row()]["text"]
+                d = self._markers[index.row()]["text"]
+                logging.debug(f"QML requested marker text at index{index.row()}: {d}")
+                return d
         return QtCore.QVariant()
 
     def roleNames(self):
-        return {MarkerModel.PositionRole: b"position_marker", MarkerModel.ColorRole: b"color_marker", MarkerModel.TextRole: b"text_marker"}
+        return {MarkerModel.PositionRole: b"position", MarkerModel.ColorRole: b"color", MarkerModel.TextRole: b"text"}
 
     @pyqtSlot(str, float, float, float)
     def appendMarker(self, marker):
+        logging.debug(f"adding marker to map data: {marker}")
         self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
         self._markers.append(marker)
         self.endInsertRows()
+        logging.debug(f"marker added to map data")
 
 
 class SegmentModel(QtCore.QAbstractListModel):
@@ -365,35 +430,48 @@ class SegmentModel(QtCore.QAbstractListModel):
         super(SegmentModel, self).__init__(parent)
         self._segments = []
 
+
     def clear(self):
         self._segments = []
+        logging.info("map segments data cleared")
         self.layoutChanged.emit()
 
+
     def rowCount(self, parent=QtCore.QModelIndex()):
+        logging.info(f"Row count for segments: {len(self._segments)}")
         return len(self._segments)
+    
 
     def data(self, index, role=QtCore.Qt.DisplayRole):
         if 0 <= index.row() < self.rowCount():
             if role == SegmentModel.StartPositionRole:
-                return self._segments[index.row()]["start"]
+                d = self._segments[index.row()]["start"]
+                logging.debug(f"QML requested segment start node at index{index.row()}: {d}")
+                return d
             elif role == SegmentModel.EndPositionRole:
-                return self._segments[index.row()]["end"]
+                d = self._segments[index.row()]["end"]
+                logging.debug(f"QML requested segment end node at index{index.row()}: {d}")
+                return d
             elif role == MarkerModel.TextRole:
-                return self._segments[index.row()]["text"]
+                d = self._segments[index.row()]["text"]
+                logging.debug(f"QML requested segment text at index{index.row()}: {d}")
+                return d
         return QtCore.QVariant()
 
     def roleNames(self):
         return {
-            SegmentModel.StartPositionRole: b"start_position_segment",
-            SegmentModel.EndPositionRole: b"end_position_segment",
-            SegmentModel.TextRole: b"text_segment"
+            SegmentModel.StartPositionRole: b"start",
+            SegmentModel.EndPositionRole: b"end",
+            SegmentModel.TextRole: b"text"
         }
 
     @pyqtSlot(float, float, float, float)
     def appendSegment(self, segment):
+        logging.debug(f"adding segment to map data: {segment}")
         self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
         self._segments.append(segment)
         self.endInsertRows()
+        logging.debug(f"segment added to map data")
 
 
 class CoordinateManager(QObject):
@@ -403,26 +481,35 @@ class CoordinateManager(QObject):
         super().__init__()
         self._latitude = 0.0
         self._longitude = 0.0
+        logging.info("initialized coordinates manager")
 
     @pyqtProperty(float, notify=coordinatesChanged)
     def latitude(self):
+        logging.info(f"reference latitude: {self._latitude}")
         return self._latitude
 
     @latitude.setter
     def latitude(self, value):
         if self._latitude != value:
             self._latitude = value
+            logging.info(f"reference latitude set to {self._latitude}")
             self.coordinatesChanged.emit()
+        else:
+            logging.info("no need to update reference latitude (updating to current value)")
 
     @pyqtProperty(float, notify=coordinatesChanged)
     def longitude(self):
+        logging.info(f"reference longitude: {self._longitude}")
         return self._longitude
 
     @longitude.setter
     def longitude(self, value):
         if self._longitude != value:
             self._longitude = value
+            logging.info(f"reference longitude set to {self._longitude}")
             self.coordinatesChanged.emit()
+        else:
+            logging.info("no need to update reference longitude (updating to current value)")
 
 
 if __name__ == "__main__":

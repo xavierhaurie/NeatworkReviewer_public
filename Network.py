@@ -21,38 +21,34 @@ class Node:
         self.height = float(parsed_elements[1])
         self.improve_height = self.height
         self.height_safety_factor = 1
-        self.delta_x = float(parsed_elements[2])
-        self.delta_y = float(parsed_elements[3])
+        self.delta_y = float(parsed_elements[2])
+        self.delta_x = float(parsed_elements[3])
         self.field_5 = float(parsed_elements[4])
-        self.field_6 = float(parsed_elements[5])
         if len(parsed_elements) == 7:
-            self.field_7 = int(parsed_elements[6])
+            self.field_6 = float(parsed_elements[5])
+            self.is_faucet = parsed_elements[6] == '2'
+            self.is_source = parsed_elements[6] == '0'
+        else:
+            self.is_faucet = parsed_elements[5] == '2' 
+            self.is_source = parsed_elements[5] == '0'
+
+        
 
         # calculate the geographic coordinates right away, as we will need them in multiple places
         delta_x = self.delta_x
         delta_y = self.delta_y
 
         # This calculation ignores the fact that the earth is round (elipsoid, really)
+        # TODO: do the "correct" calculation instead -- some tpo files seem to refer to (0,0) terrestrial
+        # coordinates, with "delta"s of thousands of kilometers
         d = sqrt(delta_x**2 + delta_y**2)
-        bearing = degrees(atan2(delta_y, delta_x))
+        bearing = degrees(atan2(delta_y, -delta_x))
 
         # TODO: the 'dest_' prefix is misleading. These variables are not about the destinatio of a pipe
         dest_point = distance.distance(meters=d).destination(ref_point, bearing)
         dest_latitude = dest_point.latitude
         dest_longitude = dest_point.longitude
         self.coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
-
-        # now keep track of which connections this node is a source for
-        # if there is at least one such segment, then the node is not a faucet.
-        # otherwise, it is.
-        # IMPORTANT: this assumes that the nodes are loaded before the pipies
-        # TODO: enforce the above
-        # it's a faucet, until proven otherwise
-        self.is_faucet = True
-
-      
-class Faucet(Node):
-    pass
 
 
 class Pipe:
@@ -69,8 +65,7 @@ class Pipe:
             self.field_6 = float(parsed_elements[5])
             self.field_7 = int(parsed_elements[6])
             self.field_8 = parsed_elements[7]
-        network.nodes[self.source].is_faucet = False
-        pass
+
 
 class DefaultProperty:
     def __init__(self, parsed_elements):    

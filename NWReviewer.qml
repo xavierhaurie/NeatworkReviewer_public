@@ -23,8 +23,8 @@ Rectangle {
             model: segmentmodel
             delegate: MapPolyline {
                 path: [
-                    model.start_position_segment,
-                    model.end_position_segment
+                    model.start,
+                    model.end
                 ]
                 line.width: 10
                 line.color: "gray"
@@ -35,7 +35,7 @@ Rectangle {
                     anchors.fill: parent
                     onClicked: {
                         console.log("clicked segment")
-                        segmentText.text = model.text_segment
+                        segmentText.text = model.text
                         segmentPopup.open()
                     }
                 }
@@ -44,7 +44,7 @@ Rectangle {
         MapItemView {
             model: markermodel
             delegate: MapQuickItem {
-                coordinate: model.position_marker
+                coordinate: model.position
                 anchorPoint.x: 0
                 anchorPoint.y: 0
                 sourceItem: Item {
@@ -53,13 +53,13 @@ Rectangle {
                         anchors.centerIn: parent
                         width: 20
                         height: 20
-                        color: model.color_marker
+                        color: model.color
                         radius: width / 2
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
                                 console.log("clicked marker")
-                                markerText.text = model.text_marker
+                                markerText.text = model.text
                                 markerPopup.open()
                             }
                         }
