@@ -24,9 +24,9 @@ class Node:
         self.height_safety_factor = 1
         self.delta_y = float(parsed_elements[2])
         self.delta_x = float(parsed_elements[3])
-        self.field_5 = float(parsed_elements[4])
+        self.field_5 = parsed_elements[4]
         if len(parsed_elements) == 7:
-            self.field_6 = float(parsed_elements[5])
+            self.field_6 = parsed_elements[5]
             self.is_faucet = parsed_elements[6] == '2'
             self.is_source = parsed_elements[6] == '0'
         else:
@@ -46,9 +46,9 @@ class Pipe:
         self.length = float(parsed_elements[2])
         if len(parsed_elements) > 3:
             self.diameter = float(parsed_elements[3])
-            self.field_5 = (parsed_elements[4])
-            self.field_6 = float(parsed_elements[5])
-            self.field_7 = int(parsed_elements[6])
+            self.field_5 = parsed_elements[4]
+            self.field_6 = parsed_elements[5]
+            self.field_7 = parsed_elements[6]
             self.field_8 = parsed_elements[7]
 
 
@@ -68,7 +68,7 @@ class LoadFactor:
         #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a load factor)")
         self.name = parsed_elements[0]
         self.value = float(parsed_elements[1])
-        self.field_3 = int(parsed_elements[2])
+        self.field_3 = parsed_elements[2]
 
 
 class Diameter:
@@ -80,10 +80,10 @@ class Diameter:
         self.name2 = parsed_elements[1]
         self.value1 = float(parsed_elements[2])
         self.value2 = float(parsed_elements[3])
-        self.field_5 = float(parsed_elements[4])
-        self.field_6 = float(parsed_elements[5])
-        self.field_7 = int(parsed_elements[6])
-        self.field_8 = float(parsed_elements[7])
+        self.field_5 = parsed_elements[4]
+        self.field_6 = parsed_elements[5]
+        self.field_7 = parsed_elements[6]
+        self.field_8 = parsed_elements[7]
         self.field_9 = parsed_elements[8]
 
 

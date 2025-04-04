@@ -209,29 +209,34 @@ class MainWindow(QMainWindow):
 
     def export_to_shapes(self):       
         logging.info("exporting to shape files") 
-        logging.info("interactively setting file name")
-        dlg = QInputDialog(self)
-        dlg.setInputMode(QInputDialog.TextInput)
-        dlg.setLabelText("Shape files' core name:")
-        dlg.setWindowTitle("Export to shape files")
-        dlg.setTextValue(self.network.file_name_root)
-        dlg.setFixedSize(300, 150)
-        ok = dlg.exec_()
-        if not ok:
-            logging.error("did not input shapes file name")
-            pass
-        else:
-            core_file_name = dlg.textValue()
-            logging.info(f"setting shapes file core name to {core_file_name}")
-            message = NetworkExport.to_shape_files(self.network, core_file_name)
-            if message: 
-                logging.info(f"result message of exporting network to shapes: {message}")
-                self.alert = ModalAlert(f"{message}")
-            else:
-                logging.info(f"an error occurred and no shapes files were saved")
-                self.alert(ModalAlert(f"An error occurred and no files were saved."))
-
+        if len(self.network.nodes.keys()) == 0:
+            logging.info("tried to export an empty network")
+            self.alert = ModalAlert("tried to export an empty network.")
             self.alert.exec()
+        else:
+            logging.info("interactively setting file name")
+            dlg = QInputDialog(self)
+            dlg.setInputMode(QInputDialog.TextInput)
+            dlg.setLabelText("Shape files' core name:")
+            dlg.setWindowTitle("Export to shape files")
+            dlg.setTextValue(self.network.file_name_root)
+            dlg.setFixedSize(300, 150)
+            ok = dlg.exec_()
+            if not ok:
+                logging.error("Shapes file name wasn't captured")
+                pass
+            else:
+                core_file_name = dlg.textValue()
+                logging.info(f"setting shapes file core name to {core_file_name}")
+                message = NetworkExport.to_shape_files(self.network, core_file_name)
+                if message: 
+                    logging.info(f"result message of exporting network to shapes: {message}")
+                    self.alert = ModalAlert(f"{message}")
+                else:
+                    logging.info(f"an error occurred and no shapes files were saved")
+                    self.alert = ModalAlert(f"An error occurred and no files were saved.")
+
+                self.alert.exec()
             
 
     def improve_design(self):  # default value of 1.0 means no change
