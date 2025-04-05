@@ -4,9 +4,10 @@ import QtLocation 5.15
 import QtPositioning 5.15
 
 Rectangle {
-    width: 1000
-    height: 1800
-
+    id: map_container
+    width: 950
+    height: 1200
+        
     Plugin {
         id: osmPlugin
         name: "osm"
@@ -17,7 +18,6 @@ Rectangle {
         anchors.fill: parent
         plugin: osmPlugin
         center: QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude)
-        
         MapItemView {
             model: segmentmodel
             delegate: MapPolyline {
@@ -25,8 +25,8 @@ Rectangle {
                     model.start,
                     model.end
                 ]
-                line.width: 10
-                line.color: "gray"
+                line.width: 8
+                line.color: "black"
                 // antialiasing: true  // doesn't seem to help
                 // smooth: true  // doesn't seem to help
                 opacity: 0.4  // transparency makes diagonal lines easier for the eyes
@@ -120,12 +120,12 @@ Rectangle {
 
     Timer {
         id: delayedFitViewport
-        interval: 500 // Delay in milliseconds
+        interval: 100 // Delay in milliseconds
         repeat: false
         onTriggered: {
             map.forceActiveFocus(); // Ensure the map is active
             map.fitViewportToMapItems();
-            console.log("Called fitViewportToMapItems() after delay");
+            console.log("Called fitViewportToMapItems() after " + interval + "ms delay");
             for (var i = 0; i < map.children.length; i++) {
                 console.log("Map child:", map.children[i]);
             }

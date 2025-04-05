@@ -105,8 +105,6 @@ class MainWindow(QMainWindow):
 
         logging.info("setting up the map")
         self.map_view = QQuickView()      
-        # self.map_view.setWidth(900)
-        # self.map_view.setHeight(900)  
         self.map_view.rootContext().setContextProperty("markermodel", self.markermodel)
         self.map_view.rootContext().setContextProperty("segmentmodel", self.segmentmodel)
         self.map_view.rootContext().setContextProperty("coordinate_manager", self.coordinate_manager)
