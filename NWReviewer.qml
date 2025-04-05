@@ -4,8 +4,8 @@ import QtLocation 5.15
 import QtPositioning 5.15
 
 Rectangle {
-    width: 900
-    height: 900
+    width: 1000
+    height: 1800
 
     Plugin {
         id: osmPlugin
@@ -17,8 +17,7 @@ Rectangle {
         anchors.fill: parent
         plugin: osmPlugin
         center: QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude)
-        zoomLevel: 14
-
+        
         MapItemView {
             model: segmentmodel
             delegate: MapPolyline {
@@ -69,10 +68,8 @@ Rectangle {
                 
             }
         }
-        
     }
 
-    
     Popup {
         id: markerPopup
         width: 250
@@ -110,6 +107,27 @@ Rectangle {
                 font.pixelSize: 14
                 text: 'not initialized'
                 color: "blue"
+            }
+        }
+    }
+
+    Connections {
+        target: markermodel
+        onItemAdded: {
+            delayedFitViewport.start();
+        }
+    }
+
+    Timer {
+        id: delayedFitViewport
+        interval: 500 // Delay in milliseconds
+        repeat: false
+        onTriggered: {
+            map.forceActiveFocus(); // Ensure the map is active
+            map.fitViewportToMapItems();
+            console.log("Called fitViewportToMapItems() after delay");
+            for (var i = 0; i < map.children.length; i++) {
+                console.log("Map child:", map.children[i]);
             }
         }
     }

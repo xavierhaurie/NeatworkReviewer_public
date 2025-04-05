@@ -105,8 +105,8 @@ class MainWindow(QMainWindow):
 
         logging.info("setting up the map")
         self.map_view = QQuickView()      
-        self.map_view.setWidth(900)
-        self.map_view.setHeight(900)  
+        # self.map_view.setWidth(900)
+        # self.map_view.setHeight(900)  
         self.map_view.rootContext().setContextProperty("markermodel", self.markermodel)
         self.map_view.rootContext().setContextProperty("segmentmodel", self.segmentmodel)
         self.map_view.rootContext().setContextProperty("coordinate_manager", self.coordinate_manager)
@@ -401,6 +401,10 @@ lon: {node.coord.longitude():.6f} deg"""
 class MarkerModel(QtCore.QAbstractListModel):
     PositionRole, ColorRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
 
+
+    # Define the signal
+    itemAdded = QtCore.pyqtSignal()
+
     def __init__(self, parent=None):
         super(MarkerModel, self).__init__(parent)
         self._markers = []
@@ -439,7 +443,8 @@ class MarkerModel(QtCore.QAbstractListModel):
         self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
         self._markers.append(marker)
         self.endInsertRows()
-        logging.debug(f"marker added to map data")
+        self.itemAdded.emit()
+        logging.debug(f"marker added to map data, triggered itemAdded signal")
 
 
 class SegmentModel(QtCore.QAbstractListModel):
