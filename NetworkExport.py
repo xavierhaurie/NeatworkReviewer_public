@@ -24,9 +24,9 @@ class NetworkExport:
             if (improved): node_height = node.improve_height
             else: node_height = node.height
             if network.file_extension == '.tpo':
-                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5}"
+                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{2 if node.is_faucet else 0 if node.is_source else 1}"
             else:
-                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{node.field_7}"
+                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{2 if node.is_faucet else 0 if node.is_source else 1}"
         
         str += '\n!Pipes'
         for pipe in network.pipes:
