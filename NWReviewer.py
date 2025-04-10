@@ -240,8 +240,7 @@ class MainWindow(QMainWindow):
             logging.info("file name not captured. Aborting loading a file.")
             return
         self._clear_map()
-        file_extension = file_name.split('.')[-1]
-        file_name_root = '.'.join(file_name[0:-2])
+        file_name_root, file_extension = os.path.splitext(file_name)
         self.file_name = file_name
         logging.info(f"file name extension: {file_extension}")
         logging.info(f"file name root: {file_name_root}")
@@ -318,12 +317,8 @@ class MainWindow(QMainWindow):
         logging.info(text_sf)
         logging.info("========================================================")
         
-        # update the map (it's not visible at first, but we need to set the values 
-        # that will appear in the popups now)
-        self.update_view()
-
         # save to a file
-        proposed_filename = f"data_export/{self.network.file_name_root}_SF{sf:.3}.{self.network.file_extension}"
+        proposed_filename = f"data_export/{self.network.file_name_root}_SF{sf:.3}{self.network.file_extension}"
         options = QFileDialog.Options()
         options |= QFileDialog.DontUseNativeDialog
         file_name, _ = QFileDialog.getSaveFileName(self, "Save File", proposed_filename, "All Files(*);;Text Files(*.txt)", options=options)
@@ -334,10 +329,14 @@ class MainWindow(QMainWindow):
             self.file_name = file_name
             self.alert = ModalAlert(f"{file_name} was saved.")
             self.alert.exec()
+            # update the map (it's not visible at first, but we need to set the values 
+            # that will appear in the popups now)
+            self.update_view()
         else:
             pass # nothing to do, most likely the user clicked Cancel
             
-
+        
+        
     # show plots
     def show_plots(self):
         

@@ -8,6 +8,7 @@ import logging
 
 class NetworkExport:
 
+
     @staticmethod
     def to_string_improved(network):
         return NetworkExport.to_string(network, improved=True)
@@ -22,14 +23,14 @@ class NetworkExport:
             node = network.nodes[key]
             if (improved): node_height = node.improve_height
             else: node_height = node.height
-            if network.file_extension == 'tpo':
+            if network.file_extension == '.tpo':
                 str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5}"
             else:
                 str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{node.field_7}"
         
         str += '\n!Pipes'
         for pipe in network.pipes:
-            if network.file_extension == 'tpo':
+            if network.file_extension == '.tpo':
                 str += f"\n{pipe.source},{pipe.dest},{pipe.length}"
             else:
                 str += f"\n{pipe.source},{pipe.dest},{pipe.length},{pipe.diameter},{pipe.field_5},{pipe.field_6},{pipe.field_7},{pipe.field_8}"
