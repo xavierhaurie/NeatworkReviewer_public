@@ -39,6 +39,60 @@ class MainWindow(QMainWindow):
         QApplication.setAttribute(Qt.ApplicationAttribute.AA_DisableWindowContextHelpButton)
 
         self.setGeometry(100, 100, 900, 700)
+ 
+        # Create the menu bar
+        # menu_bar = self.menuBar()
+        # file_menu = menu_bar.addMenu("File")
+        
+        self.open_action = QAction("Open...", self)
+        self.open_action.triggered.connect(self.open_file)
+        # file_menu.addAction(open_action)
+        
+        self.set_reference_action = QAction("Reference coordinates", self)
+        self.set_reference_action.triggered.connect(self.set_reference_coordinates)
+        # file_menu.addAction(center_action)
+
+        self.clear_action = QAction("Clear", self)
+        self.clear_action.triggered.connect(self.clear_map)
+        # file_menu.addAction(clear_action)
+        
+        self.center_action = QAction("Re-Center", self)
+        self.center_action.triggered.connect(self.recenter)
+        # file_menu.addAction(center_action)
+
+        self.export_action = QAction("Export to Shapes...", self)
+        self.export_action.triggered.connect(self.export_to_shapes)
+        # file_menu.addAction(open_action)
+       
+        self.improve_action = QAction("Improve design...", self)
+        self.improve_action.triggered.connect(self.improve_design)
+        # file_menu.addAction(open_action)
+       
+        self.plots_action = QAction("Simulation results...", self)
+        self.plots_action.triggered.connect(self.show_plots)
+        # file_menu.addAction(open_action)
+       
+        self.quit_action = QAction("Quit", self)
+        self.quit_action.triggered.connect(self.quit_wrapper)
+        # file_menu.addAction(quit_action)
+
+        # Create the toolbar
+        toolbar = QToolBar("Main Toolbar")
+        self.addToolBar(toolbar)
+        toolbar.addAction(self.open_action)
+        toolbar.addAction(self.set_reference_action)
+        toolbar.addAction(self.clear_action)
+        toolbar.addAction(self.center_action)
+        toolbar.addAction(self.export_action)
+        toolbar.addAction(self.improve_action)
+        toolbar.addAction(self.plots_action)
+        toolbar.addAction(self.quit_action)
+        
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
+        self.layout = QVBoxLayout(central_widget)
+
+        logging.info("setting up the map")
 
         # order of execution matters
         logging.info("setting up an empty network")
@@ -48,73 +102,88 @@ class MainWindow(QMainWindow):
         self.coordinate_manager = CoordinateManager()
         self.markermodel = MarkerModel(self)
         self.segmentmodel = SegmentModel(self)
-        self._set_reference_coordinates(0.0, 0.0)
-        self.updateWindowTitle()
-        
-        # Create the menu bar
-        # menu_bar = self.menuBar()
-        # file_menu = menu_bar.addMenu("File")
-        
-        open_action = QAction("Open...", self)
-        open_action.triggered.connect(self.open_file)
-        # file_menu.addAction(open_action)
-        
-        set_reference_action = QAction("Reference coordinates", self)
-        set_reference_action.triggered.connect(self.set_reference_coordinates)
-        # file_menu.addAction(center_action)
+        self._clear_map()
 
-        clear_action = QAction("Clear", self)
-        clear_action.triggered.connect(self.clear)
-        # file_menu.addAction(clear_action)
-        
-        center_action = QAction("Re-Center", self)
-        center_action.triggered.connect(self.recenter)
-        # file_menu.addAction(center_action)
-
-        export_action = QAction("Export to Shapes...", self)
-        export_action.triggered.connect(self.export_to_shapes)
-        # file_menu.addAction(open_action)
-       
-        improve_action = QAction("Improve design...", self)
-        improve_action.triggered.connect(self.improve_design)
-        # file_menu.addAction(open_action)
-       
-        plots_action = QAction("Simulation results...", self)
-        plots_action.triggered.connect(self.show_plots)
-        # file_menu.addAction(open_action)
-       
-        quit_action = QAction("Quit", self)
-        quit_action.triggered.connect(self.quit_wrapper)
-        # file_menu.addAction(quit_action)
-
-        # Create the toolbar
-        toolbar = QToolBar("Main Toolbar")
-        self.addToolBar(toolbar)
-        toolbar.addAction(open_action)
-        toolbar.addAction(set_reference_action)
-        toolbar.addAction(clear_action)
-        toolbar.addAction(center_action)
-        toolbar.addAction(export_action)
-        toolbar.addAction(improve_action)
-        toolbar.addAction(plots_action)
-        toolbar.addAction(quit_action)
-        
-        central_widget = QWidget()
-        self.setCentralWidget(central_widget)
-        self.layout = QVBoxLayout(central_widget)
-
-        logging.info("setting up the map")
         self.map_view = QQuickView()      
+        self.map_view.rootContext().setContextProperty("coordinate_manager", self.coordinate_manager)
         self.map_view.rootContext().setContextProperty("markermodel", self.markermodel)
         self.map_view.rootContext().setContextProperty("segmentmodel", self.segmentmodel)
-        self.map_view.rootContext().setContextProperty("coordinate_manager", self.coordinate_manager)
         self.map_view.setSource(self.qml_source('NWReviewer.qml'))
         self.map_container = QWidget.createWindowContainer(self.map_view)
-        self.layout.addWidget(self.map_container)
-   
+        self.layout.addWidget(self.map_container)       
 
-    def updateWindowTitle(self):
-        ref_coords_str = f"({self.ref_latitude}, {self.ref_longitude})"
+        self.update_view()
+
+        self.show()
+
+        self.set_reference_coordinates()
+
+
+    def clear_map(self):
+        # maybe we can remember the coordinates that we started with when the user entered them in the UI
+        self._clear_map()
+        self.set_reference_coordinates()
+
+
+    def _clear_map(self):
+        logging.info("clearing markers and segments from map")
+        self.markermodel.clear()
+        self.segmentmodel.clear()
+        self.file_name = None
+        self.network.nodes = dict()
+        self.network.pipes = []
+        self.ref_latitude = 0.0
+        self.ref_longitude = 0.0
+        self.coordinate_manager.latitude = 0.0
+        self.coordinate_manager.longitude = 0.0
+        self.update_view()
+        
+
+    def set_reference_coordinates(self):
+        logging.info("interactively setting new reference coordinnates")
+        ref_latitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference latitude:", self.ref_latitude, -90, 90.0, 10)
+        if not ok: quit()        
+        ref_longitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference longitude:", self.ref_longitude, -180, 180.0, 10)
+        if not ok: quit()
+        self._set_reference_coordinates(ref_latitude, ref_longitude)
+        
+    def _set_reference_coordinates(self, ref_latitude, ref_longitude):
+        self.ref_latitude = ref_latitude
+        self.ref_longitude = ref_longitude
+        self.coordinate_manager.latitude = self.ref_latitude
+        self.coordinate_manager.longitude = self.ref_longitude
+        self.ref_point = Point(self.ref_latitude, self.ref_longitude)
+        logging.info(f"set reference coordinates: {self.ref_point.latitude}, {self.ref_point.longitude}")
+        self.update_view()
+
+
+    def update_view(self):
+        logging.info("update the map with new nodes and pipes:")
+        if len(self.network.nodes.keys()) > 0:
+            logging.info(f"first node: {list(self.network.nodes.keys())[0]}")
+        else:
+            logging.info("empty node list")
+        if len(self.network.pipes) > 0:
+            logging.info(f"first segment: {list(self.network.pipes)[0]}")
+        else:
+            logging.info("empty segment list")
+        
+        for key in self.network.nodes.keys():
+            logging.debug(f"adding node '{key}'  -  {self.network.nodes[key]}")
+            self.add_marker(self.network.nodes[key])
+        logging.info(f"{len(self.network.nodes)} markers added")
+
+        for segment in self.network.pipes:
+            ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
+            ### handle "composite" pipes (2 pipes of different lengths connected in series)
+            self.add_segment(segment, self.network.nodes[segment.source], self.network.nodes[segment.dest])
+        logging.info(f"{len(self.network.pipes)} segments added")
+        self.update_window_title()
+        self.activate_menu_bar_items()
+        
+
+    def update_window_title(self):
+        ref_coords_str = f"reference: ({self.ref_latitude}, {self.ref_longitude})"
         if self.file_name:
             title = f"NeatWork Reviewer  -  {self.file_name.split('/')[-1]} - {ref_coords_str}"
             self.setWindowTitle(title)
@@ -125,35 +194,39 @@ class MainWindow(QMainWindow):
             logging.info(f"set window title to {title}")
  
 
-    def set_reference_coordinates(self):
-        logging.info("interactively setting new reference coordinnates")
-        ref_latitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference latitude:", self.ref_latitude, -90, 90.0, 10)
-        if not ok: return        
-        ref_longitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference longitude:", self.ref_longitude, -180, 180.0, 10)
-        if not ok: return
-        self._set_reference_coordinates(ref_latitude, ref_longitude)
-
-
-    def _set_reference_coordinates(self, ref_latitude, ref_longitude):
-        self.ref_latitude = ref_latitude
-        self.ref_longitude = ref_longitude
-        self.coordinate_manager.latitude = self.ref_latitude
-        self.coordinate_manager.longitude = self.ref_longitude
-        self.ref_point = Point(self.ref_latitude, self.ref_longitude)
-        logging.info(f"set reference coordinates: {self.ref_point.latitude}, {self.ref_point.longitude}")
-        self.update_view(self.network.nodes, self.network.pipes)
-
+    def activate_menu_bar_items(self):
+        self.open_action.setEnabled(True)
+        self.set_reference_action.setEnabled(True)
+        self.plots_action.setEnabled(True)
+        if (self.file_name != None):
+            self.clear_action.setEnabled(True)
+            self.center_action.setEnabled(True)
+            self.export_action.setEnabled(True)
+            self.improve_action.setEnabled(True)
+        else:
+            self.clear_action.setEnabled(False)
+            self.center_action.setEnabled(False)
+            self.export_action.setEnabled(False)
+            self.improve_action.setEnabled(False)
+            
 
     def recenter(self):
-        logging.info("request received for re-centering the map")
-        # the following seems like it works..
-        path = os.path.dirname(__file__)
+#         logging.info("request received for re-centering the map")
+# map_object = engine.rootObjects().findChild(QObject, 'mainMap')
+
+# # Set the new center coordinates
+# new_latitude = 50.89
+# new_longitude = 11.23
+# map_object.setProperty('center', QVariant({'latitude': self.ref_latitude,
+#                                            'longitude': self.ref_longitude}))   
+        # path = os.path.dirname(__file__)
         self.map_view.setSource(self.qml_source('NWReviewer.qml'))
         logging.info("map re-centered")
 
 
     def open_file(self):
-        logging.info(f"interatively opening file")
+
+        logging.info(f"interactively opening file")
         content = None
         options = QFileDialog.Options()
         file_name, _ = QFileDialog.getOpenFileName(self, "Open NeatWork Topographic or Design File", "", "NeatWork Design or Topography Files (*.tpo *.dsg *.sim);;All Files (*)", options=options)
@@ -163,12 +236,17 @@ class MainWindow(QMainWindow):
                 content = file.read()
                 logging.info("file content was read in:")
                 logging.info(f"first 100 characters: {content[0:99]}")
+        else:
+            logging.info("file name not captured. Aborting loading a file.")
+            return
+        self._clear_map()
         file_extension = file_name.split('.')[-1]
         file_name_root = '.'.join(file_name[0:-2])
         self.file_name = file_name
         logging.info(f"file name extension: {file_extension}")
         logging.info(f"file name root: {file_name_root}")
         self.load_network_from_text(content, file_name_root, file_extension)
+        # self.activate_menu_bar_items()
 
 
     def load_network_from_text(self, content, file_name_root, file_extension):
@@ -178,32 +256,8 @@ class MainWindow(QMainWindow):
         self.network = Network(file_name_root, file_extension)
         logging.info("parsing the content into network elements (nodes, pipes, etc.)")
         self.network.parse(content, self.ref_point)
-        self.update_view(self.network.nodes, self.network.pipes)
+        self.update_view()
 
-
-    def update_view(self, nodes, pipes):
-        logging.info("update the map with new nodes and pipes:")
-        if len(nodes) > 0:
-            logging.info(f"first node: {list(nodes.keys())[0]}")
-        else:
-            logging.info("empty node list")
-        if len(pipes) > 0:
-            logging.info(f"first segment: {list(pipes)[0]}")
-        else:
-            logging.info("empty segment list")
-        self.clear()
-        
-        for key in nodes.keys():
-            logging.debug(f"adding node '{key}'  -  {nodes[key]}")
-            self.add_marker(nodes[key])
-        logging.info(f"{len(nodes)} markers added")
-
-        for segment in pipes:
-            ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
-            ### handle "composite" pipes (2 pipes of different lengths connected in series)
-            self.add_segment(segment, nodes[segment.source], nodes[segment.dest])
-        logging.info(f"{len(pipes)} segments added")
-        self.updateWindowTitle()
 
     def export_to_shapes(self):       
         logging.info("exporting to shape files") 
@@ -254,7 +308,7 @@ class MainWindow(QMainWindow):
         # log the original design
         logging.info(text_orig)
 
-        # TODO get sf value from user
+        # IMPORTANT, SIDE EFFECT: modifies self.network in place 
         NetworkEditor.improve_design(self.network, sf)
         
         # log the improved design
@@ -266,8 +320,7 @@ class MainWindow(QMainWindow):
         
         # update the map (it's not visible at first, but we need to set the values 
         # that will appear in the popups now)
-        self.clear()
-        self.update_view(self.network.nodes, self.network.pipes)
+        self.update_view()
 
         # save to a file
         proposed_filename = f"data_export/{self.network.file_name_root}_SF{sf:.3}.{self.network.file_extension}"
@@ -303,14 +356,7 @@ class MainWindow(QMainWindow):
         QApplication.instance().quit()
 
 
-    # clear
-    def clear(self):
-        logging.info("clearing markers and segments from map")
-        self.markermodel.clear()
-        self.segmentmodel.clear()
-
-
-    # delta_x and delta_y in meters
+   # delta_x and delta_y in meters
     def add_marker(self, node):
         
          # calculate the geographic coordinates right away, as we will need them in multiple places
@@ -388,6 +434,7 @@ lon: {node.coord.longitude():.6f} deg"""
 
 
     def qml_source(self, file_name):
+
         logging.info(f"creating URL object for loading QML file: {file_name}")
         current_directory = os.path.dirname(os.path.abspath(__file__))
         file_path = os.path.join(current_directory, file_name)
@@ -397,6 +444,7 @@ lon: {node.coord.longitude():.6f} deg"""
 
 
 class MarkerModel(QtCore.QAbstractListModel):
+
     PositionRole, ColorRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
 
 
@@ -432,11 +480,15 @@ class MarkerModel(QtCore.QAbstractListModel):
                 return d
         return QtCore.QVariant()
 
+
     def roleNames(self):
+
         return {MarkerModel.PositionRole: b"position", MarkerModel.ColorRole: b"color", MarkerModel.TextRole: b"text"}
+
 
     @pyqtSlot(str, float, float, float)
     def appendMarker(self, marker):
+
         logging.debug(f"adding marker to map data: {marker}")
         self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
         self._markers.append(marker)
@@ -446,8 +498,10 @@ class MarkerModel(QtCore.QAbstractListModel):
 
 
 class SegmentModel(QtCore.QAbstractListModel):
+
     StartPositionRole, EndPositionRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
 
+    
     def __init__(self, parent=None):
         super(SegmentModel, self).__init__(parent)
         self._segments = []
@@ -480,15 +534,19 @@ class SegmentModel(QtCore.QAbstractListModel):
                 return d
         return QtCore.QVariant()
 
+
     def roleNames(self):
+
         return {
             SegmentModel.StartPositionRole: b"start",
             SegmentModel.EndPositionRole: b"end",
             SegmentModel.TextRole: b"text"
         }
 
+
     @pyqtSlot(float, float, float, float)
     def appendSegment(self, segment):
+
         logging.debug(f"adding segment to map data: {segment}")
         self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
         self._segments.append(segment)
@@ -497,6 +555,7 @@ class SegmentModel(QtCore.QAbstractListModel):
 
 
 class CoordinateManager(QObject):
+
     coordinatesChanged = pyqtSignal()
 
     def __init__(self):
@@ -505,11 +564,13 @@ class CoordinateManager(QObject):
         self._longitude = 0.0
         logging.info("initialized coordinates manager")
 
+    
     @pyqtProperty(float, notify=coordinatesChanged)
     def latitude(self):
         logging.info(f"reference latitude: {self._latitude}")
         return self._latitude
 
+    
     @latitude.setter
     def latitude(self, value):
         if self._latitude != value:
@@ -519,11 +580,13 @@ class CoordinateManager(QObject):
         else:
             logging.info("no need to update reference latitude (updating to current value)")
 
+    
     @pyqtProperty(float, notify=coordinatesChanged)
     def longitude(self):
         logging.info(f"reference longitude: {self._longitude}")
         return self._longitude
 
+    
     @longitude.setter
     def longitude(self, value):
         if self._longitude != value:
@@ -535,6 +598,7 @@ class CoordinateManager(QObject):
 
 
 def travelByCartesianCoords(start, delta_x, delta_y):
+    
     pass
     # the following is javascript code
     # function calculatePoint2(latitude1, longitude1, x, y) {
@@ -562,8 +626,8 @@ def travelByDistanceAndBearing(start, distance, bearing):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = MainWindow()
-    window.show()
-    window.set_reference_coordinates()
+    #window.show()
+    #window.set_reference_coordinates()
 
 
 sys.exit(app.exec_())

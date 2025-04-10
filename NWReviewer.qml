@@ -15,6 +15,7 @@ Rectangle {
 
     Map {
         id: map
+        objectName: "main_map"
         anchors.fill: parent
         plugin: osmPlugin
         center: QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude)
@@ -120,7 +121,7 @@ Rectangle {
 
     Timer {
         id: delayedFitViewport
-        interval: 100 // Delay in milliseconds
+        interval: 500 // Delay in milliseconds
         repeat: false
         onTriggered: {
             map.forceActiveFocus(); // Ensure the map is active
