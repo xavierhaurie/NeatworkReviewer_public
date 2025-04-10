@@ -39,6 +39,11 @@ class NetworkExport:
         for prop in network.default_properties:
             str += f"\n{prop.name},{prop.value}"
         
+        # If outputing a network topology file (.tpo), we've done everything that needed
+        # to be done here. So return from the function.
+        if network.file_extension == '.tpo':
+            return str
+        
         str += '\n!loadfactor'
         for factor in network.load_factor:
             str += f"\n{factor.name},{factor.value},{factor.field_3}"
