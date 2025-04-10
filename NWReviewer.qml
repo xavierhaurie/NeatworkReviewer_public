@@ -5,9 +5,8 @@ import QtPositioning 5.15
 
 Rectangle {
     id: map_container
-    width: 950
-    height: 1200
-        
+    anchors.fill: parent
+         
     Plugin {
         id: osmPlugin
         name: "osm"
@@ -17,6 +16,7 @@ Rectangle {
         id: map
         objectName: "main_map"
         anchors.fill: parent
+        anchors.margins: 10
         plugin: osmPlugin
         center: QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude)
         MapItemView {
@@ -125,6 +125,7 @@ Rectangle {
         repeat: false
         onTriggered: {
             map.forceActiveFocus(); // Ensure the map is active
+            map.center = QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude);
             map.fitViewportToMapItems();
             console.log("Called fitViewportToMapItems() after " + interval + "ms delay");
             for (var i = 0; i < map.children.length; i++) {
