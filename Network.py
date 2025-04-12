@@ -203,8 +203,8 @@ class Network:
                 skip_line = True
                 phase = 'pipes'
             elif element.lower() == '!default properties' and phase == 'pipes': 
-               skip_line = True
-               phase = 'default_properties'
+                skip_line = True
+                phase = 'default_properties'
             elif element.lower() == '!loadfactor' and phase == 'default_properties':
                 skip_line = True
                 phase = 'load_factors'
@@ -276,4 +276,4 @@ class Network:
             i += 1
 
         logging.info("Finished parsing network data")
-
+  

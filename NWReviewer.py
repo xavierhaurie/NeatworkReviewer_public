@@ -255,7 +255,15 @@ class MainWindow(QMainWindow):
         logging.info("create an empty network")
         self.network = Network(file_name_root, file_extension)
         logging.info("parsing the content into network elements (nodes, pipes, etc.)")
-        self.network.parse(content)
+        try:
+            self.network.parse(content)
+        except ValueError as e:
+            logging.error(f"Error parsing network data: {e}")
+            print(f"Error parsing network data:\n{e}")
+            self.alert = ModalAlert(f"Error parsing network data:\n{e}")
+            self.alert.exec()
+            raise(e)
+
         self.update_view()
 
 
