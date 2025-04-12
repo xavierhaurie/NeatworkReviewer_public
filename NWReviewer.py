@@ -259,7 +259,7 @@ class MainWindow(QMainWindow):
         self.update_view()
 
 
-    def export_to_shapes(self):       
+    def export_to_shapes(self):   
         logging.info("exporting to shape files") 
         if len(self.network.nodes.keys()) == 0:
             logging.info("tried to export an empty network")
@@ -623,10 +623,23 @@ def travelByDistanceAndBearing(start, distance, bearing):
 
 
 if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    window = MainWindow()
-    #window.show()
-    #window.set_reference_coordinates()
-
-
-sys.exit(app.exec_())
+    
+    try:
+        app = QApplication(sys.argv)
+        window = MainWindow()
+        try:
+            sys.exit(app.exec_())
+        except Exception as e:
+            logging.error(f"An error occurred while running the application: {e}")
+            print("An error occurred:")
+            print(e)
+            window.alert = ModalAlert(f"An error occurred while running the application:\n{e}")
+            window.alert.exec()
+            sys.exit(1)
+    except Exception as e:
+        logging.error(f"An error occurred while starting the application: {e}")
+        print("An error occurred while starting the application:")
+        print(e)
+        sys.exit(1)
+        
+    sys.exit(0)
