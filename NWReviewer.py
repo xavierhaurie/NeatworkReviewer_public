@@ -428,7 +428,6 @@ lon: {node.coord.longitude():.6f} deg"""
         dest_coord2 = QtPositioning.QGeoCoordinate(dest_latitude2, dest_longitude2)
 
         popupText = f"""{pipe.pred} - {pipe.succ}\nlength: {distanceToPoint2:.1f}m"""
-#diameter: {pipe.diameter if pipe.diameter > 0 else ''}"""
 
         self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2, "text": popupText})
 

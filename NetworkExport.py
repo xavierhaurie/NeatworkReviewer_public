@@ -27,13 +27,13 @@ class NetworkExport:
                 str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{2 if node.is_faucet else 0 if node.is_source else 1}"
             else:
                 str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{2 if node.is_faucet else 0 if node.is_source else 1}"
-        
+        F
         str += '\n!Pipes'
         for pipe in network.pipes:
             if network.file_extension == '.tpo':
                 str += f"\n{pipe.pred},{pipe.succ},{pipe.length}"
             else:
-                str += f"\n{pipe.pred},{pipe.succ},{pipe.length},{pipe.diameter},{pipe.field_5},{pipe.field_6},{pipe.field_7},{pipe.field_8}"
+                str += f"\n{pipe.pred},{pipe.succ},{pipe.length},{pipe.length_1},{pipe.diameter_id_1},{pipe.length_2},{pipe.diameter_id_2},{pipe.field_8}"
         
         str += '\n!Default properties'
         for prop in network.default_properties:
@@ -80,17 +80,18 @@ class NetworkExport:
 
 
     @staticmethod
-    def to_shape_files(network, name_prefix = '_', improved=False): 
+    def to_shape_files(network, name_prefix = '_', improved=False):
+
         # Create a directed graph
         G = nx.DiGraph()
 
-##### START FROM HERE #####
         # Add nodes with coordinates (latitude, longitude)
         for n in network.nodes.values():
             coord = n.coord
             latitude = coord.latitude
             longitude = coord.longitude
-            G.add_node(n.name, pos=(latitude, longitude), label=f"{n.name} {n.height:.1f}")
+            color = 'blue' if n.is_source else 'green' if n.is_faucet else 'gray'
+            G.add_node(n.name, pos=(latitude, longitude), label=f"{n.name} {n.height:.1f}", color=color)
 
         # Add edges with attributes
         for key in network.pipes.keys():
@@ -102,7 +103,6 @@ class NetworkExport:
                 edge_attrs['diameter'] = p.diameter
             edge_attrs['label'] = f"{p.pred}-{p.succ}"
             G.add_edge(p.pred, p.succ, **edge_attrs)
-        
             
         # Create a GeoDataFrame for nodes
         n_data = {
@@ -115,23 +115,22 @@ class NetworkExport:
             n_data['id'].append(g_node)
             n_data['label'].append(g_data['label'])
             n_data['geometry'].append(Point(g_data['pos'][1](), g_data['pos'][0]()))  # Note: (longitude, latitude)
-            n_data['color'].append('green' if g_data['label'].startswith('faucet') else 'blue' if g_data['label'].startswith('source') else 'gray')
+            n_data['color'].append(g_data['color'])
 
         nodes_gdf = gpd.GeoDataFrame(n_data, crs="EPSG:4326")
 
-
         # Create a GeoDataFrame for edges
         edge_data = {
-            'source': [],
-            'target': [],
+            'pred': [],
+            'succ': [],
             'length': [],
             # 'diameter': [],
             'label': [],
             'geometry': []
         }
         for u, v, g_data in G.edges(data=True):
-            edge_data['source'].append(u)
-            edge_data['target'].append(v)
+            edge_data['soupredrce'].append(u)
+            edge_data['succ'].append(v)
             edge_data['length'].append(g_data['length'])
             # edge_data['diameter'].append(g_data['diameter'])
             edge_data['label'].append(g_data['label'])

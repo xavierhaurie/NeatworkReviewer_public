@@ -47,9 +47,9 @@ class Pipe:
         self.length = float(parsed_elements[2])
         if file_extension != '.tpo':
             self.length_1 = float(parsed_elements[3])
-            self.id1 = parsed_elements[4]
+            self.diameter_id_1 = parsed_elements[4]
             self.length_2 = parsed_elements[5]
-            self.id2 = parsed_elements[6]
+            self.diameter_id_2 = parsed_elements[6]
             self.field_8 = parsed_elements[7]
 
 
