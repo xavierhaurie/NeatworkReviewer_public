@@ -31,9 +31,9 @@ class NetworkExport:
         str += '\n!Pipes'
         for pipe in network.pipes:
             if network.file_extension == '.tpo':
-                str += f"\n{pipe.source},{pipe.dest},{pipe.length}"
+                str += f"\n{pipe.pred},{pipe.succ},{pipe.length}"
             else:
-                str += f"\n{pipe.source},{pipe.dest},{pipe.length},{pipe.diameter},{pipe.field_5},{pipe.field_6},{pipe.field_7},{pipe.field_8}"
+                str += f"\n{pipe.pred},{pipe.succ},{pipe.length},{pipe.diameter},{pipe.field_5},{pipe.field_6},{pipe.field_7},{pipe.field_8}"
         
         str += '\n!Default properties'
         for prop in network.default_properties:
@@ -84,6 +84,7 @@ class NetworkExport:
         # Create a directed graph
         G = nx.DiGraph()
 
+##### START FROM HERE #####
         # Add nodes with coordinates (latitude, longitude)
         for n in network.nodes.values():
             coord = n.coord
@@ -92,35 +93,39 @@ class NetworkExport:
             G.add_node(n.name, pos=(latitude, longitude), label=f"{n.name} {n.height:.1f}")
 
         # Add edges with attributes
-        for p in network.pipes:
+        for key in network.pipes.keys():
+            p = network.pipes[key]
             edge_attrs = {}
             if hasattr(p, 'length'):
                 edge_attrs['length'] = p.length
             if hasattr(p, 'diameter'):
                 edge_attrs['diameter'] = p.diameter
-            edge_attrs['label'] = f"{p.source}-{p.dest}"
-            G.add_edge(p.source, p.dest, **edge_attrs)
+            edge_attrs['label'] = f"{p.pred}-{p.succ}"
+            G.add_edge(p.pred, p.succ, **edge_attrs)
         
             
         # Create a GeoDataFrame for nodes
         n_data = {
             'id': [],
             'label': [],
-            'geometry': []
+            'geometry': [],
+            'color': []
         }
         for g_node, g_data in G.nodes(data=True):
             n_data['id'].append(g_node)
             n_data['label'].append(g_data['label'])
             n_data['geometry'].append(Point(g_data['pos'][1](), g_data['pos'][0]()))  # Note: (longitude, latitude)
+            n_data['color'].append('green' if g_data['label'].startswith('faucet') else 'blue' if g_data['label'].startswith('source') else 'gray')
 
         nodes_gdf = gpd.GeoDataFrame(n_data, crs="EPSG:4326")
+
 
         # Create a GeoDataFrame for edges
         edge_data = {
             'source': [],
             'target': [],
             'length': [],
-            'diameter': [],
+            # 'diameter': [],
             'label': [],
             'geometry': []
         }

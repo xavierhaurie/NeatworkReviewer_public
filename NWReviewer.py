@@ -130,8 +130,7 @@ class MainWindow(QMainWindow):
         self.markermodel.clear()
         self.segmentmodel.clear()
         self.file_name = None
-        self.network.nodes = dict()
-        self.network.pipes = []
+        self.network.clear()
         self.ref_latitude = 0.0
         self.ref_longitude = 0.0
         self.coordinate_manager.latitude = 0.0
@@ -173,10 +172,12 @@ class MainWindow(QMainWindow):
             self.add_marker(self.network.nodes[key])
         logging.info(f"{len(self.network.nodes)} markers added")
 
-        for segment in self.network.pipes:
+        for key in self.network.pipes.keys():
+            segment = self.network.pipes[key]
+            logging.debug(f"adding segment '{key}'  -  {segment}")
             ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
             ### handle "composite" pipes (2 pipes of different lengths connected in series)
-            self.add_segment(segment, self.network.nodes[segment.source], self.network.nodes[segment.dest])
+            self.add_segment(segment, self.network.nodes[segment.pred], self.network.nodes[segment.succ])
         logging.info(f"{len(self.network.pipes)} segments added")
         self.update_window_title()
         self.activate_menu_bar_items()
@@ -240,12 +241,12 @@ class MainWindow(QMainWindow):
             logging.info("file name not captured. Aborting loading a file.")
             return
         self._clear_map()
-        file_name_root, file_extension = os.path.splitext(file_name)
         self.file_name = file_name
+        file_name, file_extension = os.path.splitext(file_name)
+        file_name_root = (file_name).split('/')[-1]  
         logging.info(f"file name extension: {file_extension}")
         logging.info(f"file name root: {file_name_root}")
         self.load_network_from_text(content, file_name_root, file_extension)
-        # self.activate_menu_bar_items()
 
 
     def load_network_from_text(self, content, file_name_root, file_extension):
@@ -254,7 +255,7 @@ class MainWindow(QMainWindow):
         logging.info("create an empty network")
         self.network = Network(file_name_root, file_extension)
         logging.info("parsing the content into network elements (nodes, pipes, etc.)")
-        self.network.parse(content, self.ref_point)
+        self.network.parse(content)
         self.update_view()
 
 
@@ -426,7 +427,7 @@ lon: {node.coord.longitude():.6f} deg"""
         dest_longitude2 = dest_point2.longitude
         dest_coord2 = QtPositioning.QGeoCoordinate(dest_latitude2, dest_longitude2)
 
-        popupText = f"""{pipe.source} - {pipe.dest}\nlength: {distanceToPoint2:.1f}m"""
+        popupText = f"""{pipe.pred} - {pipe.succ}\nlength: {distanceToPoint2:.1f}m"""
 #diameter: {pipe.diameter if pipe.diameter > 0 else ''}"""
 
         self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2, "text": popupText})

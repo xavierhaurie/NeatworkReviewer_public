@@ -10,10 +10,10 @@ from math import sqrt, atan2, degrees
 from PyQt5 import QtPositioning
 import geopandas as gpd
 import logging
-
+from decimal import Decimal
 
 class Node:
-    def __init__(self, parsed_elements):
+    def __init__(self, parsed_elements, file_extension):
         logging.debug(f"parsed elements for Node = {parsed_elements}")
         # TODO: 6 is expected in a tpo file, and 7 in a dsg or sim file
         # if len(parsed_elements) != 7 and len(parsed_elements) != 6:
@@ -24,41 +24,41 @@ class Node:
         self.height_safety_factor = 1
         self.delta_y = float(parsed_elements[2])
         self.delta_x = float(parsed_elements[3])
-        self.field_5 = parsed_elements[4]
-        if len(parsed_elements) == 7:
-            self.field_6 = parsed_elements[5]
+        if file_extension == '.tpo':
+            self.is_faucet = parsed_elements[5] == '2' 
+            self.num_faucets = parsed_elements[4]
+            self.is_source = parsed_elements[5] == '0'
+            # 1 is for a standard, intermidiate node
+        else: 
+            self.ideal_orifice = parsed_elements[4]
+            self.commercial_oriifce = parsed_elements[5]
             self.is_faucet = parsed_elements[6] == '2'
             self.is_source = parsed_elements[6] == '0'
-        else:
-            self.is_faucet = parsed_elements[5] == '2' 
-            self.is_source = parsed_elements[5] == '0'
-
-
+            
 
 class Pipe:
-    def __init__(self, parsed_elements):
+    def __init__(self, parsed_elements, file_extension):
         logging.debug(f"parsed elements for Pipe = {parsed_elements}")
         # TODO: expected line length depends on file type
         # if len(parsed_elements) != 8 and len(parsed_elements) != 3:
         #     raise Exception(f"Invalid number of elements for a pipe at line: {', '.join(parsed_elements)}, should be 8 for a pipe)")
-        self.source = parsed_elements[0]
-        self.dest = parsed_elements[1]
+        self.pred = parsed_elements[0]
+        self.succ = parsed_elements[1]
         self.length = float(parsed_elements[2])
-        if len(parsed_elements) > 3:
-            self.diameter = float(parsed_elements[3])
-            self.field_5 = parsed_elements[4]
-            self.field_6 = parsed_elements[5]
-            self.field_7 = parsed_elements[6]
+        if file_extension != '.tpo':
+            self.length_1 = float(parsed_elements[3])
+            self.id1 = parsed_elements[4]
+            self.length_2 = parsed_elements[5]
+            self.id2 = parsed_elements[6]
             self.field_8 = parsed_elements[7]
 
 
-class DefaultProperty:
+class Property:
     def __init__(self, parsed_elements):    
         logging.debug(f"parsed elements for DefaultProperty = {parsed_elements}")
-        # if len(parsed_elements) != 2:
-        #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 2 for a default property)")
+        
         self.name = parsed_elements[0]
-        self.value = float(parsed_elements[1])
+        self.value = parsed_elements[1]
 
 
 class LoadFactor:
@@ -66,8 +66,8 @@ class LoadFactor:
         logging.debug(f"parsed elements for LoadFactor = {parsed_elements}")
         # if len(parsed_elements) != 3:
         #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a load factor)")
-        self.name = parsed_elements[0]
-        self.value = float(parsed_elements[1])
+        self.node_name = parsed_elements[0]
+        self.load = float(parsed_elements[1])
         self.field_3 = parsed_elements[2]
 
 
@@ -76,12 +76,12 @@ class Diameter:
         logging.debug(f"parsed elements for Diameter = {parsed_elements}") 
         # if len(parsed_elements) != 9:
         #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 9 for a diameter)")
-        self.name1 = parsed_elements[0]
-        self.name2 = parsed_elements[1]
-        self.value1 = float(parsed_elements[2])
-        self.value2 = float(parsed_elements[3])
-        self.field_5 = parsed_elements[4]
-        self.field_6 = parsed_elements[5]
+        self.id = parsed_elements[0]
+        self.diam_inch = parsed_elements[1]
+        self.length_maybe = float(parsed_elements[2])
+        self.diameter = float(parsed_elements[3])
+        self.cost = Decimal(parsed_elements[4])
+        self.max_pressure = float(parsed_elements[5])
         self.field_7 = parsed_elements[6]
         self.field_8 = parsed_elements[7]
         self.field_9 = parsed_elements[8]
@@ -91,104 +91,98 @@ class Orifice:
     def __init__(self, parsed_elements): 
         logging.debug(f"parsed elements for Orifice = {parsed_elements}") 
         
-        self.field_1 = parsed_elements[0]
+        self.diameter = float(parsed_elements[0])
+        self.field_7 = parsed_elements[1]
+        self.field_8 = parsed_elements[2]
+        self.field_9 = parsed_elements[3]
+        self.field_10 = parsed_elements[4]
+       
 
-        if (self.field_1 == 'Global average'):
-            
-            # if len(parsed_elements) != 10:
-            #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 10 for a global average orifice)")
-            self.field_2 = parsed_elements[1]
-            if self.field_2 != '-':
-                raise Exception(f"Expected '-' in field 2 of global average orifice, got {self.field_2}")
-            self.field_3 = parsed_elements[2]
-            if parsed_elements[2] != '-':
-                raise Exception(f"Expected '-' in field 3 of global average orifice, got {self.field_3}")
-            self.field_4 = float(parsed_elements[3])
-            self.field_5 = parsed_elements[4]
-            if parsed_elements[2] != '-':
-                raise Exception(f"Expected '-' in field 3 of global average orifice, got {self.field_5}")
-            self.field_6 = parsed_elements[5]
-            if parsed_elements[2] != '-':
-                raise Exception(f"Expected '?' in field 6 of global average orifice, got {self.field_6}")
-            self.field_7 = float(parsed_elements[6])
-            self.field_8 = float(parsed_elements[7])
-            self.field_9 = int(parsed_elements[8])
-            self.field_10 = int(parsed_elements[9])
-            
-        elif '->' in self.field_1:
-
-            # if len(parsed_elements) != 5:
-            #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 5 for an orifice starting with 'x -> y')")
-            
-            self.field_1 = parsed_elements[0]
-            self.field_2 = int(parsed_elements[1])
-            self.field_3 = parsed_elements[2]
-            self.field_4 = parsed_elements[3]
-            self.field_5 = int(parsed_elements[4])      
-
-        else:
-
-            # if len(parsed_elements) != 11 and len(parsed_elements) != 10 and len(parsed_elements) != 4:
-            #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 4 or 10 for an orifice)")
-
-            if (len(parsed_elements) == 11):
-                self.field_1 = parsed_elements[0]
-                self.field_2 = parsed_elements[1]
-                self.field_3 = parsed_elements[2]
-                self.field_4 = parsed_elements[3]
-                self.field_5 = parsed_elements[4]
-                self.field_6 = parsed_elements[5]
-                self.field_7 = parsed_elements[6]
-                self.field_8 = parsed_elements[7]
-                self.field_9 = parsed_elements[8]
-                self.field_10 = parsed_elements[9]
-                self.field_11 = parsed_elements[10]
-
-            elif (len(parsed_elements) == 10):
-                self.field_1 = parsed_elements[0]
-                self.field_2 = parsed_elements[1]
-                self.field_3 = parsed_elements[2]
-                self.field_4 = parsed_elements[3]
-                self.field_5 = parsed_elements[4]
-                self.field_6 = parsed_elements[5]
-                self.field_7 = parsed_elements[6]
-                self.field_8 = parsed_elements[7]
-                self.field_9 = parsed_elements[8]
-                self.field_10 = parsed_elements[9]
-                
-            else:
-                self.field_1 = parsed_elements[0]
-                self.field_2 = parsed_elements[1]
-                self.field_3 = parsed_elements[2]
-                self.field_4 = parsed_elements[3]
-            
-class Property:
+class FLowVariability:
     def __init__(self, parsed_elements):    
-        logging.debug(f"parsed elements for Property = {parsed_elements}") 
-        # if len(parsed_elements) != 3:
-        #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a property)")
-        self.name = parsed_elements[0]
-        self.value1 = parsed_elements[1]
-        self.value2 = parsed_elements[2]
+        logging.debug(f"parsed elements for FlowVariability = {parsed_elements}") 
+        self.faucet = parsed_elements[0]
+        self.occurences = parsed_elements[1]
+        self.flow_min = parsed_elements[2]  
+        self.flow_mean = parsed_elements[3]
+        self.flow_max = parsed_elements[4]
+        self.flow_variability = parsed_elements[5] # in %
+        self.threshold = parsed_elements[6] # in %
+        self.field_8 = parsed_elements[7]
+        self.field_9 = parsed_elements[8]
+        self.zero_occurences = parsed_elements[9]
+
+
+class FlowQuantiles:
+    def __init__(self, parsed_elements):    
+        logging.debug(f"parsed elements for FlowQuantiles = {parsed_elements}") 
+        self.faucet = parsed_elements[0]
+        self.occurences = parsed_elements[1]
+        self.flow_min = parsed_elements[2]  
+        self.quantile_lt_10 = float(parsed_elements[3]) 
+        self.quantile_lt_25 = float(parsed_elements[4])
+        self.quantile_lt_50 = float(parsed_elements[5])
+        self.quantile_lt_75 = float(parsed_elements[6])
+        self.quantile_lt_90 = float(parsed_elements[7])
+        self.flow_max = float(parsed_elements[7])
+        self.field_10 = parsed_elements[9]
+
+
+class Velocity:
+    def __init__(self, parsed_elements):    
+        logging.debug(f"parsed elements for Velocity = {parsed_elements}") 
+        ##### need to handle   A -> A*B
+        self.pred, self.succ = parsed_elements[0].split(' -> ')
+        self.occurences = parsed_elements[1]
+        self.velocity_mean = parsed_elements[2]
+        self.velocity_max = parsed_elements[3]
+
+class Pressure:
+    def __init__(self, parsed_elements):    
+        logging.debug(f"parsed elements for Pressure = {parsed_elements}") 
+        # if len(parsed_elements) != 4:
+        #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 4 for a pressure)")
+        self.node_id = parsed_elements[0]
+        self.presure_min = parsed_elements[1]
+        self.presure_mean = parsed_elements[2]
+        self.presure_max = parsed_elements[3]
+
+
+
+def make_key(a, b):
+    l = [a, b]
+    l.sort()
+    return ' & '.join(l)
 
 
 class Network:
-    def __init__(self, file_name_root, file_extension):
+    def __init__(self, file_name_root, file_extension, ref_point=None):
         logging.info(f"Creating network with file name root {file_name_root} and extension {file_extension}")
-        # logging.info(f"Creating nertwork 
+        # logging.info(f"Creating nertwork")
         self.file_name_root = file_name_root
         self.file_extension = file_extension
+        self.clear()
+        
+    
+    
+    def clear(self):
         self.source = None
         self.nodes = dict()
-        self.pipes = set()
-        self.default_properties = set()
-        self.load_factor = set()
+        self.pipes = dict()
+        self.default_properties = dict()
+        self.load_factors = dict()
         self.diameters = dict()
         self.orifices = dict()
-        self.properties = set()
-
-
-    def parse(self, content, ref_point):
+        self.global_average = None
+        self.global_flow_average = None
+        self.flow_variabilities = dict()
+        self.flow_quantiles = dict()
+        self.velocities = dict()
+        self.pressures = dict()
+        self.final_properties = dict() 
+    
+    
+    def parse(self, content):
         logging.info("parsing network date")
         self.content = content
         lines = content.split('\n')
@@ -196,53 +190,88 @@ class Network:
         i = 0
         space_around_comma_pattern = r'^\s+,\s+'
         while i < len(lines):   # rewrite using a iterators or streams (pyxtension) or whatever is the convention in python
+            skip_line = False
             line = lines[i]
             line = re.sub(space_around_comma_pattern, ',', line)
             line_elements = line.split(',') # use regex here b/c element can contain whitespace
             ## process the start of a new section if we've reached one
-            if len(line_elements) == 1:  ## change to a new section
-                element = line_elements[0] 
-                if element == "!Nodes" and phase == 'start':
-                    phase = 'nodes'
-                elif element == "!Pipes" and phase == 'nodes':
-                    phase = 'pipes'
-                elif element == '!Default properties' and phase == 'pipes': # KLUDGE: removed the space in 'Default properties' to make it work
-                    phase = 'default_properties'
-                elif element == '!loadfactor' and phase == 'default_properties':
-                    phase = 'load_factor'
-                elif element == '!Diameters' and phase == 'load_factor':
-                    phase = 'diameters'
-                elif element == '!Orifices' and phase == 'diameters':
-                    phase = 'orifices'
-                elif element == '!properties' and phase == 'orifices':
-                    phase = 'properties'
-                elif not element:
-                    # no phase change here, just a blank line
-                    # hence do nothing
-                    # need a dummy statement
-                    pass
-                else:
-                    logging.info(line)
-                    logging.info(phase)
-                    raise Exception(f"Invalid line: >>{line}<<; previously completed phase is '{phase}'")                
-            
-            else:    
+            element = line_elements[0] 
+            if element.lower() == "!nodes" and phase == 'start':
+                skip_line = True
+                phase = 'nodes'
+            elif element.lower() == "!pipes" and phase == 'nodes':
+                skip_line = True
+                phase = 'pipes'
+            elif element.lower() == '!default properties' and phase == 'pipes': 
+               skip_line = True
+               phase = 'default_properties'
+            elif element.lower() == '!loadfactor' and phase == 'default_properties':
+                skip_line = True
+                phase = 'load_factors'
+            elif element.lower() == '!diameters' and phase == 'load_factors':
+                skip_line = True
+                phase = 'diameters'
+            elif element.lower() == '!orifices' and phase == 'diameters':
+                skip_line = True
+                phase = 'orifices'
+            elif element.split(',')[0].lower() == 'global average' and phase == 'orifices':
+                skip_line = False
+                phase = 'global_average'
+            elif len(line_elements) == 10 and phase == 'global_average':
+                skip_line = False
+                phase = 'flow_quantiles'
+            elif len(line_elements) == 11 and phase == 'flow_variability':
+                skip_line = False
+                phase = 'flow_quantiles'
+            elif len(line_elements) == 5 and phase == 'flow_quantiles':
+                skip_line = False
+                phase = 'velocity'
+            elif len(line_elements) == 4 and phase == 'velocity':
+                skip_line = False
+                phase = 'pressure'
+            elif element.lower() == '!default properties' and phase == 'pressure':
+                skip_line = True
+                phase = 'final_properties'
+            elif not element:
+                # no phase change here, just a blank line
+                # hence do nothing
+                # need a dummy statement
+                pass
+            else:
+                logging.info(line)
+                logging.info(phase)
+                logging.info("NO-OP")  
+
+            if line.strip() == '': skip_line = True
+
+            if not skip_line:    
                 if phase == 'nodes':
-                    self.nodes[line_elements[0]] = Node(line_elements)
+                    self.nodes[line_elements[0]] = Node(line_elements, self.file_extension)
                 elif phase == 'pipes':
-                    self.pipes.add(Pipe(line_elements))
+                    key = make_key(line_elements[0], line_elements[1])
+                    self.pipes[key] = Pipe(line_elements, self.file_extension)
                 elif phase == 'default_properties':
-                    self.default_properties.add(DefaultProperty(line_elements))
-                elif phase == 'load_factor':
-                    self.load_factor.add(LoadFactor(line_elements))
+                    self.default_properties[line_elements[0]] = line_elements[1]
+                elif phase == 'load_factors':
+                    self.load_factors[line_elements[0]] = LoadFactor(line_elements)
                 elif phase == 'diameters':
                     self.diameters[line_elements[0]] = Diameter(line_elements)
                 elif phase == 'orifices':
                     self.orifices[line_elements[0]] = Orifice(line_elements)
-                elif phase == 'properties':
-                    self.properties.add(Property(line_elements))
+                elif phase == 'global_average':
+                    self.global_flow_average = FLowVariability(line_elements)
+                elif phase == 'flow_variability':
+                    self.flow_variabilities[line_elements[0]] = FLowVariability(line_elements)
+                elif phase == 'flow_quantiles':
+                    self.flow_quantiles[line_elements[0]] = FlowQuantiles(line_elements)
+                elif phase == 'velocity':
+                    self.velocities[line_elements[0]] = Velocity(line_elements)
+                elif phase == 'pressure':
+                    self.pressures[line_elements[0]] = Pressure(line_elements)
+                elif phase == 'final_properties':
+                    self.final_properties[line_elements[0]] = line_elements[1]    
                 else:
-                    raise Exception(f"Invalid line: {line} in {phase} section")
+                    raise Exception(f"Invalid line: {line} in phase {phase}")
 
             i += 1
 
