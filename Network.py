@@ -28,7 +28,7 @@ class Node:
             self.is_faucet = parsed_elements[5] == '2' 
             self.num_faucets = parsed_elements[4]
             self.is_source = parsed_elements[5] == '0'
-            # 1 is for a standard, intermidiate node
+            # 1 is for a standard, intermediate node
         else: 
             self.ideal_orifice = parsed_elements[4]
             self.commercial_oriifce = parsed_elements[5]
@@ -37,7 +37,9 @@ class Node:
             
 
 class Pipe:
+    
     def __init__(self, parsed_elements, file_extension):
+        
         logging.debug(f"parsed elements for Pipe = {parsed_elements}")
         # TODO: expected line length depends on file type
         # if len(parsed_elements) != 8 and len(parsed_elements) != 3:
@@ -54,15 +56,18 @@ class Pipe:
 
 
 class Property:
-    def __init__(self, parsed_elements):    
+
+    def __init__(self, parsed_elements):   
+
         logging.debug(f"parsed elements for DefaultProperty = {parsed_elements}")
-        
         self.name = parsed_elements[0]
         self.value = parsed_elements[1]
 
 
 class LoadFactor:
+
     def __init__(self, parsed_elements):    
+        
         logging.debug(f"parsed elements for LoadFactor = {parsed_elements}")
         # if len(parsed_elements) != 3:
         #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a load factor)")
@@ -72,7 +77,9 @@ class LoadFactor:
 
 
 class Diameter:
-    def __init__(self, parsed_elements):   
+    
+    def __init__(self, parsed_elements):  
+
         logging.debug(f"parsed elements for Diameter = {parsed_elements}") 
         # if len(parsed_elements) != 9:
         #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 9 for a diameter)")
@@ -88,7 +95,9 @@ class Diameter:
 
 
 class Orifice:
+
     def __init__(self, parsed_elements): 
+
         logging.debug(f"parsed elements for Orifice = {parsed_elements}") 
         
         self.diameter = float(parsed_elements[0])
@@ -99,7 +108,9 @@ class Orifice:
        
 
 class FLowVariability:
-    def __init__(self, parsed_elements):    
+
+    def __init__(self, parsed_elements): 
+
         logging.debug(f"parsed elements for FlowVariability = {parsed_elements}") 
         self.faucet = parsed_elements[0]
         self.occurences = parsed_elements[1]
@@ -114,7 +125,9 @@ class FLowVariability:
 
 
 class FlowQuantiles:
-    def __init__(self, parsed_elements):    
+
+    def __init__(self, parsed_elements):  
+
         logging.debug(f"parsed elements for FlowQuantiles = {parsed_elements}") 
         self.faucet = parsed_elements[0]
         self.occurences = parsed_elements[1]
@@ -129,7 +142,9 @@ class FlowQuantiles:
 
 
 class Velocity:
-    def __init__(self, parsed_elements):    
+
+    def __init__(self, parsed_elements): 
+          
         logging.debug(f"parsed elements for Velocity = {parsed_elements}") 
         ##### need to handle   A -> A*B
         self.pred, self.succ = parsed_elements[0].split(' -> ')
@@ -138,7 +153,9 @@ class Velocity:
         self.velocity_max = parsed_elements[3]
 
 class Pressure:
-    def __init__(self, parsed_elements):    
+
+    def __init__(self, parsed_elements):  
+
         logging.debug(f"parsed elements for Pressure = {parsed_elements}") 
         # if len(parsed_elements) != 4:
         #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 4 for a pressure)")
@@ -150,13 +167,16 @@ class Pressure:
 
 
 def make_key(a, b):
+
     l = [a, b]
     l.sort()
     return ' & '.join(l)
 
 
 class Network:
+
     def __init__(self, file_name_root, file_extension, ref_point=None):
+
         logging.info(f"Creating network with file name root {file_name_root} and extension {file_extension}")
         # logging.info(f"Creating nertwork")
         self.file_name_root = file_name_root
@@ -164,8 +184,8 @@ class Network:
         self.clear()
         
     
-    
     def clear(self):
+        
         self.source = None
         self.nodes = dict()
         self.pipes = dict()
@@ -183,6 +203,7 @@ class Network:
     
     
     def parse(self, content):
+
         logging.info("parsing network date")
         self.content = content
         lines = content.split('\n')
@@ -232,18 +253,9 @@ class Network:
             elif element.lower() == '!default properties' and phase == 'pressure':
                 skip_line = True
                 phase = 'final_properties'
-            elif not element:
-                # no phase change here, just a blank line
-                # hence do nothing
-                # need a dummy statement
-                pass
-            else:
-                logging.info(line)
-                logging.info(phase)
-                logging.info("NO-OP")  
-
-            if line.strip() == '': skip_line = True
-
+            elif not element or line.strip() == '':
+                skip_line = True
+            
             if not skip_line:    
                 if phase == 'nodes':
                     self.nodes[line_elements[0]] = Node(line_elements, self.file_extension)
@@ -271,7 +283,7 @@ class Network:
                 elif phase == 'final_properties':
                     self.final_properties[line_elements[0]] = line_elements[1]    
                 else:
-                    raise Exception(f"Invalid line: {line} in phase {phase}")
+                    raise Exception(f" Invalid line: {line} in phase {phase}")
 
             i += 1
 

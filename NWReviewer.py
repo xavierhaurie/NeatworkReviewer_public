@@ -250,6 +250,7 @@ class MainWindow(QMainWindow):
 
 
     def load_network_from_text(self, content, file_name_root, file_extension):
+        
         logging.info(f"parsing file content, with reference coordinates {self.ref_point}")
         # parse the data, for any file type (.tpo, .dsg, .sim)
         logging.info("create an empty network")
@@ -262,12 +263,19 @@ class MainWindow(QMainWindow):
             print(f"Error parsing network data:\n{e}")
             self.alert = ModalAlert(f"Error parsing network data:\n{e}")
             self.alert.exec()
-            raise(e)
-
+            sys.exit(1)
+        except Exception as e:
+            logging.error(f"Error parsing network data: {e}")
+            print(f"Error parsing network data:\n{e}")
+            self.alert = ModalAlert(f"Error parsing network data:\n{e}")
+            self.alert.exec()
+            sys.exit(1)
+        logging.info("network parsed successfully")
         self.update_view()
 
 
     def export_to_shapes(self):   
+        
         logging.info("exporting to shape files") 
         if len(self.network.nodes.keys()) == 0:
             logging.info("tried to export an empty network")
@@ -300,7 +308,8 @@ class MainWindow(QMainWindow):
             
 
     def improve_design(self):  # default value of 1.0 means no change
-         # band-aid for not opening a file meant for design improvement
+         
+        # band-aid for not opening a file meant for design improvement
         if 'SF' in self.file_name:
             self.alert = ModalAlert(f"Cannot improve an already improved design.")
             self.alert.exec()
@@ -359,6 +368,7 @@ class MainWindow(QMainWindow):
 
 
     def quit_wrapper(self, _):
+        
         logging.info("quitting")
         logging.info("")
         QApplication.instance().quit()

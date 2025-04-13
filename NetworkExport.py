@@ -132,7 +132,6 @@ class NetworkExport:
             edge_data['soupredrce'].append(u)
             edge_data['succ'].append(v)
             edge_data['length'].append(g_data['length'])
-            # edge_data['diameter'].append(g_data['diameter'])
             edge_data['label'].append(g_data['label'])
             edge_data['geometry'].append(LineString([Point(G.nodes[u]['pos'][1](), G.nodes[u]['pos'][0]()),
                                                     Point(G.nodes[v]['pos'][1](), G.nodes[v]['pos'][0]())]))
