@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QWidget, QTextEdit, QMessageBox
+from PyQt5.QtWidgets import QDialog, QVBoxLayout, QLabel, QWidget, QTextEdit, QMessageBox, QFormLayout, QDoubleSpinBox, QDialogButtonBox 
 from PyQt5 import Qt
 
 
@@ -54,3 +54,50 @@ class ModalQuestion(QMessageBox):
         self.setIcon(QMessageBox.Icon.Question)
         self.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         self.setDefaultButton(QMessageBox.StandardButton.No)
+
+
+class CoordinateDialog(QDialog):
+
+    def __init__(self, lat, long, az):
+
+        super().__init__()
+        self.setWindowTitle("Reference coordinates")
+        self.setGeometry(450, 350, 200, 130)
+
+        layout = QFormLayout()
+
+        self.label_lat = QLabel("Latitude:")
+        self.input_lat = QDoubleSpinBox()
+        self.input_lat.setMaximum(90.0)
+        self.input_lat.setMinimum(-90.0)
+        layout.addRow(self.label_lat, self.input_lat)
+        
+        self.label_lon = QLabel("Longitude:")
+        self.input_lon = QDoubleSpinBox()
+        self.input_lon.setMaximum(180.0)
+        self.input_lon.setMinimum(-180.0)
+        layout.addRow(self.label_lon, self.input_lon)
+        
+        self.label_az = QLabel("Azymuth:")
+        self.input_az = QDoubleSpinBox()
+        self.input_az.setToolTip('The angle between a vertical line on your map and true north')
+        self.input_az.setMaximum(360.0)
+        self.input_az.setMinimum(0.0)
+        layout.addRow(self.label_az, self.input_az)
+        
+        self.buttonBox = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+        layout.addRow(self.buttonBox)
+
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+
+        self.setLayout(layout)
+        self.setModal(True) 
+
+
+    def getValues(self):
+
+        return self.input_lat.value(), self.input_lon.value(), self.input_az.value()
+    

@@ -2,7 +2,7 @@ import sys
 import os
 from PyQt5 import QtCore, QtPositioning
 from PyQt5.QtCore import QUrl, pyqtSlot
-from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog
+from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog, QDialog
 from PyQt5.QtQuick import QQuickView
 from PyQt5.QtCore import Qt
 from geopy import distance, Point
@@ -11,7 +11,7 @@ from Network import Network
 from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
 from SimViewer import SimViewer
-from widgets import ModalAlert 
+from widgets import ModalAlert, CoordinateDialog 
 import logging
 from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
 
@@ -126,6 +126,7 @@ class MainWindow(QMainWindow):
 
 
     def _clear_map(self):
+        
         logging.info("clearing markers and segments from map")
         self.markermodel.clear()
         self.segmentmodel.clear()
@@ -133,30 +134,33 @@ class MainWindow(QMainWindow):
         self.network.clear()
         self.ref_latitude = 0.0
         self.ref_longitude = 0.0
+        self.ref_azimuth = 0.0
         self.coordinate_manager.latitude = 0.0
         self.coordinate_manager.longitude = 0.0
         self.update_view()
         
 
     def set_reference_coordinates(self):
+
         logging.info("interactively setting new reference coordinnates")
-        ref_latitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference latitude:", self.ref_latitude, -90, 90.0, 10)
-        if not ok: quit()        
-        ref_longitude, ok = QInputDialog().getDouble(self, "Reference coordinates", "Enter a value for the reference longitude:", self.ref_longitude, -180, 180.0, 10)
-        if not ok: quit()
-        self._set_reference_coordinates(ref_latitude, ref_longitude)
         
-    def _set_reference_coordinates(self, ref_latitude, ref_longitude):
-        self.ref_latitude = ref_latitude
-        self.ref_longitude = ref_longitude
-        self.coordinate_manager.latitude = self.ref_latitude
-        self.coordinate_manager.longitude = self.ref_longitude
-        self.ref_point = Point(self.ref_latitude, self.ref_longitude)
-        logging.info(f"set reference coordinates: {self.ref_point.latitude}, {self.ref_point.longitude}")
-        self.update_view()
+        dialog = CoordinateDialog(self.ref_latitude, self.ref_longitude, self.ref_azimuth)
+        success = dialog.exec()
+
+        if success:
+            new_latitude, new_longitude, new_azimuth = dialog.getValues()
+            self.ref_latitude = new_latitude
+            self.ref_longitude = new_longitude
+            self.ref_azimuth = new_azimuth
+            self.coordinate_manager.latitude = self.ref_latitude
+            self.coordinate_manager.longitude = self.ref_longitude
+            self.ref_point = Point(self.ref_latitude, self.ref_longitude)
+            logging.info(f"set reference coordinates: {self.ref_point.latitude}, {self.ref_point.longitude}, azymuth {self.ref_azimuth}")
+            self.update_view()
 
 
     def update_view(self):
+
         logging.info("update the map with new nodes and pipes:")
         if len(self.network.nodes.keys()) > 0:
             logging.info(f"first node: {list(self.network.nodes.keys())[0]}")
@@ -184,7 +188,7 @@ class MainWindow(QMainWindow):
         
 
     def update_window_title(self):
-        ref_coords_str = f"reference: ({self.ref_latitude}, {self.ref_longitude})"
+        ref_coords_str = f"reference: latitude = {self.ref_latitude}, longitude = {self.ref_longitude}, azimuth = {self.ref_azimuth}"
         if self.file_name:
             title = f"NeatWork Reviewer  -  {self.file_name.split('/')[-1]} - {ref_coords_str}"
             self.setWindowTitle(title)
@@ -368,7 +372,7 @@ class MainWindow(QMainWindow):
 
 
     def quit_wrapper(self, _):
-        
+
         logging.info("quitting")
         logging.info("")
         QApplication.instance().quit()
