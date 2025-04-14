@@ -13,7 +13,7 @@ from NetworkEditor import NetworkEditor
 from SimViewer import SimViewer
 from widgets import ModalAlert, CoordinateDialog 
 import logging
-from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
+from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal, QTimer
 
 
 # Configure logging
@@ -126,7 +126,7 @@ class MainWindow(QMainWindow):
 
 
     def _clear_map(self):
-        
+
         logging.info("clearing markers and segments from map")
         self.markermodel.clear()
         self.segmentmodel.clear()
@@ -213,20 +213,12 @@ class MainWindow(QMainWindow):
             self.center_action.setEnabled(False)
             self.export_action.setEnabled(False)
             self.improve_action.setEnabled(False)
-            
+        
 
     def recenter(self):
-#         logging.info("request received for re-centering the map")
-# map_object = engine.rootObjects().findChild(QObject, 'mainMap')
 
-# # Set the new center coordinates
-# new_latitude = 50.89
-# new_longitude = 11.23
-# map_object.setProperty('center', QVariant({'latitude': self.ref_latitude,
-#                                            'longitude': self.ref_longitude}))   
-        # path = os.path.dirname(__file__)
-        self.map_view.setSource(self.qml_source('NWReviewer.qml'))
-        logging.info("map re-centered")
+        object = self.map_view.rootObject().findChild(QObject, "trigger_viewport_fit")
+        object.start()
 
 
     def open_file(self):
@@ -378,10 +370,10 @@ class MainWindow(QMainWindow):
         QApplication.instance().quit()
 
 
-   # delta_x and delta_y in meters
+    # delta_x and delta_y in meters
     def add_marker(self, node):
         
-         # calculate the geographic coordinates right away, as we will need them in multiple places
+        # calculate the geographic coordinates right away, as we will need them in multiple places
         delta_x = node.delta_x
         delta_y = node.delta_y
 

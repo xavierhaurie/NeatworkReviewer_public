@@ -123,6 +123,7 @@ Rectangle {
 
     Timer {
         id: delayedFitViewport
+        objectName: "trigger_viewport_fit"
         interval: 500 // Delay in milliseconds
         repeat: false
         onTriggered: {
