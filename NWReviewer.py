@@ -102,9 +102,9 @@ class MainWindow(QMainWindow):
         self.init_or_clear_reference_coords()
         self.init_map_data_model()
         self.init_map_widget()
-        self.update_window_title()
+        # self.update_window_title()
         self.activate_menu_bar_items()
-        self.set_reference_coordinates__() # will call self.activate_menu_bar_items() et update_view()
+        self.set_reference_coordinates__() # will call self.activate_menu_bar_items() and update_view()
 
 
     def init_map_data_model(self):
@@ -198,9 +198,9 @@ class MainWindow(QMainWindow):
             logging.info(f"set reference coordinates: {self.ref_point.latitude}, {self.ref_point.longitude}, azymuth {self.ref_azimuth}")
             self.clear_map()
             self.add_elements_to_map()
-        
-        self.update_window_title()
-        self.activate_menu_bar_items()
+            self.update_window_title()
+
+        # self.activate_menu_bar_items()
 
 
     def add_elements_to_map(self):
@@ -356,46 +356,84 @@ class MainWindow(QMainWindow):
         
         logging.info("exporting to shape files") 
 
-        if len(self.network.nodes.keys()) == 0:
+        try:
 
-            logging.info("tried to export an empty network")
+            if len(self.network.nodes.keys()) == 0:
 
-            self.alert = ModalAlert("tried to export an empty network.")
-            self.alert.exec()
-        else:
+                logging.info("tried to export an empty network")
 
-            logging.info("interactively setting file name")
-
-            dlg = QInputDialog(self)
-            dlg.setInputMode(QInputDialog.TextInput)
-            dlg.setLabelText("Shape files' core name:")
-            dlg.setWindowTitle("Export to shape files")
-            dlg.setTextValue(self.network.file_name_root)
-            dlg.setFixedSize(300, 150)
-            ok = dlg.exec_()
-            if not ok:
-
-                logging.error("Shapes file name wasn't captured")
-
-                pass
-            else:
-                core_file_name = dlg.textValue()
-
-                logging.info(f"setting shapes file core name to {core_file_name}")
-                
-                message = NetworkExport.to_shape_files(self.network, core_file_name)
-                if message: 
-                    
-                    logging.info(f"result message of exporting network to shapes: {message}")
-                    
-                    self.alert = ModalAlert(f"{message}")
-                else:
-                    
-                    logging.info(f"an error occurred and no shapes files were saved")
-                    
-                    self.alert = ModalAlert(f"An error occurred and no files were saved.")
-
+                self.alert = ModalAlert("tried to export an empty network.")
                 self.alert.exec()
+
+            else:
+
+                logging.info("interactively setting file name")
+
+
+
+                # proposed_filename = f"data_export/{self.network.file_name_root}_SF{sf:.3}{self.network.file_extension}"
+                # options = QFileDialog.Options()
+                # options |= QFileDialog.DontUseNativeDialog
+                # file_name, _ = QFileDialog.getSaveFileName(self, "Save File", proposed_filename, "All Files(*);;Text Files(*.txt)", options=options)
+                # if file_name:
+                #     with open(file_name, 'w') as f:
+                #         f.write(text_sf)
+                #         f.close
+                #     self.file_name = file_name
+                #     self.alert = ModalAlert(f"{file_name} was saved.")
+                #     self.alert.exec()
+                #     # update the map (it's not visible at first, but we need to set the values 
+                #     # that will appear in the popups now)
+                #     self.add_elements_to_map()
+                # else:
+                #     pass # nothing to do, most likely the user clicked Cancel
+         
+
+
+
+                dlg = QInputDialog(self)
+                dlg.setInputMode(QInputDialog.TextInput)
+                dlg.setLabelText("Shape files' core name:")
+                dlg.setWindowTitle("Export to shape files")
+                dlg.setTextValue(self.network.file_name_root)
+                dlg.setFixedSize(300, 150)
+                ok = dlg.exec_()
+                if not ok:
+
+                    logging.error("Shapes file name wasn't captured")
+
+                    self.alert = ModalAlert("Shapes file name wasn't captured, export aborted")
+                    self.alert.exec()
+
+                else:
+
+                    core_file_name = dlg.textValue()
+
+                    logging.info(f"setting shapes file core name to {core_file_name}")
+                    
+                    message = NetworkExport.to_shape_files(self.network, core_file_name)
+                   
+                    if message: 
+                        
+                        logging.info(f"result message of exporting network to shapes: {message}")
+                        
+                        self.alert = ModalAlert(f"{message}")
+                        self.alert.exec()
+                    
+                    else:
+                        
+                        logging.info(f"an error occurred and no shapes files were saved")
+                        
+                        self.alert = ModalAlert(f"An error occurred and no files were saved.")
+                        self.alert.exec()
+                    
+
+        except Exception as e:
+            
+            logging.info(f"export to shape files failed because:\n{e}")
+
+            self.alert = ModalAlert(f"An error occurred and no files were saved:\n{e}")
+            self.alert.exec()
             
 
     def improve_design__(self):  # default value of 1.0 means no change
@@ -505,26 +543,24 @@ class MainWindow(QMainWindow):
             color = 'black'
 
         node_text = f"{node.height:.1f}m ({node.improve_height:.1f}m)" if (node.improve_height != node.height) else f"{node.height:.1f}m"
-        popup_text = f"""{node.name}
-h: {node_text}
-pos: {node.delta_x:.1f}m, {node.delta_y:.1f}m
-lat: {node.coord.latitude():.6f} deg
-lon: {node.coord.longitude():.6f} deg"""
-        
+        popup_text = f"{node.name}\nh: {node_text}"
+# pos: {node.delta_x:.1f}m, {node.delta_y:.1f}m"""
+        if self.network.file_extension != '.tpo' and node.is_faucet:
+            popup_text += f"\norifice = {node.ideal_orifice}m ({node.commercial_orifice}m)"
         logging.debug(f"node coordinates: {node.coord}")
         logging.debug(f"popup text:\n{popup_text}")
         
         self.markermodel.appendMarker({"position": node.coord , "color": color, "text": popup_text})
 
 
-    def add_segment(self, pipe, source, dest):
+    def add_segment(self, pipe, pred, succ):
 
         # This calculation ignores the fact that the earth is round (elipsoid, really)
        
-        x1 = source.delta_x
-        y1 = source.delta_y
-        x2 = dest.delta_x
-        y2 = dest.delta_y
+        x1 = pred.delta_x
+        y1 = pred.delta_y
+        x2 = succ.delta_x
+        y2 = succ.delta_y
         
         original_point = self.ref_point
         distanceToPoint1 = sqrt(x1**2 + y1**2)
@@ -547,8 +583,14 @@ lon: {node.coord.longitude():.6f} deg"""
         dest_longitude2 = dest_point2.longitude
         dest_coord2 = QtPositioning.QGeoCoordinate(dest_latitude2, dest_longitude2)
 
-        popupText = f"""{pipe.pred} - {pipe.succ}\nlength: {distanceToPoint2:.1f}m"""
-
+        popupText = f"{pipe.pred} - {pipe.succ}\ndistance: {distanceToPoint2:.1f}m"
+        ext = self.network.file_extension
+        if ext == ".dsg" or ext == ".sim":
+            diameter_1 = self.network.diameters[pipe.diameter_id_1].diameter
+            popupText += f"\n{pipe.diameter_id_1} : dist = {pipe.length_1}m: , diam = {diameter_1}m"
+            if pipe.diameter_id_2 != '0':
+                diameter_2 = self.network.diameters[pipe.diameter_id_2].diameter
+                popupText += f"\n{pipe.diameter_id_2} : dist = {pipe.length_2}m: , diam = {diameter_2}m"
         self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2, "text": popupText})
 
 

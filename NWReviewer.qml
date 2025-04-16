@@ -76,7 +76,7 @@ Rectangle {
     Popup {
         id: markerPopup
         width: 250
-        height: 150
+        height: 80
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
@@ -96,8 +96,8 @@ Rectangle {
 
     Popup {
         id: segmentPopup
-        width: 200
-        height: 80
+        width: 300
+        height: 120
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside

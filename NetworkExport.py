@@ -24,10 +24,10 @@ class NetworkExport:
             if (improved): node_height = node.improve_height
             else: node_height = node.height
             if network.file_extension == '.tpo':
-                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{2 if node.is_faucet else 0 if node.is_source else 1}"
+                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.ideal_orifice},{2 if node.is_faucet else 0 if node.is_source else 1}"
             else:
-                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.field_5},{node.field_6},{2 if node.is_faucet else 0 if node.is_source else 1}"
-        F
+                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.ideal_orifice},{node.commercial_orifice},{2 if node.is_faucet else 0 if node.is_source else 1}"
+        
         str += '\n!Pipes'
         for pipe in network.pipes:
             if network.file_extension == '.tpo':
@@ -129,7 +129,7 @@ class NetworkExport:
             'geometry': []
         }
         for u, v, g_data in G.edges(data=True):
-            edge_data['soupredrce'].append(u)
+            edge_data['pred'].append(u)
             edge_data['succ'].append(v)
             edge_data['length'].append(g_data['length'])
             edge_data['label'].append(g_data['label'])
@@ -137,7 +137,7 @@ class NetworkExport:
                                                     Point(G.nodes[v]['pos'][1](), G.nodes[v]['pos'][0]())]))
 
         edges_gdf = gpd.GeoDataFrame(edge_data, crs="EPSG:4326")
-
+        
         # Export nodes to a shapefile
         nodes_gdf.to_file(f"data_export/{name_prefix}_nodes.shp")
 
@@ -145,5 +145,3 @@ class NetworkExport:
         edges_gdf.to_file(f"data_export/{name_prefix}_pipes.shp")
 
         return f"data_export/{name_prefix}_nodes.shp and data_export/{name_prefix}_pipes.shp and friends were created"
-
-            

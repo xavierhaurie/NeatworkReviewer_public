@@ -31,7 +31,7 @@ class Node:
             # 1 is for a standard, intermediate node
         else: 
             self.ideal_orifice = parsed_elements[4]
-            self.commercial_oriifce = parsed_elements[5]
+            self.commercial_orifice = parsed_elements[5]
             self.is_faucet = parsed_elements[6] == '2'
             self.is_source = parsed_elements[6] == '0'
             
@@ -50,7 +50,7 @@ class Pipe:
         if file_extension != '.tpo':
             self.length_1 = float(parsed_elements[3])
             self.diameter_id_1 = parsed_elements[4]
-            self.length_2 = parsed_elements[5]
+            self.length_2 = float(parsed_elements[5])
             self.diameter_id_2 = parsed_elements[6]
             self.field_8 = parsed_elements[7]
 
@@ -235,7 +235,7 @@ class Network:
             elif element.lower() == '!orifices' and phase == 'diameters':
                 skip_line = True
                 phase = 'orifices'
-            elif element.split(',')[0].lower() == 'global average' and phase == 'orifices':
+            elif element.split(',')[0].lower() == '!global average' and phase == 'orifices':
                 skip_line = False
                 phase = 'global_average'
             elif len(line_elements) == 10 and phase == 'global_average':
