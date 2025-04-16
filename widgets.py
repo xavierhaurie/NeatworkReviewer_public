@@ -3,7 +3,10 @@ from PyQt5 import Qt
 
 
 class TextDialog(QDialog):
+
+
     def __init__(self, text, label):
+
         # not tested
         super().__init__(self)
 
@@ -17,7 +20,10 @@ class TextDialog(QDialog):
 
 
 class DisplayTextWindow(QWidget):
+
+
     def __init__(self, text, title, x, y, w, h):
+
         super().__init__()
         self.setWindowTitle("title")
         self.setWindowTitle(title)
@@ -37,7 +43,10 @@ class DisplayTextWindow(QWidget):
 
 
 class ModalAlert(QMessageBox):
+
+
     def __init__(self, message):
+
         super().__init__()
         self.message = message
         self.setWindowTitle("Information")
@@ -45,7 +54,10 @@ class ModalAlert(QMessageBox):
         self.setIcon(QMessageBox.Icon.Information)
     
 class ModalQuestion(QMessageBox):
+
+
     def __init__(self, message):
+
         super().__init__()
         self.message = message
         self.setWindowTitle("Please Confirm")
@@ -58,7 +70,7 @@ class ModalQuestion(QMessageBox):
 
 class CoordinateDialog(QDialog):
 
-    def __init__(self, lat, long, az):
+    def __init__(self, lat, lon, az):
 
         super().__init__()
         self.setWindowTitle("Reference coordinates")
@@ -68,18 +80,21 @@ class CoordinateDialog(QDialog):
 
         self.label_lat = QLabel("Latitude:")
         self.input_lat = QDoubleSpinBox()
+        self.input_lat.setValue(lat)
         self.input_lat.setMaximum(90.0)
         self.input_lat.setMinimum(-90.0)
         layout.addRow(self.label_lat, self.input_lat)
         
         self.label_lon = QLabel("Longitude:")
         self.input_lon = QDoubleSpinBox()
+        self.input_lon.setValue(lon)
         self.input_lon.setMaximum(180.0)
         self.input_lon.setMinimum(-180.0)
         layout.addRow(self.label_lon, self.input_lon)
         
         self.label_az = QLabel("Azymuth:")
         self.input_az = QDoubleSpinBox()
+        self.input_az.setValue(az)
         self.input_az.setToolTip('The angle between a vertical line on your map and true north')
         self.input_az.setMaximum(360.0)
         self.input_az.setMinimum(0.0)
