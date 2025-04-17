@@ -4,7 +4,7 @@ import shapely
 from shapely.geometry import Point, LineString
 import geopandas as gpd
 import logging
-
+from Network import make_key
 
 class NetworkExport:
 
@@ -24,20 +24,23 @@ class NetworkExport:
             if (improved): node_height = node.improve_height
             else: node_height = node.height
             if network.file_extension == '.tpo':
-                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.ideal_orifice},{2 if node.is_faucet else 0 if node.is_source else 1}"
+                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.num_faucets},{2 if node.is_faucet else 0 if node.is_source else 1}"
             else:
                 str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.ideal_orifice},{node.commercial_orifice},{2 if node.is_faucet else 0 if node.is_source else 1}"
         
         str += '\n!Pipes'
-        for pipe in network.pipes:
+        for pipe_key in network.pipes.keys():
+            pipe = network.pipes[pipe_key]
             if network.file_extension == '.tpo':
+                # pipe = network.pipes[make_key(pipe.pred, pipe.succ)]
                 str += f"\n{pipe.pred},{pipe.succ},{pipe.length}"
             else:
                 str += f"\n{pipe.pred},{pipe.succ},{pipe.length},{pipe.length_1},{pipe.diameter_id_1},{pipe.length_2},{pipe.diameter_id_2},{pipe.field_8}"
         
         str += '\n!Default properties'
-        for prop in network.default_properties:
-            str += f"\n{prop.name},{prop.value}"
+        for prop_key in network.default_properties.keys():
+            prop_value = network.default_properties[prop_key]
+            str += f"\n{prop_key},{prop_value}"
         
         # If outputing a network topology file (.tpo), we've done everything that needed
         # to be done here. So return from the function.

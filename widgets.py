@@ -92,7 +92,7 @@ class CoordinateDialog(QDialog):
         self.input_lon.setMinimum(-180.0)
         layout.addRow(self.label_lon, self.input_lon)
         
-        self.label_az = QLabel("Azymuth:")
+        self.label_az = QLabel("Azymuth (not functional yet):")
         self.input_az = QDoubleSpinBox()
         self.input_az.setValue(az)
         self.input_az.setToolTip('The angle between a vertical line on your map and true north')
