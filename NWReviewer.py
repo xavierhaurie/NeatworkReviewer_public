@@ -51,7 +51,7 @@ class MainWindow(QMainWindow):
         self.open_action.triggered.connect(self.open_file__)
         # file_menu.addAction(open_action)
         
-        self.set_reference_action = QAction("Reference coordinates", self)
+        self.set_reference_action = QAction("Set Reference coordinates", self)
         self.set_reference_action.triggered.connect(self.set_reference_coordinates__)
         # file_menu.addAction(center_action)
 
@@ -63,7 +63,7 @@ class MainWindow(QMainWindow):
         self.center_action.triggered.connect(self.recenter__)
         # file_menu.addAction(center_action)
 
-        self.export_action = QAction("Export to Shapes...", self)
+        self.export_action = QAction("Export to GIS...", self)
         self.export_action.triggered.connect(self.export_to_shapes__)
         # file_menu.addAction(open_action)
        
@@ -71,7 +71,7 @@ class MainWindow(QMainWindow):
         self.improve_action.triggered.connect(self.improve_design__)
         # file_menu.addAction(open_action)
        
-        self.plots_action = QAction("Simulation results...", self)
+        self.plots_action = QAction("View simulation results...", self)
         self.plots_action.triggered.connect(self.show_plots__)
         # file_menu.addAction(open_action)
        

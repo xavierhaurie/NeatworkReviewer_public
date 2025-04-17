@@ -24,16 +24,16 @@ class Node:
         self.height_safety_factor = 1
         self.delta_y = float(parsed_elements[2])
         self.delta_x = float(parsed_elements[3])
-        if file_extension == '.tpo':
-            self.is_faucet = parsed_elements[5] == '2' 
-            self.num_faucets = parsed_elements[4]
-            self.is_source = parsed_elements[5] == '0'
-            # 1 is for a standard, intermediate node
-        else: 
-            self.ideal_orifice = parsed_elements[4]
-            self.commercial_orifice = parsed_elements[5]
-            self.is_faucet = parsed_elements[6] == '2'
-            self.is_source = parsed_elements[6] == '0'
+        # if file_extension == '.tpo':
+        #     self.is_faucet = parsed_elements[5] == '2' 
+        #     self.num_faucets = parsed_elements[4]
+        #     self.is_source = parsed_elements[5] == '0'
+        #     # 1 is for a standard, intermediate node
+        # else: 
+        self.ideal_orifice = parsed_elements[4]
+        self.commercial_orifice = parsed_elements[5]
+        self.is_faucet = parsed_elements[6] == '2'
+        self.is_source = parsed_elements[6] == '0'
             
 
 class Pipe:

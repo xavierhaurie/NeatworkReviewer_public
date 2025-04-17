@@ -7,7 +7,7 @@ Rectangle {
     id: map_container
     anchors.fill: parent
          
-    Plugin { 
+    Plugin {
         id: osmPlugin
         name: "osm"
     }
@@ -30,7 +30,7 @@ Rectangle {
                 line.color: "red"
                 // antialiasing: true  // doesn't seem to help
                 // smooth: true  // doesn't seem to help
-                opacity: 0.5  // transparency makes diagonal lines easier for the eyes
+                opacity: 0.5  // transparency makes diagonal lines easier on the eyes
                 MouseArea {
                     anchors.fill: parent
                     onClicked: {
@@ -51,9 +51,9 @@ Rectangle {
                     Rectangle {
                         id: rectangle
                         anchors.centerIn: parent
-                        width: 10
-                        height: 10
                         color: model.color
+                        width: model.color == 'blue' ? 20 : 10
+                        height: model.color == 'blue' ? 20 : 10
                         radius: width / 2
                         border.color: "black"
                         border.width: 1
@@ -68,7 +68,6 @@ Rectangle {
                     }
                     
                 }
-                
             }
         }
     }
