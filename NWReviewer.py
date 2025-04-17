@@ -551,39 +551,14 @@ class MainWindow(QMainWindow):
         logging.debug(f"popup text:\n{popup_text}")
         
         self.markermodel.appendMarker({"position": node.coord , "color": color, "text": popup_text})
-
+        
 
     def add_segment(self, pipe, pred, succ):
 
-        # This calculation ignores the fact that the earth is round (elipsoid, really)
-       
-        x1 = pred.delta_x
-        y1 = pred.delta_y
-        x2 = succ.delta_x
-        y2 = succ.delta_y
-        
-        original_point = self.ref_point
-        distanceToPoint1 = sqrt(x1**2 + y1**2)
-        bearingToPoint1 = degrees(atan2(y1, -x1))
+        node_pred = self.network.nodes[pipe.pred]
+        node_succ = self.network.nodes[pipe.succ]
 
-        dest_point1 = distance.distance(meters=distanceToPoint1).destination(original_point, bearingToPoint1)
-        dest_latitude1 = dest_point1.latitude
-        dest_longitude1 = dest_point1.longitude
-        dest_coord1 = QtPositioning.QGeoCoordinate(dest_latitude1, dest_longitude1)
-      
-        ### !! delta_* does not have the same meaning here as in the markers context
-        delta_y = y2 - y1
-        delta_x = x2 - x1
-
-        distanceToPoint2 = sqrt(delta_x**2 + delta_y**2)
-        bearingToPoint2 = degrees(atan2(delta_y, -delta_x))
-
-        dest_point2 = distance.distance(meters=distanceToPoint2).destination(dest_point1, bearingToPoint2)
-        dest_latitude2 = dest_point2.latitude
-        dest_longitude2 = dest_point2.longitude
-        dest_coord2 = QtPositioning.QGeoCoordinate(dest_latitude2, dest_longitude2)
-
-        popupText = f"{pipe.pred} - {pipe.succ}\ndistance: {distanceToPoint2:.1f}m"
+        popupText = f"{pipe.pred} - {pipe.succ}\ndistance: {pipe.length_1:.1f}m"
         ext = self.network.file_extension
         if ext == ".dsg" or ext == ".sim":
             diameter_1 = self.network.diameters[pipe.diameter_id_1].diameter
@@ -591,7 +566,11 @@ class MainWindow(QMainWindow):
             if pipe.diameter_id_2 != '0':
                 diameter_2 = self.network.diameters[pipe.diameter_id_2].diameter
                 popupText += f"\n{pipe.diameter_id_2} : dist = {pipe.length_2}m: , diam = {diameter_2}m"
-        self.segmentmodel.appendSegment({"start": dest_coord1, "end": dest_coord2, "text": popupText})
+        self.segmentmodel.appendSegment({"start": node_pred.coord, "end": node_succ.coord, "text": popupText})
+    
+        logging.debug(f"adding segment to map: {pipe}")
+        logging.debug(f"segment coordinates: {node_pred.coord}, {node_succ.coord}")
+        logging.debug(f"popup text:\n{popupText}")
 
 
     def qml_source(self, file_name):
