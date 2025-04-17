@@ -80,24 +80,29 @@ class CoordinateDialog(QDialog):
 
         self.label_lat = QLabel("Latitude:")
         self.input_lat = QDoubleSpinBox()
-        self.input_lat.setValue(lat)
         self.input_lat.setMaximum(90.0)
         self.input_lat.setMinimum(-90.0)
+        # set value AFTER setting boundaries. Otherwise the default boundaries
+        # will be applied, namely 0 <= value < 100
+        self.input_lat.setValue(lat)
         layout.addRow(self.label_lat, self.input_lat)
         
         self.label_lon = QLabel("Longitude:")
         self.input_lon = QDoubleSpinBox()
-        self.input_lon.setValue(lon)
         self.input_lon.setMaximum(180.0)
         self.input_lon.setMinimum(-180.0)
+        self.input_lon.setValue(lon)
         layout.addRow(self.label_lon, self.input_lon)
         
         self.label_az = QLabel("Azymuth (not functional yet):")
         self.input_az = QDoubleSpinBox()
-        self.input_az.setValue(az)
-        self.input_az.setToolTip('The angle between a vertical line on your map and true north')
+        self.input_az.setToolTip("""The angle between a vertical line on your map and true north.
+For example, when facing north, the azimuth is 0°; turning clockwise to face east increases 
+the azimuth to 90°, south to 180°, and west to 270°"""
+)
         self.input_az.setMaximum(360.0)
         self.input_az.setMinimum(0.0)
+        self.input_az.setValue(az)  # will be applied, namely 0 <= value < 100
         layout.addRow(self.label_az, self.input_az)
         
         self.buttonBox = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
