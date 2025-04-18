@@ -558,9 +558,11 @@ class MainWindow(QMainWindow):
         node_pred = self.network.nodes[pipe.pred]
         node_succ = self.network.nodes[pipe.succ]
 
-        popupText = f"{pipe.pred} - {pipe.succ}\ndistance: {pipe.length_1:.1f}m"
+        
         ext = self.network.file_extension
-        if ext == ".dsg" or ext == ".sim":
+        if ext == ".tpo":
+            popupText = f"{pipe.pred} - {pipe.succ}\ndistance: {pipe.length:.1f}m"
+        else:
             diameter_1 = self.network.diameters[pipe.diameter_id_1].diameter
             popupText += f"\n{pipe.diameter_id_1} : dist = {pipe.length_1}m: , diam = {diameter_1}m"
             if pipe.diameter_id_2 != '0':

@@ -114,5 +114,5 @@ make a .exe distributable:
 pyinstaller --windowed --add-data=NWReviewer.qml:. --add-data=data_import:. --add-data=data_export:. --add-data=README.md:. NWReviewer.py
 
 
-pyinstaller --windowed --add-data=NWReviewer.qml:. --add-data=README.md:. NWReviewer.py
+pyinstaller --windowed --add-data=NWReviewer.qml:. NWReviewer.py
 
