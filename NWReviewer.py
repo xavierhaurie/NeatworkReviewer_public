@@ -230,11 +230,11 @@ class MainWindow(QMainWindow):
         logging.info(f"{len(self.network.nodes)} markers added")
 
         for key in self.network.pipes.keys():
-            segment = self.network.pipes[key]
-            logging.debug(f"adding segment '{key}'  -  {segment}")
+            pipe = self.network.pipes[key]
+            logging.debug(f"adding segment '{key}'  -  {pipe}")
             ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
             ### handle "composite" pipes (2 pipes of different lengths connected in series)
-            self.add_segment(segment, self.network.nodes[segment.pred], self.network.nodes[segment.succ])
+            self.add_segment(pipe)
         
         logging.info(f"{len(self.network.pipes)} segments added")
         
@@ -537,16 +537,14 @@ class MainWindow(QMainWindow):
         self.markermodel.appendMarker({"position": node.coord , "color": color, "text": popup_text})
         
 
-    def add_segment(self, pipe, pred, succ):
+    def add_segment(self, pipe):
 
         node_pred = self.network.nodes[pipe.pred]
         node_succ = self.network.nodes[pipe.succ]
 
-        
+        popupText = f"{pipe.pred} - {pipe.succ}\ndistance: {pipe.length:.1f}m"
         ext = self.network.file_extension
-        if ext == ".tpo":
-            popupText = f"{pipe.pred} - {pipe.succ}\ndistance: {pipe.length:.1f}m"
-        else:
+        if ext != ".tpo":
             diameter_1 = self.network.diameters[pipe.diameter_id_1].diameter
             popupText += f"\n{pipe.diameter_id_1} : dist = {pipe.length_1}m: , diam = {diameter_1}m"
             if pipe.diameter_id_2 != '0':
