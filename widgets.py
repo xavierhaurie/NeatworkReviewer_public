@@ -121,3 +121,28 @@ the azimuth to 90°, south to 180°, and west to 270°"""
 
         return self.input_lat.value(), self.input_lon.value(), self.input_az.value()
     
+
+class OkCancelDialog(QDialog):
+
+    def __init__(self, message):
+
+        super().__init__()
+        self.setWindowTitle("Please Confirm:")
+        self.setGeometry(450, 350, 200, 130)
+
+        layout = QFormLayout()
+
+        self.label = QLabel(message)
+        layout.addRow(self.label)
+        
+        self.buttonBox = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+        layout.addRow(self.buttonBox)
+
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+
+        self.setLayout(layout)
+        self.setModal(True) 
+

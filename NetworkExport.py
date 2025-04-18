@@ -78,12 +78,12 @@ class NetworkExport:
     
     
     @staticmethod
-    def to_shape_files_improved(network, name_prefix = '_'):
-        return NetworkExport.to_shape_files(network, name_prefix, improved=True)
+    def to_GIS_files_improved(network, dir_name, name_prefix = '_'):
+        return NetworkExport.to_GIS_files(network, dir_name, name_prefix, improved=True)
 
 
     @staticmethod
-    def to_shape_files(network, name_prefix = '_', improved=False):
+    def to_GIS_files(network, dir_name, name_prefix = '_', improved=False):
 
         # Create a directed graph
         G = nx.DiGraph()
@@ -141,10 +141,10 @@ class NetworkExport:
 
         edges_gdf = gpd.GeoDataFrame(edge_data, crs="EPSG:4326")
         
-        # Export nodes to a shapefile
-        nodes_gdf.to_file(f"data_export/{name_prefix}_nodes.shp")
+        # Export nodes to a GIS file
+        nodes_gdf.to_file(f"{dir_name}/{name_prefix}_nodes.shp")
 
-        # Export edges to a shapefile
-        edges_gdf.to_file(f"data_export/{name_prefix}_pipes.shp")
+        # Export edges to a GIS file
+        edges_gdf.to_file(f"{dir_name}/{name_prefix}_pipes.shp")
 
-        return f"data_export/{name_prefix}_nodes.shp and data_export/{name_prefix}_pipes.shp and friends were created"
+        return f"{name_prefix}_nodes.shp and {name_prefix}_pipes.shp and friends were created in directory {dir_name}"

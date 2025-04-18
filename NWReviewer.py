@@ -11,7 +11,7 @@ from Network import Network
 from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
 from SimViewer import SimViewer
-from widgets import ModalAlert, CoordinateDialog 
+from widgets import ModalAlert, CoordinateDialog, OkCancelDialog
 import logging
 from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
 
@@ -64,7 +64,7 @@ class MainWindow(QMainWindow):
         # file_menu.addAction(center_action)
 
         self.export_action = QAction("Export to GIS...", self)
-        self.export_action.triggered.connect(self.export_to_shapes__)
+        self.export_action.triggered.connect(self.export_to_GIS__)
         # file_menu.addAction(open_action)
        
         self.improve_action = QAction("Improve design...", self)
@@ -352,9 +352,9 @@ class MainWindow(QMainWindow):
         self.add_elements_to_map()
 
 
-    def export_to_shapes__(self):   
+    def export_to_GIS__(self):   
         
-        logging.info("exporting to shape files") 
+        logging.info("exporting to GIS files") 
 
         try:
 
@@ -367,70 +367,54 @@ class MainWindow(QMainWindow):
 
             else:
 
-                logging.info("interactively setting file name")
+                logging.info("interactively setting directory and file name")
 
+                dir_name = QFileDialog.getExistingDirectory(self, "Select Directory for exporting GIS files (10 in total)", os.getcwd())
+                
+                logging.info(f"directory selected: {dir_name}")
 
-
-                # proposed_filename = f"data_export/{self.network.file_name_root}_SF{sf:.3}{self.network.file_extension}"
-                # options = QFileDialog.Options()
-                # options |= QFileDialog.DontUseNativeDialog
-                # file_name, _ = QFileDialog.getSaveFileName(self, "Save File", proposed_filename, "All Files(*);;Text Files(*.txt)", options=options)
-                # if file_name:
-                #     with open(file_name, 'w') as f:
-                #         f.write(text_sf)
-                #         f.close
-                #     self.file_name = file_name
-                #     self.alert = ModalAlert(f"{file_name} was saved.")
-                #     self.alert.exec()
-                #     # update the map (it's not visible at first, but we need to set the values 
-                #     # that will appear in the popups now)
-                #     self.add_elements_to_map()
-                # else:
-                #     pass # nothing to do, most likely the user clicked Cancel
-         
-
-
-
-                dlg = QInputDialog(self)
-                dlg.setInputMode(QInputDialog.TextInput)
-                dlg.setLabelText("Shape files' core name:")
-                dlg.setWindowTitle("Export to shape files")
-                dlg.setTextValue(self.network.file_name_root)
-                dlg.setFixedSize(300, 150)
-                ok = dlg.exec_()
-                if not ok:
-
-                    logging.error("Shapes file name wasn't captured")
-
-                    self.alert = ModalAlert("Shapes file name wasn't captured, export aborted")
-                    self.alert.exec()
-
+                if not dir_name:
+                    self.alert = ModalAlert("No directory selected, export aborted")
                 else:
+                    dlg = QInputDialog(self)
+                    dlg.setInputMode(QInputDialog.TextInput)
+                    dlg.setLabelText("GIS files' core name:")
+                    dlg.setWindowTitle("Export to GIS files")
+                    dlg.setTextValue(self.network.file_name_root)
+                    dlg.setFixedSize(300, 150)
+                    ok = dlg.exec_()
+                    if not ok:
 
-                    core_file_name = dlg.textValue()
+                        logging.error("GIS file name wasn't captured")
 
-                    logging.info(f"setting shapes file core name to {core_file_name}")
-                    
-                    message = NetworkExport.to_shape_files(self.network, core_file_name)
-                   
-                    if message: 
-                        
-                        logging.info(f"result message of exporting network to shapes: {message}")
-                        
-                        self.alert = ModalAlert(f"{message}")
+                        self.alert = ModalAlert("GIS file name wasn't captured, export aborted")
                         self.alert.exec()
-                    
                     else:
+                        core_file_name = dlg.textValue()
                         
-                        logging.info(f"an error occurred and no shapes files were saved")
+                        logging.info(f"setting GIS file core name to {core_file_name}")
                         
-                        self.alert = ModalAlert(f"An error occurred and no files were saved.")
-                        self.alert.exec()
+                        dialog = OkCancelDialog(f"Exporting to GIS files will overwrite any existing files with the same base name and in the same directory.\n\nDo you want to continue?")
+                        success = dialog.exec()
+                        if success:
+                            message = NetworkExport.to_GIS_files(self.network, dir_name, core_file_name)
+                            if message: 
+                                
+                                logging.info(f"result message of exporting network to GIS: {message}")
+                                
+                                self.alert = ModalAlert(f"{message}")
+                                self.alert.exec()
+                            else:
+                                
+                                logging.info(f"an error occurred and no GIS files were saved")
+                                
+                                self.alert = ModalAlert(f"An error occurred and no GIS files were saved.")
+                                self.alert.exec()
                     
 
         except Exception as e:
             
-            logging.info(f"export to shape files failed because:\n{e}")
+            logging.info(f"export to GIS files failed because:\n{e}")
 
             self.alert = ModalAlert(f"An error occurred and no files were saved:\n{e}")
             self.alert.exec()
@@ -470,7 +454,7 @@ class MainWindow(QMainWindow):
         logging.info("========================================================")
         
         # save to a file
-        proposed_filename = f"data_export/{self.network.file_name_root}_SF{sf:.3}{self.network.file_extension}"
+        proposed_filename = f"{self.network.file_name_root}_SF{sf:.3}{self.network.file_extension}"
         options = QFileDialog.Options()
         options |= QFileDialog.DontUseNativeDialog
         file_name, _ = QFileDialog.getSaveFileName(self, "Save File", proposed_filename, "All Files(*);;Text Files(*.txt)", options=options)

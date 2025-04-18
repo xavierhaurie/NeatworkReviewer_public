@@ -26,7 +26,7 @@ Rectangle {
                     model.start,
                     model.end
                 ]
-                line.width: 2
+                line.width: 4
                 line.color: "red"
                 // antialiasing: true  // doesn't seem to help
                 // smooth: true  // doesn't seem to help
