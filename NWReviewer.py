@@ -336,7 +336,7 @@ class MainWindow(QMainWindow):
             
             self.alert = ModalAlert(f"Error parsing network data:\n{e}")
             self.alert.exec()
-            sys.exit(1)
+            # sys.exit(1)
         except Exception as e:
             
             logging.error(f"Error parsing network data: {e}")
@@ -345,7 +345,7 @@ class MainWindow(QMainWindow):
             
             self.alert = ModalAlert(f"Error parsing network data:\n{e}")
             self.alert.exec()
-            sys.exit(1)
+            # sys.exit(1)
         
         logging.info("network parsed successfully")
         
@@ -406,7 +406,7 @@ class MainWindow(QMainWindow):
                                 self.alert.exec()
                             else:
                                 
-                                logging.info(f"an error occurred and no GIS files were saved")
+                                logging.info(f"an error occurred. Some GIS files may have been created. saved")
                                 
                                 self.alert = ModalAlert(f"An error occurred and no GIS files were saved.")
                                 self.alert.exec()
@@ -790,23 +790,22 @@ if __name__ == "__main__":
     try:
         app = QApplication(sys.argv)
         window = MainWindow()
-        try:
-            sys.exit(app.exec_())
-        except Exception as e:
+        sys.exit(app.exec_())
             
-            logging.error(f"An error occurred while running the application: {e}")
-            
-            print("An error occurred:")
-            print(e)
-            window.alert = ModalAlert(f"An error occurred while running the application:\n{e}")
-            window.alert.exec()
-            sys.exit(1)
     except Exception as e:
+
+        logging.error(f"An error occurred while running the application: {e}")
         
-        logging.error(f"An error occurred while starting the application: {e}")
-        
-        print("An error occurred while starting the application:")
+        print("An error occurred:")
         print(e)
+        window.alert = ModalAlert(
+f"""An error occurred while running the application:
+
+{e}
+
+Some incomplete changes to your data may have been performed.
+Please check your data. See NWReviewer.log for additional details. Send NWReviewer.log
+along with any information you may have about this error to the NeatWork team.""")
+        window.alert.exec()
         sys.exit(1)
         
-    sys.exit(0)
