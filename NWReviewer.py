@@ -530,7 +530,7 @@ class MainWindow(QMainWindow):
         popup_text = f"{node.name}\nh: {node_text}"
 # pos: {node.delta_x:.1f}m, {node.delta_y:.1f}m"""
         if self.network.file_extension != '.tpo' and node.is_faucet:
-            popup_text += f"\norifice = {node.ideal_orifice}m ({node.commercial_orifice}m)"
+            popup_text += f"\norifice = {node.commercial_orifice}m"
         logging.debug(f"node coordinates: {node.coord}")
         logging.debug(f"popup text:\n{popup_text}")
         
@@ -542,14 +542,14 @@ class MainWindow(QMainWindow):
         node_pred = self.network.nodes[pipe.pred]
         node_succ = self.network.nodes[pipe.succ]
 
-        popupText = f"{pipe.pred} - {pipe.succ}\ndistance: {pipe.length:.1f}m"
+        popupText = f"{pipe.pred} - {pipe.succ}\nlength: {pipe.length:.3f}m"
         ext = self.network.file_extension
         if ext != ".tpo":
             diameter_1 = self.network.diameters[pipe.diameter_id_1].diameter
-            popupText += f"\n{pipe.diameter_id_1} : dist = {pipe.length_1}m: , diam = {diameter_1}m"
+            popupText += f"\n{pipe.diameter_id_1} : dist = {pipe.length_1}m, diam = {diameter_1}m"
             if pipe.diameter_id_2 != '0':
                 diameter_2 = self.network.diameters[pipe.diameter_id_2].diameter
-                popupText += f"\n{pipe.diameter_id_2} : dist = {pipe.length_2}m: , diam = {diameter_2}m"
+                popupText += f"\n{pipe.diameter_id_2} : dist = {pipe.length_2}m, diam = {diameter_2}m"
         self.segmentmodel.appendSegment({"start": node_pred.coord, "end": node_succ.coord, "text": popupText})
     
         logging.debug(f"adding segment to map: {pipe}")
@@ -804,6 +804,7 @@ f"""An error occurred while running the application:
 {e}
 
 Some incomplete changes to your data may have been performed.
+
 Please check your data. See NWReviewer.log for additional details. Send NWReviewer.log
 along with any information you may have about this error to the NeatWork team.""")
         window.alert.exec()

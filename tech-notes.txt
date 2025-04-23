@@ -109,7 +109,17 @@ Can also select at which zoom levels the labels are displayed, so it doesn't get
 
 
 
-make a .exe distributable:
+Make and distribute new version:
 
-pyinstaller --windowed --add-data=NWReviewer.qml:. NWReviewer.py
+- make a .exe distributable:
+    pyinstaller --windowed --add-data=NWReviewer.qml:. NWReviewer.py
+- put the QML file in the same folder (it's in the dist/NWReviewer/_internals folder but that dowsn't help)
+    cp .\NWReviewer.qml dist/NWReviewer
+- Make the compressed distributable
+    cd dist
+    zip NWReviewer --- if you have zip installed
+    or use the Windows UI to compress the NWReviewer to NWReviewer.yyyymmdd.zip
+- test it locally
+- upload to dropbox
+- send dropbox URL to team.
 
