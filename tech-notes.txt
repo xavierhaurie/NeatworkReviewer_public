@@ -123,3 +123,21 @@ Make and distribute new version:
 - upload to dropbox
 - send dropbox URL to team.
 
+When using the latest version of pyinstallter, that is version 6.x, the way that
+it puts things together makes Windows 10 Defender's think there is a virus in the file.
+
+c.f. https://search.brave.com/search?q=pyinstaller+generates+a+file+with+a+virus+on+Windows+Defender+10&source=desktop&summary=1&conversation=b67b84c2165b8f3305a50f
+
+Summary of the issue as per Brave (the browser): 
+"When using PyInstaller to convert Python scripts into executable files (.exe) on Windows 10, 
+the generated files may be flagged as containing a virus or malware by Windows Defender. 
+This is due to the way PyInstaller packages Python scripts into executables, which can 
+trigger heuristic checks by antivirus software."
+
+"To address this issue, you can try the following solutions:
+Use an older version of PyInstaller, such as 4.1.0 or 3.1.1, as these versions may not trigger 
+the same flags."
+
+Downgrading pyinstallter to 3.X worked.
+
+
