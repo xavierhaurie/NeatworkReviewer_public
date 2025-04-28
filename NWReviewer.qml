@@ -70,6 +70,43 @@ Rectangle {
                 }
             }
         }
+        MapItemView {
+            model: markermodel
+            delegate: MapQuickItem  {
+                coordinate: model.position
+                anchorPoint.x: -5
+                anchorPoint.y: labelText.height / 2
+                property int labelMinZoomLevel: 19
+                visible: map.zoomLevel >= labelMinZoomLevel 
+                sourceItem: Item {
+                    
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "#000000"
+                        opacity: 1.0
+                        radius: 2
+                    
+                        Text {
+                            id: labelText
+                            text: model.name
+                            font.pixelSize: 12
+                            color: "black"
+                            
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    console.log("clicked marker label")
+                                    markerText.text = model.text
+                                    markerPopup.open()
+                                }                    
+                            }                        
+                        }
+
+                    }
+                }
+            }
+        }
+
     }
 
     Popup {

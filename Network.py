@@ -11,6 +11,7 @@ from PyQt5 import QtPositioning
 import geopandas as gpd
 import logging
 from decimal import Decimal
+import utm
 
 class Node:
     def __init__(self, parsed_elements, file_extension):
@@ -22,8 +23,17 @@ class Node:
         self.height = float(parsed_elements[1])
         self.improve_height = self.height
         self.height_safety_factor = 1
+        # 5 lines below, how to work with UTM coordinates 
+        # self.zone_number = 17
+        # self.zone_letter = 'P'
+        # self.easting = float(parsed_elements[2]) - 500000
+        # self.northing = float(parsed_elements[3])
+        # self.latitude, self.longitude = utm.to_latlon(self.easting, self.northing, self.zone_number, self.zone_letter)
+        self.delta_x = float(parsed_elements[3])## standard offset within a UTM zone so the x-value remains +ve
         self.delta_y = float(parsed_elements[2])
-        self.delta_x = float(parsed_elements[3])
+        # self.delta_y = - float(parsed_elements[2])
+        # note also the referece oordinates for Zone 17 (Nicaragua) -81 deg longitude
+        
         if file_extension == '.tpo':
             self.num_faucets = parsed_elements[4]
             self.is_source = parsed_elements[5] == '0'

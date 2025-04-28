@@ -510,7 +510,7 @@ class MainWindow(QMainWindow):
         dest_point = distance.distance(meters=d).destination(self.ref_point, bearing)
         dest_latitude = dest_point.latitude
         dest_longitude = dest_point.longitude
-        node.coord = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
+        node.coordinates = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
 
         color = 'grey'
         
@@ -531,10 +531,10 @@ class MainWindow(QMainWindow):
 # pos: {node.delta_x:.1f}m, {node.delta_y:.1f}m"""
         if self.network.file_extension != '.tpo' and node.is_faucet:
             popup_text += f"\norifice = {node.commercial_orifice}m"
-        logging.debug(f"node coordinates: {node.coord}")
+        logging.debug(f"node coordinates: {node.coordinates}")
         logging.debug(f"popup text:\n{popup_text}")
         
-        self.markermodel.appendMarker({"position": node.coord , "color": color, "text": popup_text})
+        self.markermodel.appendMarker({"position": node.coordinates, "color": color, "text": popup_text, "name": node.name})
         
 
     def add_segment(self, pipe):
@@ -550,10 +550,10 @@ class MainWindow(QMainWindow):
             if pipe.diameter_id_2 != '0':
                 diameter_2 = self.network.diameters[pipe.diameter_id_2].diameter
                 popupText += f"\n{pipe.diameter_id_2} : dist = {pipe.length_2}m, diam = {diameter_2}m"
-        self.segmentmodel.appendSegment({"start": node_pred.coord, "end": node_succ.coord, "text": popupText})
+        self.segmentmodel.appendSegment({"start": node_pred.coordinates, "end": node_succ.coordinates, "text": popupText})
     
         logging.debug(f"adding segment to map: {pipe}")
-        logging.debug(f"segment coordinates: {node_pred.coord}, {node_succ.coord}")
+        logging.debug(f"segment coordinates: {node_pred.coordinates}, {node_succ.coordinates}")
         logging.debug(f"popup text:\n{popupText}")
 
 
@@ -573,7 +573,7 @@ class MainWindow(QMainWindow):
 class MarkerModel(QtCore.QAbstractListModel):
 
 
-    PositionRole, ColorRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
+    PositionRole, ColorRole, TextRole, NameRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 4)
 
     # Define the signal
     itemAdded = QtCore.pyqtSignal()
@@ -615,15 +615,21 @@ class MarkerModel(QtCore.QAbstractListModel):
                 logging.debug(f"QML requested marker text at index{index.row()}: {d}")
                 
                 return d
+            elif role == MarkerModel.NameRole:
+                d = self._markers[index.row()]["name"]
+                
+                logging.debug(f"QML requested marker name at index{index.row()}: {d}")
+                
+                return d
         return QtCore.QVariant()
 
 
     def roleNames(self):
 
-        return {MarkerModel.PositionRole: b"position", MarkerModel.ColorRole: b"color", MarkerModel.TextRole: b"text"}
+        return {MarkerModel.PositionRole: b"position", MarkerModel.ColorRole: b"color", MarkerModel.TextRole: b"text", MarkerModel.NameRole: b"name"}
 
 
-    @pyqtSlot(str, float, float, float)
+    @pyqtSlot(dict)
     def appendMarker(self, marker):
 
         logging.debug(f"adding marker to map data: {marker}")
