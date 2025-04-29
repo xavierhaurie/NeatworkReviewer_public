@@ -150,7 +150,7 @@ Rectangle {
         }
     }
 
-    Connections {
+        Connections {
         target: markermodel
         onItemAdded: {
             delayedFitViewport.start();

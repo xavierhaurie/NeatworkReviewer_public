@@ -12,6 +12,7 @@ import geopandas as gpd
 import logging
 from decimal import Decimal
 import utm
+from unidecode import unidecode
 
 class Node:
     def __init__(self, parsed_elements, file_extension):
@@ -117,21 +118,20 @@ class Orifice:
         self.field_10 = parsed_elements[4]
        
 
-class FLowVariability:
+class Flow:
 
     def __init__(self, parsed_elements): 
 
-        logging.debug(f"parsed elements for FlowVariability = {parsed_elements}") 
+        logging.debug(f"parsing elements for a Flow object = {parsed_elements}") 
         self.faucet = parsed_elements[0]
-        self.occurences = parsed_elements[1]
-        self.flow_min = parsed_elements[2]  
-        self.flow_mean = parsed_elements[3]
-        self.flow_max = parsed_elements[4]
-        self.flow_variability = parsed_elements[5] # in %
-        self.threshold = parsed_elements[6] # in %
-        self.field_8 = parsed_elements[7]
-        self.field_9 = parsed_elements[8]
-        self.zero_occurences = parsed_elements[9]
+        self.occurences = int(parsed_elements[1])
+        self.flow_min = float(parsed_elements[2])  
+        self.flow_mean = float(parsed_elements[3])
+        self.flow_max = float(parsed_elements[4])
+        self.variability = float(parsed_elements[5])
+        self.ltpt1 = float(parsed_elements[6])
+        self.gtpt3 = float(parsed_elements[7])
+        self.num_failure = int(parsed_elements[8])
 
 
 class FlowQuantiles:
@@ -140,8 +140,8 @@ class FlowQuantiles:
 
         logging.debug(f"parsed elements for FlowQuantiles = {parsed_elements}") 
         self.faucet = parsed_elements[0]
-        self.occurences = parsed_elements[1]
-        self.flow_min = parsed_elements[2]  
+        self.occurences = int(parsed_elements[1])
+        self.flow_min = float(parsed_elements[2])  
         self.quantile_lt_10 = float(parsed_elements[3]) 
         self.quantile_lt_25 = float(parsed_elements[4])
         self.quantile_lt_50 = float(parsed_elements[5])
@@ -175,7 +175,6 @@ class Pressure:
         self.presure_max = parsed_elements[3]
 
 
-
 def make_key(a, b):
 
     l = [a, b]
@@ -205,7 +204,7 @@ class Network:
         self.orifices = dict()
         self.global_average = None
         self.global_flow_average = None
-        self.flow_variabilities = dict()
+        self.flows = dict()
         self.flow_quantiles = dict()
         self.velocities = dict()
         self.pressures = dict()
@@ -218,11 +217,17 @@ class Network:
         self.content = content
         lines = content.split('\n')
         phase = 'start'
+
+        logging.info(f"Parser in phase {phase}")
+            
         i = 0
         space_around_comma_pattern = r'^\s+,\s+'
         while i < len(lines):   # rewrite using a iterators or streams (pyxtension) or whatever is the convention in python
             skip_line = False
             line = lines[i]
+
+            logging.info(f"Parsing line {i}: {line}")
+
             line = re.sub(space_around_comma_pattern, ',', line)
             line_elements = line.split(',') # use regex here b/c element can contain whitespace
             ## process the start of a new section if we've reached one
@@ -230,39 +235,75 @@ class Network:
             if element.lower() == "!nodes" and phase == 'start':
                 skip_line = True
                 phase = 'nodes'
+
+                logging.info(f"Parser in phase {phase}")
+            
             elif element.lower() == "!pipes" and phase == 'nodes':
                 skip_line = True
                 phase = 'pipes'
+
+                logging.info(f"Parser in phase {phase}")
+            
             elif element.lower() == '!default properties' and phase == 'pipes': 
                 skip_line = True
                 phase = 'default_properties'
+
+                logging.info(f"Parser in phase {phase}")
+            
             elif element.lower() == '!loadfactor' and phase == 'default_properties':
                 skip_line = True
                 phase = 'load_factors'
+
+                logging.info(f"Parser in phase {phase}")
+            
             elif element.lower() == '!diameters' and phase == 'load_factors':
                 skip_line = True
                 phase = 'diameters'
+
+                logging.info(f"Parser in phase {phase}")
+            
             elif element.lower() == '!orifices' and phase == 'diameters':
                 skip_line = True
                 phase = 'orifices'
-            elif element.split(',')[0].lower() == '!global average' and phase == 'orifices':
-                skip_line = False
+
+                logging.info(f"Parser in phase {phase}")
+            
+            elif (element.split(',')[0].lower() in ['!global average', 'moyenne totale']) and phase == 'orifices':
+                skip_line = True
                 phase = 'global_average'
+
+                logging.info(f"Parser in phase {phase}")
+            
             elif len(line_elements) == 10 and phase == 'global_average':
                 skip_line = False
+                phase = 'flows'
+
+                logging.info(f"Parser in phase {phase}")
+            
+            elif len(line_elements) == 11 and phase == 'flows':
+                sfkip_line = False
                 phase = 'flow_quantiles'
-            elif len(line_elements) == 11 and phase == 'flow_variability':
-                skip_line = False
-                phase = 'flow_quantiles'
+            
+                logging.info(f"Parser in phase {phase}")
+            
             elif len(line_elements) == 5 and phase == 'flow_quantiles':
                 skip_line = False
                 phase = 'velocity'
+
+                logging.info(f"Parser in phase {phase}")
+            
             elif len(line_elements) == 4 and phase == 'velocity':
                 skip_line = False
                 phase = 'pressure'
-            elif element.lower() == '!default properties' and phase == 'pressure':
+
+                logging.info(f"Parser in phase {phase}")
+            
+            elif unidecode(element.strip()).lower() in ['!default properties', '!proprietes par defaut'] and phase == 'pressure':
                 skip_line = True
                 phase = 'final_properties'
+
+                logging.info(f"Parser in phase {phase}")
+            
             elif not element or line.strip() == '':
                 skip_line = True
             
@@ -281,9 +322,9 @@ class Network:
                 elif phase == 'orifices':
                     self.orifices[line_elements[0]] = Orifice(line_elements)
                 elif phase == 'global_average':
-                    self.global_flow_average = FLowVariability(line_elements)
-                elif phase == 'flow_variability':
-                    self.flow_variabilities[line_elements[0]] = FLowVariability(line_elements)
+                    self.global_flow_average = Flow(line_elements)
+                elif phase == 'flows':
+                    self.flows[line_elements[0]] = Flow(line_elements)
                 elif phase == 'flow_quantiles':
                     self.flow_quantiles[line_elements[0]] = FlowQuantiles(line_elements)
                 elif phase == 'velocity':

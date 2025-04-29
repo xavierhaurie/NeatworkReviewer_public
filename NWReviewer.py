@@ -72,7 +72,7 @@ class MainWindow(QMainWindow):
         # file_menu.addAction(open_action)
        
         self.plots_action = QAction("View simulation results...", self)
-        self.plots_action.triggered.connect(self.show_plots__)
+        self.plots_action.triggered.connect(self.show_sims__)
         # file_menu.addAction(open_action)
        
         self.quit_action = QAction("Quit", self)
@@ -165,7 +165,7 @@ class MainWindow(QMainWindow):
 
         self.file_name = None
         self.network = Network('empty', '---')
-        
+
         # self.coordinate_manager.latitude = 0.0
         # self.coordinate_manager.longitude = 0.0
 
@@ -260,7 +260,7 @@ class MainWindow(QMainWindow):
 
         self.open_action.setEnabled(True)
         self.set_reference_action.setEnabled(True)
-        self.plots_action.setEnabled(True)
+        
         if (self.file_name != None):
             self.clear_action.setEnabled(True)
             self.center_action.setEnabled(True)
@@ -271,8 +271,12 @@ class MainWindow(QMainWindow):
             self.center_action.setEnabled(False)
             self.export_action.setEnabled(False)
             self.improve_action.setEnabled(False)
-        
+        if self.network.file_extension == '.sim':
+            self.plots_action.setEnabled(True)
+        else:
+            self.plots_action.setEnabled(False)
 
+                  
     def recenter__(self):
 
         logging.info("re-centering the map")
@@ -322,7 +326,8 @@ class MainWindow(QMainWindow):
         logging.info("create an empty network")
         
         self.network = Network(file_name_root, file_extension)
-        
+        self.sim_viewer = SimViewer(self.network, self)
+
         logging.info("parsing the content into network elements (nodes, pipes, etc.)")
 
         # parse the data, for any file type (.tpo, .dsg, .sim)
@@ -330,22 +335,22 @@ class MainWindow(QMainWindow):
             self.network.parse(content)
         except ValueError as e:
             
-            logging.error(f"Error parsing network data: {e}")
+            logging.error(f"Error parsing network data: {e}\nExiting")
             
-            print(f"Error parsing network data:\n{e}")
+            print(f"Error parsing network data:\n{e}\nExiting")
             
-            self.alert = ModalAlert(f"Error parsing network data:\n{e}")
+            self.alert = ModalAlert(f"Error parsing network data:\n{e}\nExiting")
             self.alert.exec()
-            # sys.exit(1)
+            sys.exit(1)
         except Exception as e:
             
-            logging.error(f"Error parsing network data: {e}")
+            logging.error(f"Error parsing network data: {e}\nExiting")
             
-            print(f"Error parsing network data:\n{e}")
+            print(f"Error parsing network data:\n{e}\nExiting")
             
-            self.alert = ModalAlert(f"Error parsing network data:\n{e}")
+            self.alert = ModalAlert(f"Error parsing network data:\n{e}\nExiting")
             self.alert.exec()
-            # sys.exit(1)
+            sys.exit(1)
         
         logging.info("network parsed successfully")
         
@@ -473,18 +478,9 @@ class MainWindow(QMainWindow):
             
         
     # show plots
-    def show_plots__(self):
+    def show_sims__(self):
         
-        options = QFileDialog.Options()
-        root_file, _ = QFileDialog.getOpenFileName(self, "Select any of the simulation results files", "", "Simulation results files (*.sim*.csv)", options=options)
-        if root_file:
-            
-            logging.info(f"File selected: {root_file}")
-            
-            sim_file_root_path = '.'.join(root_file.split('.')[0:-2])
-            self.simViewer = SimViewer(sim_file_root_path)
-            self.simViewer.show_aggregate_plots(self)
-
+        self.sim_viewer.show_flows_plot()
 
     def quit__(self, _):
 

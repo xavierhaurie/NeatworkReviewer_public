@@ -90,7 +90,7 @@ class NetworkExport:
 
         # Add nodes with coordinates (latitude, longitude)
         for n in network.nodes.values():
-            coord = n.coord
+            coord = n.coordinates
             latitude = coord.latitude
             longitude = coord.longitude
             color = 'blue' if n.is_source else 'green' if n.is_faucet else 'gray'
