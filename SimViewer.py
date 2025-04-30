@@ -68,27 +68,68 @@ class SimViewer():
         values = self.data.flows.values()
 
         sorted_flow = sorted(values, key=lambda x: x.flow_mean)
-        n = [row.faucet for row in sorted_flow]
-        avg = [row.flow_mean for row in sorted_flow]
-        min = [row.flow_min for row in sorted_flow]
-        max = [row.flow_max for row in sorted_flow]
+        fmin = [row.flow_min for row in sorted_flow]
+        favg = [row.flow_mean for row in sorted_flow]
+        fmax = [row.flow_max for row in sorted_flow]
         
-        fig = plt.figure()
-        fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
-
-        axes = fig.add_axes([0.1, 0.1, 0.9, 0.9])
-        axes.figure.canvas.parent = self.main_window
-
-        axes.hist(avg, bins=100, label='Avg')
-        axes.hist(min, bins=100, label='Min')
-        axes.hist(max, bins=100, label='Max')
+        # data = {
+        #     "Average": [row.flow_mean for row in sorted_flow],
+        #     "Minimum": [row.flow_min for row in sorted_flow],
+        #     "Maximum": [row.flow_max for row in sorted_flow],
+        # }
         
-        axes.set_title('Faucet flow histogram')
-        axes.set_xlabel('Flow range')
-        axes.axes.set_ylabel('Instances')
-        axes.legend()
-        axes.grid(True)
+        # x = np.arange(len(n))  # the label locations
+        # width = 0.25  # the width of the bars
+        # multiplier = 0
 
+        # fig, ax = plt.subplots(layout='constrained')
+
+        # for type, datum in data.items():
+        #     offset = width * multiplier
+        #     rects = ax.bar(x + offset, datum, width, label=None)
+        #     ax.bar_label(rects, padding=3)
+        #     multiplier += 1
+
+
+        # fig = plt.figure()
+        # fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
+
+
+        fig, (ax1, ax2, ax3) = plt.subplots(3)
+        # fig.title('Histogram of min, average and max flow at faucets')
+        # ax1.hist(fmin, bins=100, label='Min', color='red', title='Min faucet flow histogram')
+        # ax2.hist(favg, bins=100, label='Avg', color='blue', title='Mean faucet flow histogram')
+        # ax3.hist(fmax, bins=100, label='Max', color='green', title='Max faucet flow histogram')
+
+        # fig.title('Histogram of min, average and max flow at faucets')
+        ax1.hist(fmin, bins=100, label='Min', color='red')
+        ax2.hist(favg, bins=100, label='Avg', color='blue')
+        ax3.hist(fmax, bins=100, label='Max', color='green')
+
+        fig.suptitle('Histogram of min, average and max flow at faucets')
+        ax1.set_title('Min faucet flow histogram')
+        ax2.set_title('Mean faucet flow histogram')
+        ax3.set_title('Max faucet flow histogram')
+        ax1.set_xlabel('L/sec')
+        ax2.set_xlabel('L/sec')
+        ax3.set_xlabel('L/sec')
+        ax1.set_ylabel('# Faucets')
+        ax2.set_ylabel('# Faucets')
+        ax3.set_ylabel('# Faucets')
+        fig.subplots_adjust(hspace=1.2)
+        
+        # axes = fig.add_axes([0.1, 0.1, 0.9, 0.9])
+        # axes.figure.canvas.parent = self.main_window
+
+        # axes.hist(avg, bins=100, label='Avg')
+        
+        # axes.set_title('Faucet flow histogram')
+        # axes.set_xlabel('Flow range')
+        # axes.axes.set_ylabel('# Instances')
+        # axes.legend()
+        # axes.grid(True)
+
+        fig.canvas.manager.window.setGeometry(180, 180, 800, 800)
         fig.show()
         
         
