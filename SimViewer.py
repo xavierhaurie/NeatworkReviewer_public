@@ -32,26 +32,11 @@ class SimViewer():
 
     def show_all_plots(self):
         
-        # self.flows_fig = plt.figure("Flows at the faucets")
-        # self.flows_fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
-        # self.flows_fig.canvas.manager.window.activateWindow()
-        self.show_flows_plot()
+        self.show_flows_histogram()
         self.show_flow_stats_plot()
 
-        # self.percentiles_fig = plt.figure("Percentiles")
-        # self.percentiles_fig.canvas.manager.window.setGeometry(150, 150, 800, 600)
-        # self.percentiles_fig.canvas.manager.window.activateWindow()
 
-        # self.speeds_fig = plt.figure("Speeds in the pipes")
-        # self.speeds_fig.canvas.manager.window.setGeometry(200, 200, 800, 600)
-        # self.speeds_fig.canvas.manager.window.activateWindow()
-
-        # self.pressures_fig = plt.figure("Pressures at the faucets")
-        # self.pressures_fig.canvas.manager.window.setGeometry(250, 250, 800, 600)
-        # self.pressures_fig.canvas.manager.window.activateWindow()
-        
-        plt.show()
-        
+    # not used
     def show_flows_plot(self):
 
         values = self.data.flows.values()
@@ -76,6 +61,30 @@ class SimViewer():
         fig.show()
 
 
+    def show_flows_histogram(self):
+
+        values = self.data.flows.values()
+
+        sorted_flow = sorted(values, key=lambda x: x.flow_mean)
+        n = [row.faucet for row in sorted_flow]
+        avg = [row.flow_mean for row in sorted_flow]
+        
+        fig = plt.figure()
+        fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
+
+        axes = fig.add_axes([0.1, 0.1, 0.9, 0.9])
+        axes.figure.canvas.parent = self.main_window
+
+        axes.hist(avg, bins=100, label='Avg faucet flow')
+        axes.set_title('Faucet flow histogram')
+        axes.set_xlabel('Flow range')
+        axes.axes.set_ylabel('Instances')
+        axes.legend()
+        axes.grid(True)
+
+        fig.show()
+        
+        
     def show_flow_stats_plot(self):
         
         values = self.data.flows.values()
@@ -104,6 +113,8 @@ class SimViewer():
         axes.axes.set_ylabel('%')
         axes.legend()
         axes.grid(True)
+
+        fig.show()
 
 
 # self.canvas.draw()
