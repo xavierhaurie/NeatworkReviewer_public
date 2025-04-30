@@ -480,7 +480,7 @@ class MainWindow(QMainWindow):
     # show plots
     def show_sims__(self):
         
-        self.sim_viewer.show_flows_plot()
+        self.sim_viewer.show_all_plots()
 
     def quit__(self, _):
 

@@ -131,7 +131,7 @@ class Flow:
         self.variability = float(parsed_elements[5])
         self.ltpt1 = float(parsed_elements[6])
         self.gtpt3 = float(parsed_elements[7])
-        self.num_failure = int(parsed_elements[8])
+        self.num_failures = int(parsed_elements[8])
 
 
 class FlowQuantiles:
@@ -244,7 +244,7 @@ class Network:
 
                 logging.info(f"Parser in phase {phase}")
             
-            elif element.lower() == '!default properties' and phase == 'pipes': 
+            elif unidecode(element.strip()).lower() in ['!default properties', '!proprietes par defaut'] and phase == 'pipes':
                 skip_line = True
                 phase = 'default_properties'
 

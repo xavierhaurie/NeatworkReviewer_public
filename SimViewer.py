@@ -30,7 +30,7 @@ class SimViewer():
         self.main_window = main_window
 
 
-    def show_aggregate_plots(self):
+    def show_all_plots(self):
         
         # self.flows_fig = plt.figure("Flows at the faucets")
         # self.flows_fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
@@ -78,12 +78,15 @@ class SimViewer():
 
     def show_flow_stats_plot(self):
         
-        sorted_flow = sorted(self.flows.flows, key=lambda x: x.variability)
-        n = [row.faucet_id for row in sorted_flow]
+        values = self.data.flows.values()
+
+        sorted_flow = sorted(values, key=lambda x: x.variability)
+
+        n = [row.faucet for row in sorted_flow]
         var = [row.variability for row in sorted_flow]
         ltpt1 = [row.ltpt1 for row in sorted_flow]
         gtpt3 = [row.gtpt3 for row in sorted_flow]
-        failures = [row.failures for row in sorted_flow]
+        failures = [row.num_failures for row in sorted_flow]
 
         fig = plt.figure()
         fig.canvas.manager.window.setGeometry(150, 150, 800, 600)
