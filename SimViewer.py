@@ -44,17 +44,19 @@ class SimViewer():
         sorted_flow = sorted(values, key=lambda x: x.flow_mean)
         n = [row.faucet for row in sorted_flow]
         avg = [row.flow_mean for row in sorted_flow]
-        
+        min = [row.flow_min for row in sorted_flow]
+        max = [row.flow_max for row in sorted_flow]
+
         fig = plt.figure()
         fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
 
         axes = fig.add_axes([0.1, 0.1, 0.9, 0.9])
         axes.figure.canvas.parent = self.main_window
 
-        axes.plot(n, avg, marker='x', label='Avg faucet flow')
-        axes.set_title('Average faucet flow')
+        axes.plot(n, avg, color='blue', label='Avg faucet flow')
+        axes.set_title('Flow at faucet')
         axes.set_xlabel('faucet id')
-        axes.axes.set_ylabel('Flow')
+        axes.set_ylabel('Flow')
         axes.legend()
         axes.grid(True)
 
@@ -68,6 +70,8 @@ class SimViewer():
         sorted_flow = sorted(values, key=lambda x: x.flow_mean)
         n = [row.faucet for row in sorted_flow]
         avg = [row.flow_mean for row in sorted_flow]
+        min = [row.flow_min for row in sorted_flow]
+        max = [row.flow_max for row in sorted_flow]
         
         fig = plt.figure()
         fig.canvas.manager.window.setGeometry(100, 100, 800, 600)
@@ -75,7 +79,10 @@ class SimViewer():
         axes = fig.add_axes([0.1, 0.1, 0.9, 0.9])
         axes.figure.canvas.parent = self.main_window
 
-        axes.hist(avg, bins=100, label='Avg faucet flow')
+        axes.hist(avg, bins=100, label='Avg')
+        axes.hist(min, bins=100, label='Min')
+        axes.hist(max, bins=100, label='Max')
+        
         axes.set_title('Faucet flow histogram')
         axes.set_xlabel('Flow range')
         axes.axes.set_ylabel('Instances')

@@ -232,43 +232,43 @@ class Network:
             line_elements = line.split(',') # use regex here b/c element can contain whitespace
             ## process the start of a new section if we've reached one
             element = line_elements[0] 
-            if element.lower() == "!nodes" and phase == 'start':
+            if element.lower().replace('!', '') == "nodes" and phase == 'start':
                 skip_line = True
                 phase = 'nodes'
 
                 logging.info(f"Parser in phase {phase}")
             
-            elif element.lower() == "!pipes" and phase == 'nodes':
+            elif element.lower().replace('!', '') == "pipes" and phase == 'nodes':
                 skip_line = True
                 phase = 'pipes'
 
                 logging.info(f"Parser in phase {phase}")
             
-            elif unidecode(element.strip()).lower() in ['!default properties', '!proprietes par defaut'] and phase == 'pipes':
+            elif unidecode(element.strip()).lower().replace('!', '') in ['default properties', 'proprietes par defaut'] and phase == 'pipes':
                 skip_line = True
                 phase = 'default_properties'
 
                 logging.info(f"Parser in phase {phase}")
             
-            elif element.lower() == '!loadfactor' and phase == 'default_properties':
+            elif element.lower().replace('!', '') == 'loadfactor' and phase == 'default_properties':
                 skip_line = True
                 phase = 'load_factors'
 
                 logging.info(f"Parser in phase {phase}")
             
-            elif element.lower() == '!diameters' and phase == 'load_factors':
+            elif element.lower().replace('!', '') == 'diameters' and phase == 'load_factors':
                 skip_line = True
                 phase = 'diameters'
 
                 logging.info(f"Parser in phase {phase}")
             
-            elif element.lower() == '!orifices' and phase == 'diameters':
+            elif element.lower().replace('!', '') == 'orifices' and phase == 'diameters':
                 skip_line = True
                 phase = 'orifices'
 
                 logging.info(f"Parser in phase {phase}")
             
-            elif (element.split(',')[0].lower() in ['!global average', 'moyenne totale']) and phase == 'orifices':
+            elif (element.split(',')[0].lower().replace('!', '') in ['global average', 'globla average', 'moyenne totale', 'media global']) and phase == 'orifices':
                 skip_line = True
                 phase = 'global_average'
 
@@ -298,7 +298,7 @@ class Network:
 
                 logging.info(f"Parser in phase {phase}")
             
-            elif unidecode(element.strip()).lower() in ['!default properties', '!proprietes par defaut'] and phase == 'pressure':
+            elif unidecode(element.strip()).lower().replace('!', '') in ['default properties', 'proprietes par defaut', 'propiedades del sistema no registradas'] and phase == 'pressure':
                 skip_line = True
                 phase = 'final_properties'
 
