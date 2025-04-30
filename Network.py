@@ -14,26 +14,38 @@ from decimal import Decimal
 import utm
 from unidecode import unidecode
 
+
+COORDINATES_MODE_LAT_LONG = 'LAT_LONG'
+COORDINATES_MODE_UTM = 'UTM'
+COORDINATES_MODE_CARTESIAN = 'CARTESIAN'
+COORDINATES_MODE = COORDINATES_MODE_CARTESIAN  # LAT_LONG, UTM, CARTESIAN
+
+
 class Node:
     def __init__(self, parsed_elements, file_extension):
+
         logging.debug(f"parsed elements for Node = {parsed_elements}")
-        # TODO: 6 is expected in a tpo file, and 7 in a dsg or sim file
-        # if len(parsed_elements) != 7 and len(parsed_elements) != 6:
-        #     raise Exception(f"Invalid number of elements for a node at line: {', '.join(parsed_elements)}, should be 6 or 7 for a node)")
+
         self.name = parsed_elements[0]
         self.height = float(parsed_elements[1])
         self.improve_height = self.height
         self.height_safety_factor = 1
-        # 5 lines below, how to work with UTM coordinates 
-        # self.zone_number = 17
-        # self.zone_letter = 'P'
-        # self.easting = float(parsed_elements[2]) - 500000
-        # self.northing = float(parsed_elements[3])
-        # self.latitude, self.longitude = utm.to_latlon(self.easting, self.northing, self.zone_number, self.zone_letter)
-        self.delta_x = float(parsed_elements[3])## standard offset within a UTM zone so the x-value remains +ve
-        self.delta_y = float(parsed_elements[2])
-        # self.delta_y = - float(parsed_elements[2])
-        # note also the referece oordinates for Zone 17 (Nicaragua) -81 deg longitude
+
+        if COORDINATES_MODE == COORDINATES_MODE_UTM:
+            self.utm_easting = float(parsed_elements[2]) - 500000
+            self.utm_northing = float(parsed_elements[3])
+            self.utm_latitude, self.utm_longitude = utm.to_latlon(self.utm_easting, self.utm_northing, self.utm_zone_number, self.utm_zone_letter)
+        elif COORDINATES_MODE == COORDINATES_MODE_LAT_LONG:
+            self.latitude = float(parsed_elements[3])
+            self.longitude = float(parsed_elements[2])
+        elif COORDINATES_MODE == COORDINATES_MODE_CARTESIAN:
+            self.delta_x = float(parsed_elements[3])
+            self.delta_y = float(parsed_elements[2])
+        else:
+
+            logging.error(f"unknown coordinates mode: {COORDINATES_MODE}")
+
+            raise Exception(f"Invalid coordinates mode: {COORDINATES_MODE}")
         
         if file_extension == '.tpo':
             self.num_faucets = parsed_elements[4]

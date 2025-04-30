@@ -129,6 +129,10 @@ class SimViewer():
         # axes.legend()
         # axes.grid(True)
 
+        ax1.figure.canvas.parent = self.main_window
+        ax2.figure.canvas.parent = self.main_window
+        ax3.figure.canvas.parent = self.main_window
+
         fig.canvas.manager.window.setGeometry(180, 180, 800, 800)
         fig.show()
         

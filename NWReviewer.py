@@ -7,7 +7,7 @@ from PyQt5.QtQuick import QQuickView
 from PyQt5.QtCore import Qt
 from geopy import distance, Point
 from math import sqrt, atan2, degrees
-from Network import Network
+from Network import Network, COORDINATES_MODE, COORDINATES_MODE_UTM, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_CARTESIAN
 from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
 from SimViewer import SimViewer
@@ -24,6 +24,8 @@ logging.basicConfig(
 )
 logging.info("=========================================================")
 logging.info("NeatWork Reviewer application started")
+logging.info("")
+logging.info(f"Coordinates mode: {COORDINATES_MODE}")
 logging.info("")
 
 
@@ -98,13 +100,27 @@ class MainWindow(QMainWindow):
 
         logging.info("Setting up the map and its data models")
 
-        self.init_or_clear_network() 
-        self.init_or_clear_reference_coords()
+        self.init_or_clear_network()
+        if COORDINATES_MODE == COORDINATES_MODE_CARTESIAN:
+            self.init_or_clear_reference_coords()
+        elif COORDINATES_MODE == COORDINATES_MODE_UTM:
+            self.init_or_clear_utm_reference_zone()
+    
         self.init_map_data_model()
         self.init_map_widget()
         # self.update_window_title()
         self.activate_menu_bar_items()
-        self.set_reference_coordinates__() # will call self.activate_menu_bar_items() and update_view()
+
+        if COORDINATES_MODE == COORDINATES_MODE_CARTESIAN:
+            self.coordinate_manager.latitude = self.ref_latitude
+            self.coordinate_manager.longitude = self.ref_longitude
+            self.set_reference_coordinates__() # will call self.activate_menu_bar_items() and update_view()
+        elif COORDINATES_MODE == COORDINATES_MODE_UTM:
+            # TODO: create a dialog and associated state for UTM zone number and letter
+            pass
+        else:
+            self.coordinate_manager.latitude = 0.0
+            self.coordinate_manager.longitude = 0.0
 
 
     def init_map_data_model(self):
@@ -180,6 +196,20 @@ class MainWindow(QMainWindow):
         self.ref_azimuth = 0.0
         
 
+    # not implemented, hence the use of 'None' below
+    def init_or_clear_utm_reference_zone(self):
+
+        logging.info("Initialize/clear the UTM reference zone")
+
+        self.utm_zone_number = None   # TODO: get this from a dialog or a data file
+        self.utm_zone_letter = None
+
+        # example:
+        self.utm_zone_number = 16    
+        self.utm_zone_letter = 'N'   # right now this is a point in Nicaragua
+            
+
+    # TODO: change to handle UTM coordinates as well
     def set_reference_coordinates__(self):
 
         logging.info("Interactively setting new reference coordinates, called from UI")
@@ -195,12 +225,12 @@ class MainWindow(QMainWindow):
             self.coordinate_manager.latitude = self.ref_latitude
             self.coordinate_manager.longitude = self.ref_longitude
             self.ref_point = Point(self.ref_latitude, self.ref_longitude)
+
             logging.info(f"set reference coordinates: {self.ref_point.latitude}, {self.ref_point.longitude}, azymuth {self.ref_azimuth}")
+            
             self.clear_map()
             self.add_elements_to_map()
             self.update_window_title()
-
-        # self.activate_menu_bar_items()
 
 
     def add_elements_to_map(self):
@@ -243,7 +273,13 @@ class MainWindow(QMainWindow):
 
         logging.info("Updating the UI window title")
 
-        ref_coords_str = f"reference: latitude = {self.ref_latitude}, longitude = {self.ref_longitude}, azimuth = {self.ref_azimuth}"
+        if COORDINATES_MODE == COORDINATES_MODE_CARTESIAN:
+            ref_coords_str = f"reference: latitude = {self.ref_latitude}, longitude = {self.ref_longitude}, azimuth = {self.ref_azimuth}"
+        elif COORDINATES_MODE == COORDINATES_MODE_UTM:
+            ref_coords_str = f"reference: UTM zone = {self.utm_zone_number}{self.utm_zone_letter}"    
+        else:
+            ref_coords_str = "absolute lat/long coordinates provided"
+        
         if self.file_name:
             title = f"NeatWork Reviewer  -  {self.file_name.split('/')[-1]} - {ref_coords_str}"
             self.setWindowTitle(title)
@@ -322,7 +358,7 @@ class MainWindow(QMainWindow):
 
     def load_network_from_text(self, content, file_name_root, file_extension):
         
-        logging.info(f"parsing file content, with reference coordinates {self.ref_point}")
+        logging.info(f"parsing file content: {file_name_root}{file_extension}")
         logging.info("create an empty network")
         
         self.network = Network(file_name_root, file_extension)
@@ -490,25 +526,32 @@ class MainWindow(QMainWindow):
         QApplication.instance().quit()
 
 
-    # delta_x and delta_y in meters
+    # delta_x and delta_y inteterpreted according to coordinate system used
     def add_marker(self, node):
         
-        # calculate the geographic coordinates right away, as we will need them in multiple places
-        delta_x = node.delta_x
-        delta_y = node.delta_y
+        # calculate the geographic coordinates right away, as we will need them in multiple places        
+        if COORDINATES_MODE == COORDINATES_MODE_CARTESIAN:
+            delta_x = node.delta_x
+            delta_y = node.delta_y
+            # TODO: do the "correct" calculation instead -- some tpo files seem to refer to (0,0) terrestrial
+            # coordinates, with "delta"s of thousands of kilometers
+            d = sqrt(delta_x**2 + delta_y**2)
+            bearing = degrees(atan2(delta_y, -delta_x))
+            # TODO: the 'dest_' prefix is misleading. These variables are not about the destinatio of a pipe
+            # 'dest' here means the result of the calculation involving location, bearing and distance
+            dest_point = distance.distance(meters=d).destination(self.ref_point, bearing)
+            dest_latitude = dest_point.latitude
+            dest_longitude = dest_point.longitude
+            node.coordinates = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
+        elif COORDINATES_MODE == COORDINATES_MODE_UTM:
+            node.coordinates = QtPositioning.QGeoCoordinate(node.utm_latitude, node.utm_longitude)
+        elif COORDINATES_MODE == COORDINATES_MODE_LAT_LONG:
+            node.coordinates = QtPositioning.QGeoCoordinate(node.latitude, node.longitude)
+        else:
 
-        # TODO: do the "correct" calculation instead -- some tpo files seem to refer to (0,0) terrestrial
-        # coordinates, with "delta"s of thousands of kilometers
-        d = sqrt(delta_x**2 + delta_y**2)
-        bearing = degrees(atan2(delta_y, -delta_x))
+            logging.error(f"unknown coordinates mode: {COORDINATES_MODE}")
 
-        # TODO: the 'dest_' prefix is misleading. These variables are not about the destinatio of a pipe
-        dest_point = distance.distance(meters=d).destination(self.ref_point, bearing)
-        dest_latitude = dest_point.latitude
-        dest_longitude = dest_point.longitude
-        node.coordinates = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
-
-        color = 'grey'
+            raise ValueError(f"unknown coordinates mode: {COORDINATES_MODE}")   
         
         logging.debug(f"adding marker to map: {node}")
         
@@ -524,12 +567,13 @@ class MainWindow(QMainWindow):
 
         node_text = f"{node.height:.1f}m ({node.improve_height:.1f}m)" if (node.improve_height != node.height) else f"{node.height:.1f}m"
         popup_text = f"{node.name}\nh: {node_text}"
-# pos: {node.delta_x:.1f}m, {node.delta_y:.1f}m"""
         if self.network.file_extension != '.tpo' and node.is_faucet:
-            popup_text += f"\norifice = {node.commercial_orifice}m"
-        logging.debug(f"node coordinates: {node.coordinates}")
-        logging.debug(f"popup text:\n{popup_text}")
+                popup_text += f"\norifice = {node.commercial_orifice}m"
         
+        logging.debug(f"node coordinates: {node.coordinates}")
+        logging.debug(f"popup text:\n{popup_text}")    
+            
+             
         self.markermodel.appendMarker({"position": node.coordinates, "color": color, "text": popup_text, "name": node.name})
         
 
