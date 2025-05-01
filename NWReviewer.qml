@@ -10,6 +10,10 @@ Rectangle {
     Plugin {
         id: osmPlugin
         name: "osm"
+        // PluginParameter {
+        //     name: "osm.useragent"
+        //     value: "Agua Para La Vida - a NGO focused on provideing water distribution to poor rural areas in Nicaragua"
+        // }
     }
 
     Map {

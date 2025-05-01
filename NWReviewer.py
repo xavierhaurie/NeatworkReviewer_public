@@ -295,13 +295,18 @@ class MainWindow(QMainWindow):
         logging.info("Setting the status of the menu bar items")
 
         self.open_action.setEnabled(True)
-        self.set_reference_action.setEnabled(True)
+        if COORDINATES_MODE == COORDINATES_MODE_CARTESIAN:
+                self.set_reference_action.setVisible(True)
+        else: 
+            self.set_reference_action.setVisible(False)
+            # TODO: missing a popup for UTM zone number and letter
         
         if (self.file_name != None):
             self.clear_action.setEnabled(True)
             self.center_action.setEnabled(True)
             self.export_action.setEnabled(True)
             self.improve_action.setEnabled(True)
+            
         else:
             self.clear_action.setEnabled(False)
             self.center_action.setEnabled(False)
