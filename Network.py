@@ -95,7 +95,7 @@ class LoadFactor:
         # if len(parsed_elements) != 3:
         #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 3 for a load factor)")
         self.node_name = parsed_elements[0]
-        self.load = float(parsed_elements[1])
+        self.load_factor = float(parsed_elements[1])
         self.field_3 = parsed_elements[2]
 
 
@@ -182,9 +182,9 @@ class Pressure:
         # if len(parsed_elements) != 4:
         #     raise Exception(f"Invalid number of elements in line: {', '.join(parsed_elements)}, should be 4 for a pressure)")
         self.node_id = parsed_elements[0]
-        self.presure_min = parsed_elements[1]
-        self.presure_mean = parsed_elements[2]
-        self.presure_max = parsed_elements[3]
+        self.pressure_min = parsed_elements[1]
+        self.pressure_mean = parsed_elements[2]
+        self.pressure_max = parsed_elements[3]
 
 
 def make_key(a, b):
