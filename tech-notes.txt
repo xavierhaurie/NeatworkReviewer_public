@@ -68,7 +68,7 @@ sadd to user and system path:    C:\Users\xavie\anaconda3\envs\NW-Reviewer-py-3-
 
 pip install PySide6
 pip install PySide6-Addons  (remove shiboken stuff first)
-Nothiing worked on either Mac or PC 
+Nothing worked on either Mac or PC 
 I had to regress to PyQt5 and that worked on both platforms
 
 

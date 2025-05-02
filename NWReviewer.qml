@@ -12,7 +12,7 @@ Rectangle {
         name: "osm"
         PluginParameter {
             name: "osm.useragent"
-            value: "Agua Para La Vida - a NGO focused on provideing water distribution to poor rural areas in Nicaragua"
+            value: "Agua Para La Vida - a NGO focused on providing water distribution to poor rural areas in Nicaragua"
         }
     }
 
@@ -78,9 +78,9 @@ Rectangle {
             model: markermodel
             delegate: MapQuickItem  {
                 coordinate: model.position
-                anchorPoint.x: -5
+                anchorPoint.x: -10
                 anchorPoint.y: labelText.height / 2
-                property int labelMinZoomLevel: 19
+                property real labelMinZoomLevel: 17.0
                 visible: map.zoomLevel >= labelMinZoomLevel 
                 sourceItem: Item {
                     
@@ -171,9 +171,29 @@ Rectangle {
             map.center = QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude);
             map.fitViewportToMapItems();
             console.log("Called fitViewportToMapItems() after " + interval + "ms delay");
-            for (var i = 0; i < map.children.length; i++) {
-                console.log("Map child:", map.children[i]);
-            }
+            // for (var i = 0; i < map.children.length; i++) {
+            //     console.log("Map child:", map.children[i]);
+            // }
+        }
+    }
+
+     Timer {
+        id: delayedCenterAtNode
+        objectName: "trigger_center_at_node"
+        interval: 500 // Delay in milliseconds
+        repeat: false
+        onTriggered: {
+            console.log("Called delayedCenterAtNode() after " + interval + "ms delay");
+            console.log("Centering at node: " + coordinate_manager.latitude + ", " + coordinate_manager.center_longitude);
+            // Explicitly read values from the coordinate_manager
+            var targetLat = coordinate_manager.center_latitude;
+            var targetLon = coordinate_manager.center_longitude;
+            var targetZoom = coordinate_manager.zoom_level;
+            map.forceActiveFocus(); // Ensure the map is active
+            map.center = QtPositioning.coordinate(targetLat, targetLon);
+            map.zoomLevel = targetZoom;
+            console.log("Map center and zoomLevel properties assigned.");
+            // console.log("Called .......() after " + interval + "ms delay");
         }
     }
 

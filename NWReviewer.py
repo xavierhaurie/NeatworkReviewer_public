@@ -11,7 +11,7 @@ from Network import Network, COORDINATES_MODE, COORDINATES_MODE_UTM, COORDINATES
 from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
 from SimViewer import SimViewer
-from widgets import ModalAlert, CoordinateDialog, OkCancelDialog
+from widgets import ModalAlert, CoordinateDialog, MapCenterDialog, OkCancelDialog
 import logging
 from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
 
@@ -51,35 +51,30 @@ class MainWindow(QMainWindow):
         
         self.open_action = QAction("Open...", self)
         self.open_action.triggered.connect(self.open_file__)
-        # file_menu.addAction(open_action)
         
         self.set_reference_action = QAction("Set Reference coordinates", self)
         self.set_reference_action.triggered.connect(self.set_reference_coordinates__)
-        # file_menu.addAction(center_action)
 
         self.clear_action = QAction("Clear", self)
         self.clear_action.triggered.connect(self.clear_map__)
-        # file_menu.addAction(clear_action)
         
-        self.center_action = QAction("Re-Center", self)
-        self.center_action.triggered.connect(self.recenter__)
-        # file_menu.addAction(center_action)
+        self.fit_map_action = QAction("Fit map", self)
+        self.fit_map_action.triggered.connect(self.fit_map__)
+
+        self.center_map_action = QAction("Set center", self)
+        self.center_map_action.triggered.connect(self.set_center_node__)
 
         self.export_action = QAction("Export to GIS...", self)
         self.export_action.triggered.connect(self.export_to_GIS__)
-        # file_menu.addAction(open_action)
        
         self.improve_action = QAction("Improve design...", self)
         self.improve_action.triggered.connect(self.improve_design__)
-        # file_menu.addAction(open_action)
        
         self.plots_action = QAction("View simulation results...", self)
         self.plots_action.triggered.connect(self.show_sims__)
-        # file_menu.addAction(open_action)
        
         self.quit_action = QAction("Quit", self)
         self.quit_action.triggered.connect(self.quit__)
-        # file_menu.addAction(quit_action)
 
         # Create the toolbar
         toolbar = QToolBar("Main Toolbar")
@@ -87,7 +82,8 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self.open_action)
         toolbar.addAction(self.set_reference_action)
         toolbar.addAction(self.clear_action)
-        toolbar.addAction(self.center_action)
+        toolbar.addAction(self.fit_map_action)
+        toolbar.addAction(self.center_map_action)
         toolbar.addAction(self.export_action)
         toolbar.addAction(self.improve_action)
         toolbar.addAction(self.plots_action)
@@ -233,6 +229,34 @@ class MainWindow(QMainWindow):
             self.update_window_title()
 
 
+    def set_center_node__(self):
+
+        logging.info("Interactively setting the center of the map to a node")
+
+        try:
+
+            dialog = MapCenterDialog('')
+            success = dialog.exec()
+
+            if success:
+                    node_name = dialog.getValue()
+                    node = self.network.nodes.get(node_name)
+                    if node is None:
+                        logging.error(f"node {node_name} not found")
+                        self.alert = ModalAlert(f"Node {node_name} not found")
+                        self.alert.exec()
+                        return False
+                    else:
+                        self.center_map__(node)
+        except Exception as e:
+            logging.error(f"Error setting center node: {e}")
+            self.alert = ModalAlert(f"Error setting center node: {e}")
+            self.alert.exec()
+            return False
+
+        return True
+    
+    
     def add_elements_to_map(self):
 
         logging.info("update the map with new nodes and pipes:")
@@ -296,20 +320,22 @@ class MainWindow(QMainWindow):
 
         self.open_action.setEnabled(True)
         if COORDINATES_MODE == COORDINATES_MODE_CARTESIAN:
-                self.set_reference_action.setVisible(True)
+            self.set_reference_action.setVisible(True)
         else: 
             self.set_reference_action.setVisible(False)
             # TODO: missing a popup for UTM zone number and letter
         
         if (self.file_name != None):
             self.clear_action.setEnabled(True)
-            self.center_action.setEnabled(True)
+            self.fit_map_action.setEnabled(True)
+            self.center_map_action.setEnabled(True)
             self.export_action.setEnabled(True)
             self.improve_action.setEnabled(True)
             
         else:
             self.clear_action.setEnabled(False)
-            self.center_action.setEnabled(False)
+            self.fit_map_action.setEnabled(False)
+            self.center_map_action.setEnabled(False)
             self.export_action.setEnabled(False)
             self.improve_action.setEnabled(False)
         if self.network.file_extension == '.sim':
@@ -318,12 +344,24 @@ class MainWindow(QMainWindow):
             self.plots_action.setEnabled(False)
 
                   
-    def recenter__(self):
+    def fit_map__(self):
 
-        logging.info("re-centering the map")
+        logging.info("fitting the network to the visible area of the map")
 
         object = self.map_view.rootObject().findChild(QObject, "trigger_viewport_fit")
         object.start()
+
+
+    def center_map__(self, node):
+
+        logging.info("positioning the network so node {node.name} is at the center of the window")
+
+        node_coordinates = self.get_node_coordinates(node)
+        self.coordinate_manager.center_latitude = node_coordinates.latitude()
+        self.coordinate_manager.center_longitude = node_coordinates.longitude()
+        self.coordinate_manager.zoom_level = 17.0
+        object = self.map_view.rootObject().findChild(QObject, "trigger_center_at_node")
+        object.start()            
 
 
     def open_file__(self):
@@ -531,9 +569,8 @@ class MainWindow(QMainWindow):
         QApplication.instance().quit()
 
 
-    # delta_x and delta_y inteterpreted according to coordinate system used
-    def add_marker(self, node):
-        
+    def get_node_coordinates(self, node):
+        # delta_x and delta_y inteterpreted according to coordinate system used
         # calculate the geographic coordinates right away, as we will need them in multiple places        
         if COORDINATES_MODE == COORDINATES_MODE_CARTESIAN:
             delta_x = node.delta_x
@@ -558,6 +595,13 @@ class MainWindow(QMainWindow):
 
             raise ValueError(f"unknown coordinates mode: {COORDINATES_MODE}")   
         
+        return node.coordinates
+
+
+    def add_marker(self, node):
+        
+        node_coordinates = self.get_node_coordinates(node)
+
         logging.debug(f"adding marker to map: {node}")
         
         if node.is_source:
@@ -575,11 +619,10 @@ class MainWindow(QMainWindow):
         if self.network.file_extension != '.tpo' and node.is_faucet:
                 popup_text += f"\norifice = {node.commercial_orifice}m"
         
-        logging.debug(f"node coordinates: {node.coordinates}")
+        logging.debug(f"node coordinates: {node_coordinates}")
         logging.debug(f"popup text:\n{popup_text}")    
             
-             
-        self.markermodel.appendMarker({"position": node.coordinates, "color": color, "text": popup_text, "name": node.name})
+        self.markermodel.appendMarker({"position": node_coordinates, "color": color, "text": popup_text, "name": node.name})
         
 
     def add_segment(self, pipe):
@@ -759,12 +802,17 @@ class SegmentModel(QtCore.QAbstractListModel):
 class CoordinateManager(QObject):
 
     coordinatesChanged = pyqtSignal()
+    centerCoordinatesChanged = pyqtSignal()
+    zoomLevelChanged = pyqtSignal()
 
     def __init__(self):
         super().__init__()
         self._latitude = 0.0
         self._longitude = 0.0
-        
+        self._center_latitude = 0.0
+        self._center_longitude = 0.0
+        self._zoom_level = 10.0 # Default zoom
+
         logging.info("initialized coordinates manager")
 
     
@@ -808,6 +856,45 @@ class CoordinateManager(QObject):
         else:
             
             logging.info("no need to update reference longitude (updating to current value)")
+
+
+    @pyqtProperty(float, notify=centerCoordinatesChanged)
+    def center_latitude(self):
+        return self._center_latitude
+
+
+    @center_latitude.setter
+    def center_latitude(self, value):
+        if self._center_latitude != value:
+            self._center_latitude = value
+            logging.info(f"Center latitude set to {self._center_latitude}")
+            self.centerCoordinatesChanged.emit() # Emit signal
+
+
+    @pyqtProperty(float, notify=centerCoordinatesChanged)
+    def center_longitude(self):
+        return self._center_longitude
+
+
+    @center_longitude.setter
+    def center_longitude(self, value):
+        if self._center_longitude != value:
+            self._center_longitude = value
+            logging.info(f"Center longitude set to {self._center_longitude}")
+            self.centerCoordinatesChanged.emit() # Emit signal
+
+
+    @pyqtProperty(float, notify=zoomLevelChanged)
+    def zoom_level(self):
+        return self._zoom_level
+
+
+    @zoom_level.setter
+    def zoom_level(self, value):
+        if self._zoom_level != value:
+            self._zoom_level = value
+            logging.info(f"Zoom level set to {self._zoom_level}")
+            self.zoomLevelChanged.emit() # Emit signal
 
 
 def travelByCartesianCoords(start, delta_x, delta_y):

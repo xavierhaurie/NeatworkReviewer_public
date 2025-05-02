@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QDialog, QVBoxLayout, QLabel, QWidget, QTextEdit, QMessageBox, QFormLayout, QDoubleSpinBox, QDialogButtonBox 
+from PyQt5.QtWidgets import QDialog, QLineEdit, QVBoxLayout, QLabel, QWidget, QTextEdit, QMessageBox, QFormLayout, QDoubleSpinBox, QDialogButtonBox 
 from PyQt5 import Qt
 
 
@@ -120,6 +120,35 @@ the azimuth to 90°, south to 180°, and west to 270°"""
     def getValues(self):
 
         return self.input_lat.value(), self.input_lon.value(), self.input_az.value()
+    
+
+class MapCenterDialog(QDialog):
+
+    def __init__(self, name):
+
+        super().__init__()
+        self.setWindowTitle("Focus on node")
+        self.setGeometry(450, 350, 200, 130)
+
+        layout = QFormLayout()
+
+        self.label_name = QLabel("Node name/id:")
+        self.input_name = QLineEdit()
+        self.input_name.setText(name)
+        layout.addRow(self.label_name, self.input_name)
+        
+        self.buttonBox = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+        layout.addRow(self.buttonBox)
+
+        self.setLayout(layout)
+        self.setModal(True) 
+
+
+    def getValue(self):
+
+        return self.input_name.text()
     
 
 class OkCancelDialog(QDialog):
