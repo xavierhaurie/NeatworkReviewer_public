@@ -4,15 +4,15 @@ class NetworkEditor:
     
         # sf is the safety factor
         
-        # find all the nodes which are not the predecessor of any pipe. These are the leaves.
-        # find all the pipes whose successors are leaves. 
+        # find all the nodes which are not the predecessor of any pipe. These are the faucets.
+        # find all the pipes whose successors are faucets. 
         # find the predecessors of these pipes. These predecessors are the nodes we want to edit.
 
         # we will end up with three sets which cover all the nodes in the network,
         # where each node appears in only one of the three sets:
         #   faucets (a set)
         #   second_tier_pipes, a map/dict whose keys are the second tier nodes, which map into 
-        #     the set of pipes for which they are a predecessor
+        #     the set of pipes for which they is a predecessor
         #   and other_nodes (a set)
 
 
