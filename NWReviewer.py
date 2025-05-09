@@ -145,7 +145,7 @@ class MainWindow(QMainWindow):
 
     def clear_map__(self):
 
-        logging.info("clear the map when called from ui")
+        logging.info("clear the map when called from UI")
 
         # maybe we can remember the coordinates that we started with when the user entered them in the UI
         self.clear_map()
@@ -177,6 +177,7 @@ class MainWindow(QMainWindow):
 
         self.file_name = None
         self.network = Network('empty', '---')
+        self.network_fib = Network('empty', '---')
 
         # self.coordinate_manager.latitude = 0.0
         # self.coordinate_manager.longitude = 0.0
@@ -224,7 +225,7 @@ class MainWindow(QMainWindow):
 
             logging.info(f"set reference coordinates: {self.ref_point.latitude}, {self.ref_point.longitude}, azymuth {self.ref_azimuth}")
             
-            self.clear_map()
+            # self.clear_map()
             self.add_elements_to_map()
             self.update_window_title()
 
@@ -259,6 +260,7 @@ class MainWindow(QMainWindow):
     
     def add_elements_to_map(self):
 
+####### !!!!!! at this point the nodes have been cleared
         logging.info("update the map with new nodes and pipes:")
 
         if len(self.network.nodes.keys()) > 0:
@@ -394,24 +396,33 @@ class MainWindow(QMainWindow):
         logging.info(f"file name extension: {file_extension}")
         logging.info(f"file name root: {file_name_root}")
         
-        self.load_network_from_text(content, file_name_root, file_extension)
+        logging.info("""create 2 empty networks. A "regular"network, and its fibbed version (with the extra nodes
+and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
+        self.network = Network(file_name_root, file_extension)
+        self.network_fib = Network(file_name_root, file_extension)
+
+        logging.info("populating the 'regular' network")
+        self.load_network_from_text(self.network, content, file_name_root, file_extension)
+        logging.info("populating the 'fibbed' network")
+        self.load_network_from_text(self.network_fib, content, file_name_root, file_extension)
+        NetworkEditor.insert_temporary_nodes_for_pressure_constraints(self.network_fib)
         self.update_window_title()
         self.activate_menu_bar_items()
 
 
-    def load_network_from_text(self, content, file_name_root, file_extension):
+    def load_network_from_text(self, network, content, file_name_root, file_extension):
         
-        logging.info(f"parsing file content: {file_name_root}{file_extension}")
-        logging.info("create an empty network")
+        logging.info(f"parsing file content: {network.file_name_root}{network.file_extension}")
         
-        self.network = Network(file_name_root, file_extension)
-        self.sim_viewer = SimViewer(self.network, self)
+        self.sim_viewer = SimViewer(network, self)
 
         logging.info("parsing the content into network elements (nodes, pipes, etc.)")
 
         # parse the data, for any file type (.tpo, .dsg, .sim)
         try:
-            self.network.parse(content)
+
+            network.parse(content)
+
         except ValueError as e:
             
             logging.error(f"Error parsing network data: {e}\nExiting")
@@ -421,6 +432,7 @@ class MainWindow(QMainWindow):
             self.alert = ModalAlert(f"Error parsing network data:\n{e}\nExiting")
             self.alert.exec()
             sys.exit(1)
+
         except Exception as e:
             
             logging.error(f"Error parsing network data: {e}\nExiting")
@@ -433,6 +445,7 @@ class MainWindow(QMainWindow):
         
         logging.info("network parsed successfully")
         
+        # self.clear_map()
         self.add_elements_to_map()
 
 
@@ -502,43 +515,52 @@ class MainWindow(QMainWindow):
 
             self.alert = ModalAlert(f"An error occurred and no files were saved:\n{e}")
             self.alert.exec()
-            
+
+        except Exception as e:
+
+            logging.info(f"export to fibbed topology files failed because:\n{e}")
+
+            self.alert = ModalAlert(f"An error occurred and no files were saved:\n{e}")
+            self.alert.exec()
+    
 
     def improve_design__(self):  # default value of 1.0 means no change
          
-        # band-aid for not opening a file meant for design improvement
+        # band-aid for preventing the application of the design improvement algorithm to a network
+        # which was already modified accordingly
         if 'SF' in self.file_name:
             self.alert = ModalAlert(f"Cannot improve an already improved design.")
             self.alert.exec()
             return
         sf, ok = QInputDialog().getDouble(self, "Safety Factor (SF)", "Enter a value for the safety factor (SF):", 1.2, 0, 1000.00, 2)
         if not ok: return
-        self.network.height_safety_factor = sf
+        self.network_fib.height_safety_factor = sf
         
         # leaves the file on disk the same).
        
         logging.info("========================================================")
         logging.info("original network:")
         
-        text_orig = NetworkExport.to_string(self.network)
-        # log the original design
+        text_orig = NetworkExport.tpo_content(self.network)
+        # log the original design. It can be a few thousand lines, but invaluable for debugging
         logging.info(text_orig)
 
-        # IMPORTANT, SIDE EFFECT: modifies self.network in place 
-        NetworkEditor.improve_design(self.network, sf)
-        
+        # IMPORTANT, SIDE EFFECT: modifies self.network in place
+          
+        NetworkEditor.improve_design(self.network_fib, sf)
+
         # log the improved design
         
         logging.info("========================================================")
         logging.info("improved network:")
         
-        text_sf = NetworkExport.to_string_improved(self.network)
-        
+        text_sf = NetworkExport.tpo_content(self.network_fib)
+
         logging.info(text_sf)
         logging.info("========================================================")
         
         # save to a file
-        proposed_filename = f"{self.network.file_name_root}_SF{sf:.3}{self.network.file_extension}"
+        proposed_filename = f"{self.network_fib.file_name_root}_SF{sf:.3}{self.network_fib.file_extension}"
         options = QFileDialog.Options()
         options |= QFileDialog.DontUseNativeDialog
         file_name, _ = QFileDialog.getSaveFileName(self, "Save File", proposed_filename, "All Files(*);;Text Files(*.txt)", options=options)
@@ -549,11 +571,8 @@ class MainWindow(QMainWindow):
             self.file_name = file_name
             self.alert = ModalAlert(f"{file_name} was saved.")
             self.alert.exec()
-            # update the map (it's not visible at first, but we need to set the values 
-            # that will appear in the popups now)
-            self.add_elements_to_map()
         else:
-            pass # nothing to do, most likely the user clicked Cancel
+            logging.info("Export of improved design was cancelled")
             
         
     # show plots
@@ -614,7 +633,7 @@ class MainWindow(QMainWindow):
             logging.debug("node is intermediate node -- represented as black")
             color = 'black'
 
-        node_text = f"{node.height:.1f}m ({node.improve_height:.1f}m)" if (node.improve_height != node.height) else f"{node.height:.1f}m"
+        node_text =  f"{node.height:.1f}m"
         popup_text = f"{node.name}\nh: {node_text}"
         if self.network.file_extension != '.tpo' and node.is_faucet:
                 popup_text += f"\norifice = {node.commercial_orifice}m"

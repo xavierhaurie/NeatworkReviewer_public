@@ -1,5 +1,93 @@
+from Network import make_key, Pipe, Node, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
+import logging
+
+
 class NetworkEditor:
-    
+                       
+           
+    # From this:    pred_node -> trickey_pipe -> succ_node
+    # To this:      pred_node -> p1 -> succ_node* -> p2 -> succ_node** -> succ_node
+    # 
+    # TODO handle the case where new node names collide with existing node
+    # Or, just throw an exceptions
+    def insert_temporary_nodes_for_pressure_constraints(network):
+
+        if COORDINATES_MODE != COORDINATES_MODE_LAT_LONG:
+                
+                logging.error(f"Only {COORDINATES_MODE_LAT_LONG} coordinates mode is supported for this operation")
+
+                raise Exception(f"Attempted to add temporary pipes and nodes in coordinate mode {COORDINATES_MODE}")
+        
+        pipes_to_delete = []
+        nodes_to_add = []
+        pipes_to_add = dict()
+
+        for p_key in network.pipes.keys():
+            
+            p = network.pipes[p_key]
+            pred_node = network.nodes[p.pred]
+            succ_node = network.nodes[p.succ]
+        
+            one_meter_delta_lat = 0.00000899
+
+            n1 = Node()
+            n1.name = p.succ + "*"
+            n1.height = min(pred_node.height, succ_node.height)
+            n1.latitude = succ_node.latitude - 0.1 * one_meter_delta_lat
+            n1.longitude = succ_node.longitude
+
+            n2 = Node()
+            n2.name = p.succ + "**"
+            n2.height = min(pred_node.height, succ_node.height)
+            n2.latitude = succ_node.latitude - 0.2 * one_meter_delta_lat
+            n2.longitude = succ_node.longitude
+
+            if n1.name in network.nodes.keys() or n2.name in network.nodes.keys():
+
+                logging.error(f"Temporary node name {n1.name} and/or {n2.name} already exists in the network")
+
+                raise Exception(f"Temporary node name {n1.name} and/or {n2.name} already exists in the network")
+        
+            nodes_to_add += [n1, n2]
+
+            p1 = Pipe()
+            p2 = Pipe()
+            p3 = Pipe()
+            p1.pred = p.pred
+            p1.succ = n1.name
+            p1.length = p.length
+            p2.pred = n1.name
+            p2.succ = n2.name
+            p2.length = 0.1
+            p3.pred = n2.name
+            p3.succ = p.succ
+            p3.length = 0.2 # could be 0.1 as well, but making it a different value might help make sense of the network
+
+            p1_key = make_key(p1.pred, p1.succ)
+            p2_key = make_key(p2.pred, p2.succ)
+            p3_key = make_key(p3.pred, p3.succ) 
+
+            pipes_to_add[p1_key] = p1
+            pipes_to_add[p2_key] = p2
+            pipes_to_add[p3_key] = p3
+            
+            pipes_to_delete += [p_key]
+
+        for key in pipes_to_delete:
+            del network.pipes[key]
+
+        for key in pipes_to_add.keys():
+            network.pipes[key] = pipes_to_add[key]
+
+        for n in nodes_to_add:
+            network.nodes[n.name] = n
+
+
+    def remove_temporary_nodes_for_pressure_constraints():
+
+        pass
+
+
     def improve_design(net, sf=1.0):
     
         # sf is the safety factor

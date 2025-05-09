@@ -4,29 +4,28 @@ import shapely
 from shapely.geometry import Point, LineString
 import geopandas as gpd
 import logging
-from Network import make_key
+from Network import make_key, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
 
 class NetworkExport:
 
 
     @staticmethod
-    def to_string_improved(network):
-        return NetworkExport.to_string(network, improved=True)
+    def tpo_content(network):
 
+        if (COORDINATES_MODE != COORDINATES_MODE_LAT_LONG):
 
-    @staticmethod
-    def to_string(network, improved=False):
+            logging.error(f"Only {COORDINATES_MODE_LAT_LONG} coordinates mode is supported for this operation")
+
+            raise Exception(f"Attempted to add export network in coordinate mode {COORDINATES_MODE}")
 
         str = ''
         str += '\n!Nodes'
         for key in network.nodes.keys():
             node = network.nodes[key]
-            if (improved): node_height = node.improve_height
-            else: node_height = node.height
             if network.file_extension == '.tpo':
-                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.num_faucets},{2 if node.is_faucet else 0 if node.is_source else 1}"
+                str += f"\n{node.name},{node.height:.2f},{node.longitude},{node.latitude},{node.num_faucets},{2 if node.is_faucet else 0 if node.is_source else 1}"
             else:
-                str += f"\n{node.name},{node_height:.2f},{node.delta_x},{node.delta_y},{node.ideal_orifice},{node.commercial_orifice},{2 if node.is_faucet else 0 if node.is_source else 1}"
+                str += f"\n{node.name},{node.height:.2f},{node.longitude},{node.latitude},{node.ideal_orifice},{node.commercial_orifice},{2 if node.is_faucet else 0 if node.is_source else 1}"
         
         str += '\n!Pipes'
         for pipe_key in network.pipes.keys():
@@ -78,12 +77,7 @@ class NetworkExport:
     
     
     @staticmethod
-    def to_GIS_files_improved(network, dir_name, name_prefix = '_'):
-        return NetworkExport.to_GIS_files(network, dir_name, name_prefix, improved=True)
-
-
-    @staticmethod
-    def to_GIS_files(network, dir_name, name_prefix = '_', improved=False):
+    def to_GIS_files(network, dir_name, name_prefix = '_'):
 
         # Create a directed graph
         G = nx.DiGraph()
