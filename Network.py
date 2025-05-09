@@ -27,7 +27,6 @@ class Node:
     def __init__(self):
         self.name = None
         self.height = None
-        self.improve_height = None
         self.height_safety_factor = 1
         self.ideal_orifice = None
         self.commercial_orifice = None
@@ -140,7 +139,7 @@ class LoadFactor:
         pass
     
     
-    def Create(self, parsed_elements):    
+    def Create(parsed_elements):    
         
         logging.debug(f"parsing elements for LoadFactor = {parsed_elements}")
 
@@ -163,7 +162,7 @@ class Diameter:
         pass
     
     
-    def Create( parsed_elements):  
+    def Create(parsed_elements):  
  
         logging.debug(f"parsing elements for Diameter = {parsed_elements}")
 

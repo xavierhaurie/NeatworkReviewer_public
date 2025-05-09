@@ -332,8 +332,10 @@ class MainWindow(QMainWindow):
             self.fit_map_action.setEnabled(True)
             self.center_map_action.setEnabled(True)
             self.export_action.setEnabled(True)
-            self.improve_action.setEnabled(True)
-            
+            if 'SF' in self.file_name:
+                self.improve_action.setEnabled(False)
+            else:
+                self.improve_action.setEnabled(True)
         else:
             self.clear_action.setEnabled(False)
             self.fit_map_action.setEnabled(False)
@@ -403,9 +405,11 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
 
         logging.info("populating the 'regular' network")
         self.load_network_from_text(self.network, content, file_name_root, file_extension)
-        logging.info("populating the 'fibbed' network")
-        self.load_network_from_text(self.network_fib, content, file_name_root, file_extension)
-        NetworkEditor.insert_temporary_nodes_for_pressure_constraints(self.network_fib)
+        if (file_extension == '.tpo'):
+            logging.info("populating the 'fibbed' network")
+            self.load_network_from_text(self.network_fib, content, file_name_root, file_extension)
+            if not 'SF' in self.file_name:
+                NetworkEditor.insert_temporary_nodes_for_pressure_constraints(self.network_fib)
         self.update_window_title()
         self.activate_menu_bar_items()
 

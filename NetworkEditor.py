@@ -31,23 +31,29 @@ class NetworkEditor:
             one_meter_delta_lat = 0.00000899
 
             n1 = Node()
-            n1.name = p.succ + "*"
+            n1.name = p.succ + "^"
             n1.height = min(pred_node.height, succ_node.height)
             n1.latitude = succ_node.latitude - 0.1 * one_meter_delta_lat
             n1.longitude = succ_node.longitude
 
             n2 = Node()
-            n2.name = p.succ + "**"
+            n2.name = p.succ + "^^"
             n2.height = min(pred_node.height, succ_node.height)
             n2.latitude = succ_node.latitude - 0.2 * one_meter_delta_lat
             n2.longitude = succ_node.longitude
 
-            if n1.name in network.nodes.keys() or n2.name in network.nodes.keys():
+            if n1.name in network.nodes.keys() :
 
-                logging.error(f"Temporary node name {n1.name} and/or {n2.name} already exists in the network")
+                logging.error(f"Temporary node name {n1.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
 
-                raise Exception(f"Temporary node name {n1.name} and/or {n2.name} already exists in the network")
-        
+                raise Exception(f"Temporary node name {n1.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
+
+            if n2.name in network.nodes.keys():
+
+                logging.error(f"Temporary node name {n2.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
+
+                raise Exception(f"Temporary node name {n2.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
+
             nodes_to_add += [n1, n2]
 
             p1 = Pipe()
@@ -130,7 +136,7 @@ class NetworkEditor:
             h_final = -1000000
             for nh in new_heights:
                 if nh > h_final: h_final = nh
-            pred_node.improve_height = h_final
+            pred_node.height = h_final
 
         
 
