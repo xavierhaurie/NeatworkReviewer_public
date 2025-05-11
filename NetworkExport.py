@@ -4,7 +4,7 @@ import shapely
 from shapely.geometry import Point, LineString
 import geopandas as gpd
 import logging
-from Network import make_key, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
+from Network import COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
 
 class NetworkExport:
 
@@ -31,7 +31,7 @@ class NetworkExport:
         for pipe_key in network.pipes.keys():
             pipe = network.pipes[pipe_key]
             if network.file_extension == '.tpo':
-                # pipe = network.pipes[make_key(pipe.pred, pipe.succ)]
+                # pipe = network.pipes[pipe.pred]
                 str += f"\n{pipe.pred},{pipe.succ},{pipe.length}"
             else:
                 str += f"\n{pipe.pred},{pipe.succ},{pipe.length},{pipe.length_1},{pipe.diameter_id_1},{pipe.length_2},{pipe.diameter_id_2},{pipe.field_8}"

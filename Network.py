@@ -310,13 +310,6 @@ class Pressure:
         return p
     
 
-def make_key(a, b):
-
-    l = [a, b]
-    l.sort()
-    return ' -> '.join(l)
-
-
 class Network:
 
 
@@ -449,7 +442,7 @@ class Network:
                     self.nodes[line_elements[0]] = Node.Create(line_elements, self.file_extension)
                 
                 elif phase == 'pipes':
-                    key = make_key(line_elements[0], line_elements[1])
+                    key = line_elements[1]
                     self.pipes[key] = Pipe.Create(line_elements, self.file_extension)
                 
                 elif phase == 'default_properties':

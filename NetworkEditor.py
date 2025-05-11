@@ -1,4 +1,4 @@
-from Network import make_key, Pipe, Node, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
+from Network import Pipe, Node, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
 import logging
 
 
@@ -33,14 +33,14 @@ class NetworkEditor:
             n1 = Node()
             n1.name = p.succ + "^"
             n1.height = min(pred_node.height, succ_node.height)
-            n1.latitude = succ_node.latitude - 0.1 * one_meter_delta_lat
-            n1.longitude = succ_node.longitude
+            n1.latitude = succ_node.latitude - 0.11 * one_meter_delta_lat
+            n1.longitude = succ_node.longitude - 0.09 * one_meter_delta_lat
 
             n2 = Node()
             n2.name = p.succ + "^^"
             n2.height = min(pred_node.height, succ_node.height)
-            n2.latitude = succ_node.latitude - 0.2 * one_meter_delta_lat
-            n2.longitude = succ_node.longitude
+            n2.latitude = succ_node.latitude - 0.31 * one_meter_delta_lat
+            n2.longitude = succ_node.longitude - 0.07 * one_meter_delta_lat
 
             if n1.name in network.nodes.keys() :
 
@@ -64,14 +64,14 @@ class NetworkEditor:
             p1.length = p.length
             p2.pred = n1.name
             p2.succ = n2.name
-            p2.length = 0.1
+            p2.length = 0.09 # could be 0.1 as well, but making it a different value might help make sense of the network
             p3.pred = n2.name
             p3.succ = p.succ
-            p3.length = 0.2 # could be 0.1 as well, but making it a different value might help make sense of the network
+            p3.length = 0.10 
 
-            p1_key = make_key(p1.pred, p1.succ)
-            p2_key = make_key(p2.pred, p2.succ)
-            p3_key = make_key(p3.pred, p3.succ) 
+            p1_key = p1.succ
+            p2_key = p2.succ
+            p3_key = p3.succ
 
             pipes_to_add[p1_key] = p1
             pipes_to_add[p2_key] = p2
@@ -89,17 +89,56 @@ class NetworkEditor:
             network.nodes[n.name] = n
 
 
-    def remove_temporary_nodes_for_pressure_constraints():
+    def remove_temporary_nodes_for_pressure_constraints(network):
 
-        pass
+        pipes_to_delete = []
+        pipes_to_add = []
+        nodes_to_delete = []
+
+        for key in network.pipes.keys():
+            p = network.pipes[key]
+            # note that key == p.succ by design
+            pred2 = p.pred
+            if pred2.endswith("^^") and p.length <= 0.1:
+                # the last of 3 fictitious pipes
+                final_succ = p.succ
+                p2 = network.pipes[pred2]
+                pred1 = p2.pred
+                p1 = network.pipes[pred1]
+                final_pred = p1.pred
+                
+                newPipe = Pipe()
+                newPipe.pred = final_pred
+                newPipe.succ = final_succ
+                
+                pipes_to_add += [newPipe]
+                nodes_to_delete += [p2.pred, p1.pred]
+                pipes_to_delete += [p, p1, p2]
+                
+            else:
+                # just a normal pipe
+                pass
+
+        for p in pipes_to_delete:
+            del network.pipes[p.pred]
+
+        for p in pipes_to_add:
+            network.pipes[p.pred] = p
+
+        for key in nodes_to_delete:
+            del network.nodes[key]
+
+        logging.info(f"Removed {len(pipes_to_delete)} pipes and {len(nodes_to_delete)} nodes from the network")
+        logging.info(f"Added {len(pipes_to_add)} pipes to the network")
 
 
+    # This function is used to improve the design of the network by adjusting the heights of nodes
     def improve_design(net, sf=1.0):
-    
+
         # sf is the safety factor
-        
+
         # find all the nodes which are not the predecessor of any pipe. These are the faucets.
-        # find all the pipes whose successors are faucets. 
+        # find all the pipes whose successors are faucets.
         # find the predecessors of these pipes. These predecessors are the nodes we want to edit.
 
         # we will end up with three sets which cover all the nodes in the network,

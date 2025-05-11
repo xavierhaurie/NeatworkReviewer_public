@@ -398,7 +398,7 @@ class MainWindow(QMainWindow):
         logging.info(f"file name extension: {file_extension}")
         logging.info(f"file name root: {file_name_root}")
         
-        logging.info("""create 2 empty networks. A "regular"network, and its fibbed version (with the extra nodes
+        logging.info("""create 2 empty networks. A "regular" network, and its fibbed version (with the extra nodes
 and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         self.network = Network(file_name_root, file_extension)
         self.network_fib = Network(file_name_root, file_extension)
@@ -406,11 +406,22 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         logging.info("populating the 'regular' network")
         self.load_network_from_text(self.network, content, file_name_root, file_extension)
         if (file_extension == '.tpo'):
-            logging.info("populating the 'fibbed' network")
+            # Make a copy of the network to be fibbed later. It's simpler than copying network later
+            logging.info("populating the 'fibbed' network, ahead of time.")
             self.load_network_from_text(self.network_fib, content, file_name_root, file_extension)
             if not 'SF' in self.file_name:
+                # The following modifies the network in place
                 NetworkEditor.insert_temporary_nodes_for_pressure_constraints(self.network_fib)
-        self.update_window_title()
+            # if 'SF' is in the file name, it means we'just loaded a fibbed and imporived network.
+            # It's something a `user should not do, but if they do they will see node names like "node^^" and "node^"
+            # which should alert them to the fact that they are trying to fib + improve
+            # an already fibbed + improved network
+        else:
+            # The following modifies the network in place
+            NetworkEditor.remove_temporary_nodes_for_pressure_constraints(self.network)
+            self.network_fib = None
+
+        self.update_window_title()  
         self.activate_menu_bar_items()
 
 
