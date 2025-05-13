@@ -289,7 +289,7 @@ class MainWindow(QMainWindow):
             pipe = self.network.pipes[key]
             logging.debug(f"adding segment '{key}'  -  {pipe}")
             ### TODO: decide how to handle the redundancy of the pipe length -- also found by looking at delta of node positions 
-            ### handle "composite" pipes (2 pipes of different lengths connected in series)
+            ### TODO: handle "composite" pipes (2 pipes of different lengths connected in series)
             self.add_segment(pipe)
         
         logging.info(f"{len(self.network.pipes)} segments added")
@@ -397,17 +397,21 @@ class MainWindow(QMainWindow):
         
         logging.info(f"file name extension: {file_extension}")
         logging.info(f"file name root: {file_name_root}")
-        
         logging.info("""create 2 empty networks. A "regular" network, and its fibbed version (with the extra nodes
 and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
+        
         self.network = Network(file_name_root, file_extension)
         self.network_fib = Network(file_name_root, file_extension)
 
         logging.info("populating the 'regular' network")
+        
         self.load_network_from_text(self.network, content, file_name_root, file_extension)
+        
         if (file_extension == '.tpo'):
             # Make a copy of the network to be fibbed later. It's simpler than copying network later
+            
             logging.info("populating the 'fibbed' network, ahead of time.")
+            
             self.load_network_from_text(self.network_fib, content, file_name_root, file_extension)
             if not 'SF' in self.file_name:
                 # The following modifies the network in place
@@ -420,7 +424,9 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
             # The following modifies the network in place
             NetworkEditor.remove_temporary_nodes_for_pressure_constraints(self.network)
             self.network_fib = None
-
+        
+        self.clear_map()
+        self.add_elements_to_map()
         self.update_window_title()  
         self.activate_menu_bar_items()
 
@@ -460,9 +466,6 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         
         logging.info("network parsed successfully")
         
-        # self.clear_map()
-        self.add_elements_to_map()
-
 
     def export_to_GIS__(self):   
         

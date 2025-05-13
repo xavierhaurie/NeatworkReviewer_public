@@ -30,54 +30,91 @@ class NetworkEditor:
         
             one_meter_delta_lat = 0.00000899
 
-            n1 = Node()
-            n1.name = p.succ + "^"
-            n1.height = min(pred_node.height, succ_node.height)
-            n1.latitude = succ_node.latitude - 0.11 * one_meter_delta_lat
-            n1.longitude = succ_node.longitude - 0.09 * one_meter_delta_lat
+            # for faucets, always add two ficticious nodes close to the faucet
+            # both at the smaller height of the faucet
+            # and the node feeding the faucet
+            # Note that the pipes must be of length 0.1 or more for the NW
+            # optimizer to work properly
+            if succ_node.is_faucet:
+                n1 = Node()
+                n1.name = p.succ + "^"
+                n1.height = min(pred_node.height, succ_node.height)
+                n1.latitude = succ_node.latitude + 0.2 * one_meter_delta_lat
+                n1.longitude = succ_node.longitude + 0.1 * one_meter_delta_lat
 
-            n2 = Node()
-            n2.name = p.succ + "^^"
-            n2.height = min(pred_node.height, succ_node.height)
-            n2.latitude = succ_node.latitude - 0.31 * one_meter_delta_lat
-            n2.longitude = succ_node.longitude - 0.07 * one_meter_delta_lat
+                n2 = Node()
+                n2.name = p.succ + "^^"
+                n2.height = min(pred_node.height, succ_node.height)
+                n2.latitude = succ_node.latitude + 0.1 * one_meter_delta_lat
+                n2.longitude = succ_node.longitude + 0.1 * one_meter_delta_lat
 
-            if n1.name in network.nodes.keys() :
+                if n1.name in network.nodes.keys() :
 
-                logging.error(f"Temporary node name {n1.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
+                    logging.error(f"Temporary node name {n1.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
 
-                raise Exception(f"Temporary node name {n1.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
+                    raise Exception(f"Temporary node name {n1.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
 
-            if n2.name in network.nodes.keys():
+                if n2.name in network.nodes.keys():
 
-                logging.error(f"Temporary node name {n2.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
+                    logging.error(f"Temporary node name {n2.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
 
-                raise Exception(f"Temporary node name {n2.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
+                    raise Exception(f"Temporary node name {n2.name} already exists in the network - while trying to add ficticious nodes for pipe {p_key}")
 
-            nodes_to_add += [n1, n2]
+                nodes_to_add += [n1, n2]
 
-            p1 = Pipe()
-            p2 = Pipe()
-            p3 = Pipe()
-            p1.pred = p.pred
-            p1.succ = n1.name
-            p1.length = p.length
-            p2.pred = n1.name
-            p2.succ = n2.name
-            p2.length = 0.09 # could be 0.1 as well, but making it a different value might help make sense of the network
-            p3.pred = n2.name
-            p3.succ = p.succ
-            p3.length = 0.10 
+                p1 = Pipe()
+                p2 = Pipe()
+                p3 = Pipe()
+                p1.pred = p.pred
+                p1.succ = n1.name
+                p1.length = p.length
+                p2.pred = n1.name
+                p2.succ = n2.name
+                p2.length = 0.1 # the minimum for NeatWork to function properly
+                p3.pred = n2.name
+                p3.succ = p.succ
+                p3.length = 0.1 # the minimum for NeatWork to function properly
 
-            p1_key = p1.succ
-            p2_key = p2.succ
-            p3_key = p3.succ
+                p1_key = p1.succ
+                p2_key = p2.succ
+                p3_key = p3.succ
 
-            pipes_to_add[p1_key] = p1
-            pipes_to_add[p2_key] = p2
-            pipes_to_add[p3_key] = p3
-            
-            pipes_to_delete += [p_key]
+                pipes_to_add[p1_key] = p1
+                pipes_to_add[p2_key] = p2
+                pipes_to_add[p3_key] = p3
+                
+                pipes_to_delete += [p_key]
+
+            # For intermediate/branching nodes, add one fictitious node at the
+            # height of the predecessor node IF and only if the successor node
+            # is at a height greater than the predecessor node's height
+            elif not pred_node.is_source and succ_node.height > pred_node.height:
+                n1 = Node()
+                n1.name = p.succ + "P"
+                n1.height = min(pred_node.height, succ_node.height)
+                n1.latitude = succ_node.latitude + 0.1 * one_meter_delta_lat
+                n1.longitude = succ_node.longitude + 0.1 * one_meter_delta_lat
+
+                nodes_to_add += [n1]
+
+                p1 = Pipe()
+                p2 = Pipe()
+                
+                p1.pred = p.pred
+                p1.succ = n1.name
+                p1.length = p.length
+                
+                p2.pred = n1.name
+                p2.succ = p.succ
+                p2.length = 0.1 # the minimum for NeatWork to function properly
+
+                p1_key = p1.succ
+                p2_key = p2.succ
+                
+                pipes_to_add[p1_key] = p1
+                pipes_to_add[p2_key] = p2
+                
+                pipes_to_delete += [p_key]
 
         for key in pipes_to_delete:
             del network.pipes[key]
@@ -91,42 +128,76 @@ class NetworkEditor:
 
     def remove_temporary_nodes_for_pressure_constraints(network):
 
-        pipes_to_delete = []
-        pipes_to_add = []
-        nodes_to_delete = []
+        pipes_to_delete = set()
+        pipes_to_add = set()
+        nodes_to_delete = set()
 
         for key in network.pipes.keys():
-            p = network.pipes[key]
             # note that key == p.succ by design
-            pred2 = p.pred
-            if pred2.endswith("^^") and p.length <= 0.1:
-                # the last of 3 fictitious pipes
-                final_succ = p.succ
-                p2 = network.pipes[pred2]
-                pred1 = p2.pred
-                p1 = network.pipes[pred1]
-                final_pred = p1.pred
+            p = network.pipes[key]
+            if p.pred.endswith('^') and '^^' not in p.pred:
+                succ = network.nodes[p.succ]
+                if succ.is_faucet:
+                    # 3 fictitious pipes
+                    final_succ = p.succ
+                    p2 = network.pipes[p.pred]
+                    p1 = network.pipes[p2.pred]
+                    final_pred = p1.pred
+                    
+                    newPipe = Pipe()
+                    newPipe.pred = final_pred
+                    newPipe.succ = final_succ
+                    newPipe.length = p1.length
+                    newPipe.length_1 = p1.length_1
+                    newPipe.length_2 = p1.length_2
+                    newPipe.diameter_id_1 = p1.diameter_id_1
+                    newPipe.diameter_id_2 = p1.diameter_id_2
+                    newPipe.field_8 = p1.field_8
+
+                    pipes_to_add.add(newPipe)
+                    nodes_to_delete.update({p.pred, p2.pred})
+                    pipes_to_delete.update({p, p1, p2})
                 
-                newPipe = Pipe()
-                newPipe.pred = final_pred
-                newPipe.succ = final_succ
-                
-                pipes_to_add += [newPipe]
-                nodes_to_delete += [p2.pred, p1.pred]
-                pipes_to_delete += [p, p1, p2]
+                else:
+                    # 2 fictitious pipes
+                    final_succ = p.succ
+                    p1 = network.pipes[p.pred]
+                    final_pred = p1.pred
+                    
+                    newPipe = Pipe()
+                    newPipe.pred = final_pred
+                    newPipe.succ = final_succ
+                    newPipe.length = p1.length
+                    newPipe.length_1 = p1.length_1
+                    newPipe.length_2 = p1.length_2
+                    newPipe.diameter_id_1 = p1.diameter_id_1
+                    newPipe.diameter_id_2 = p1.diameter_id_2
+                    newPipe.field_8 = p1.field_8
+
+
+                    pipes_to_add.add(newPipe)
+                    nodes_to_delete.add(p.pred)
+                    pipes_to_delete.update({p, p1})
                 
             else:
                 # just a normal pipe
                 pass
 
+        
+        for key in nodes_to_delete:
+            logging.info(f"Deleting node {key} from the network...")
+            del network.nodes[key]
+            logging.info(f"Node {key} deleted from the network")
+
         for p in pipes_to_delete:
-            del network.pipes[p.pred]
+            logging.info(f"Deleting pipe {p.succ} from the network...")
+            del network.pipes[p.succ]
+            logging.info(f"Pipe {p.succ} deleted from the network")
 
         for p in pipes_to_add:
-            network.pipes[p.pred] = p
-
-        for key in nodes_to_delete:
-            del network.nodes[key]
+            logging.info(f"Adding pipe {p.succ} to the network...")
+            network.pipes[p.succ] = p
+            logging.info(f"Pipe {p.succ} added to the network")
 
         logging.info(f"Removed {len(pipes_to_delete)} pipes and {len(nodes_to_delete)} nodes from the network")
         logging.info(f"Added {len(pipes_to_add)} pipes to the network")

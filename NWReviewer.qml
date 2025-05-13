@@ -11,8 +11,12 @@ Rectangle {
         id: osmPlugin
         name: "osm"
         PluginParameter {
-            name: "osm.useragent"
+            name: "osm.useragent";
             value: "Agua Para La Vida - a NGO focused on providing water distribution to poor rural areas in Nicaragua"
+        }
+        PluginParameter {
+            name: "osm.mapping.custom.host"
+            value: "https://tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=3bd6f8f6a22642fca20239662f8e69a2"
         }
     }
 
