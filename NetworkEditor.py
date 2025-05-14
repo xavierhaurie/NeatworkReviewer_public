@@ -39,14 +39,14 @@ class NetworkEditor:
                 n1 = Node()
                 n1.name = p.succ + "^"
                 n1.height = min(pred_node.height, succ_node.height)
-                n1.latitude = succ_node.latitude + 0.2 * one_meter_delta_lat
-                n1.longitude = succ_node.longitude + 0.1 * one_meter_delta_lat
+                n1.latitude = succ_node.latitude + 20 * one_meter_delta_lat
+                n1.longitude = succ_node.longitude + 10 * one_meter_delta_lat
 
                 n2 = Node()
                 n2.name = p.succ + "^^"
                 n2.height = min(pred_node.height, succ_node.height)
-                n2.latitude = succ_node.latitude + 0.1 * one_meter_delta_lat
-                n2.longitude = succ_node.longitude + 0.1 * one_meter_delta_lat
+                n2.latitude = succ_node.latitude + 10 * one_meter_delta_lat
+                n2.longitude = succ_node.longitude + 10 * one_meter_delta_lat
 
                 if n1.name in network.nodes.keys() :
 
@@ -90,10 +90,10 @@ class NetworkEditor:
             # is at a height greater than the predecessor node's height
             elif not pred_node.is_source and succ_node.height > pred_node.height:
                 n1 = Node()
-                n1.name = p.succ + "P"
+                n1.name = p.succ + "^^"
                 n1.height = min(pred_node.height, succ_node.height)
-                n1.latitude = succ_node.latitude + 0.1 * one_meter_delta_lat
-                n1.longitude = succ_node.longitude + 0.1 * one_meter_delta_lat
+                n1.latitude = succ_node.latitude + 10.0 * one_meter_delta_lat
+                n1.longitude = succ_node.longitude + 10.0 * one_meter_delta_lat
 
                 nodes_to_add += [n1]
 
@@ -135,7 +135,7 @@ class NetworkEditor:
         for key in network.pipes.keys():
             # note that key == p.succ by design
             p = network.pipes[key]
-            if p.pred.endswith('^') and '^^' not in p.pred:
+            if p.pred.endswith('^^'):
                 succ = network.nodes[p.succ]
                 if succ.is_faucet:
                     # 3 fictitious pipes
@@ -180,23 +180,32 @@ class NetworkEditor:
                     pipes_to_delete.update({p, p1})
                 
             else:
-                # just a normal pipe
+                # just a normal pipe    
                 pass
 
         
         for key in nodes_to_delete:
+            
             logging.info(f"Deleting node {key} from the network...")
+            
             del network.nodes[key]
+            
             logging.info(f"Node {key} deleted from the network")
 
         for p in pipes_to_delete:
+            
             logging.info(f"Deleting pipe {p.succ} from the network...")
+            
             del network.pipes[p.succ]
+            
             logging.info(f"Pipe {p.succ} deleted from the network")
 
         for p in pipes_to_add:
+            
             logging.info(f"Adding pipe {p.succ} to the network...")
+            
             network.pipes[p.succ] = p
+            
             logging.info(f"Pipe {p.succ} added to the network")
 
         logging.info(f"Removed {len(pipes_to_delete)} pipes and {len(nodes_to_delete)} nodes from the network")
