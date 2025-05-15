@@ -92,8 +92,8 @@ class NetworkEditor:
                 n1 = Node()
                 n1.name = p.succ + "^^"
                 n1.height = min(pred_node.height, succ_node.height)
-                n1.latitude = succ_node.latitude + 10.0 * one_meter_delta_lat
-                n1.longitude = succ_node.longitude + 10.0 * one_meter_delta_lat
+                n1.latitude = succ_node.latitude + 0.1 * one_meter_delta_lat
+                n1.longitude = succ_node.longitude + 0.1 * one_meter_delta_lat
 
                 nodes_to_add += [n1]
 
