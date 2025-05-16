@@ -97,7 +97,7 @@ Rectangle {
                         Text {
                             id: labelText
                             text: model.name
-                            font.pixelSize: 12
+                            font.pixelSize: 20
                             color: "black"
                             
                             MouseArea {
