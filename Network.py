@@ -225,11 +225,11 @@ class Flow:
         f.flow_min = float(parsed_elements[2])  
         f.flow_mean = float(parsed_elements[3])
         f.flow_max = float(parsed_elements[4])
-        # TODO: check if setting the variability to 0 when a '?' is in the data is the  correct
+        # TODO: check if setting the flow_variability to 0 when a '?' is in the data is the  correct
         # way to handle it
-        f.variability = 0 if parsed_elements[5] == '?' else float(parsed_elements[5])
-        f.ltpt1 = float(parsed_elements[6])
-        f.gtpt3 = float(parsed_elements[7])
+        f.flow_variability = 0 if parsed_elements[5] == '?' else float(parsed_elements[5])
+        f.below_low_threshold = float(parsed_elements[6])
+        f.above_high_threshold = float(parsed_elements[7])
         f.num_failures = int(parsed_elements[8])
 
         return f

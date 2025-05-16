@@ -125,7 +125,7 @@ Make and distribute new version:
 
 When using the latest version of pyinstallter, that is version 6.x, the way that
 it puts things together makes Windows 10 Defender's think there is a virus in the file.
-
+cd
 c.f. https://search.brave.com/search?q=pyinstaller+generates+a+file+with+a+virus+on+Windows+Defender+10&source=desktop&summary=1&conversation=b67b84c2165b8f3305a50f
 
 Summary of the issue as per Brave (the browser): 
