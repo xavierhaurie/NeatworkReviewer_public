@@ -643,19 +643,7 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
     # show plots
     def show_sims__(self):
         
-        # self.sim_viewer.show_all_plots()
-
-        """Show simulation results in a tabbed window."""
-        # Create a new window with tabs for plots
-        self.plot_viewer = TabPlotViewer()
-        self.plot_viewer.setWindowTitle("Simulation Results")
-        self.plot_viewer.resize(900, 700)
-        
-        # Display plots
-        self.plot_viewer.display_plots(self.sim_viewer)
-        
-        # Show the window
-        self.plot_viewer.show()
+        self.sim_viewer.show_all_plots()
         
 
     def quit__(self, _):

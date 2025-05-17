@@ -15,9 +15,12 @@ class SimViewer():
     def __init__(self, network, main_window):
         self.data = network
         self.main_window = main_window
+        self.plts = []
 
 
     def show_all_plots(self):
+
+        plt.close('all')
 
         self.show_avg_flow_plot()
         self.show_pct_too_low()
