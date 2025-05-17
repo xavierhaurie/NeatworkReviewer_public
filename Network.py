@@ -198,10 +198,12 @@ class Orifice:
         o = Orifice()
 
         o.diameter = float(parsed_elements[0])
-        o.field_7 = parsed_elements[1]
-        o.field_8 = parsed_elements[2]
-        o.field_9 = parsed_elements[3]
-        o.field_10 = parsed_elements[4]
+        o.field_1 = parsed_elements[0]
+        o.field_2 = parsed_elements[1]
+        o.field_3 = parsed_elements[2]
+        o.field_4 = parsed_elements[3]
+        o.field_5 = parsed_elements[4]
+        o.field_6 = parsed_elements[5]
        
         return o
 

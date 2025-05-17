@@ -11,7 +11,7 @@ from Network import Network, COORDINATES_MODE, COORDINATES_MODE_UTM, COORDINATES
 from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
 from SimViewer import SimViewer
-from widgets import ModalAlert, CoordinateDialog, MapCenterDialog, OkCancelDialog
+from widgets import ModalAlert, CoordinateDialog, SpatialSeparationFactorDialog, MapCenterDialog, OkCancelDialog
 import logging
 from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
 
@@ -117,6 +117,8 @@ class MainWindow(QMainWindow):
         else:
             self.coordinate_manager.latitude = 0.0
             self.coordinate_manager.longitude = 0.0
+
+        self.set_spatial_separation_factor__()
 
 
     def init_map_data_model(self):
@@ -230,6 +232,19 @@ class MainWindow(QMainWindow):
             self.update_window_title()
 
 
+    def set_spatial_separation_factor__(self):
+
+        logging.info("Interactively setting spatial factor, called from UI")
+
+        dialog = SpatialSeparationFactorDialog(1.0)
+        success = dialog.exec()
+
+        if success:
+            new_spatial_separation_factor = dialog.getValue()
+            self.spatial_separation_factor = new_spatial_separation_factor
+            logging.info(f"set spatial separationfactor: {self.spatial_separation_factor}")
+
+
     def set_center_node__(self):
 
         logging.info("Interactively setting the center of the map to a node")
@@ -240,15 +255,15 @@ class MainWindow(QMainWindow):
             success = dialog.exec()
 
             if success:
-                    node_name = dialog.getValue()
-                    node = self.network.nodes.get(node_name)
-                    if node is None:
-                        logging.error(f"node {node_name} not found")
-                        self.alert = ModalAlert(f"Node {node_name} not found")
-                        self.alert.exec()
-                        return False
-                    else:
-                        self.center_map__(node)
+                node_name = dialog.getValue()
+                node = self.network.nodes.get(node_name)
+                if node is None:
+                    logging.error(f"node {node_name} not found")
+                    self.alert = ModalAlert(f"Node {node_name} not found")
+                    self.alert.exec()
+                    return False
+                else:
+                    self.center_map__(node)
         except Exception as e:
             logging.error(f"Error setting center node: {e}")
             self.alert = ModalAlert(f"Error setting center node: {e}")
@@ -260,7 +275,7 @@ class MainWindow(QMainWindow):
     
     def add_elements_to_map(self):
 
-####### !!!!!! at this point the nodes have been cleared
+        ####### !!!!!! at this point it is assumed that the nodes have been cleared
         logging.info("update the map with new nodes and pipes:")
 
         if len(self.network.nodes.keys()) > 0:
@@ -383,6 +398,8 @@ class MainWindow(QMainWindow):
                 
                 logging.info("file content was read in:")
                 logging.info(f"first 100 characters: {content[0:99]}")
+
+                file.close()
         else:
             
             logging.info("file name not captured. Aborting loading a file.")
@@ -401,8 +418,7 @@ class MainWindow(QMainWindow):
 and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         
         self.network = Network(file_name_root, file_extension)
-        self.network_fib = Network(file_name_root, file_extension)
-
+        
         logging.info("populating the 'regular' network")
         
         self.load_network_from_text(self.network, content, file_name_root, file_extension)
@@ -412,19 +428,49 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
             
             logging.info("populating the 'fibbed' network, ahead of time.")
             
+            self.network_fib = Network(file_name_root, file_extension)
             self.load_network_from_text(self.network_fib, content, file_name_root, file_extension)
             if not 'SF' in self.file_name:
                 # The following modifies the network in place
-                NetworkEditor.insert_temporary_nodes_for_pressure_constraints(self.network_fib)
+                NetworkEditor.insert_temporary_nodes_for_pressure_constraints(self.network_fib, self.spatial_separation_factor)
             # if 'SF' is in the file name, it means we'just loaded a fibbed and imporived network.
             # It's something a `user should not do, but if they do they will see node names like "node^^" and "node^"
             # which should alert them to the fact that they are trying to fib + improve
             # an already fibbed + improved network
-        else:
-            # The following modifies the network in place
+        elif (file_extension == '.sim'):
+            pass
+
+        elif (file_extension != '.dsg'):
+            
+            logging.info(f"Tried to clean-up a file that is not a .dsg or .sim file: {file_name}")
+
+        else: # it's a .dsg file
+            
+            text_dsg_NW = NetworkExport.export_to_string(self.network)
+            
+            logging.info("========================================================")
+            logging.info(".dsg network from NeatWork:")
+            logging.info(text_dsg_NW)
+            logging.info("")
+            logging.info("========================================================")
+
             NetworkEditor.remove_temporary_nodes_for_pressure_constraints(self.network)
-            self.network_fib = None
-        
+            text_dsg_clean = NetworkExport.export_to_string(self.network)
+
+            logging.info("========================================================")
+            logging.info(text_dsg_clean)
+            logging.info("")
+            logging.info("========================================================")
+            
+            
+            # save to a file
+            # assume the file that was read in has been closed
+            with open(file_name + file_extension, 'w') as f:
+                f.write(text_dsg_clean)
+                f.close
+                self.alert = ModalAlert(f"{file_name + file_extension} was automatically cleaned up and saved.")
+                self.alert.exec()
+
         self.clear_map()
         self.add_elements_to_map()
         self.update_window_title()  
@@ -559,12 +605,13 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         logging.info("========================================================")
         logging.info("original network:")
         
-        text_orig = NetworkExport.tpo_content(self.network)
+        text_orig = NetworkExport.export_to_string(self.network)
         # log the original design. It can be a few thousand lines, but invaluable for debugging
         logging.info(text_orig)
 
         # IMPORTANT, SIDE EFFECT: modifies self.network in place
           
+        
         NetworkEditor.improve_design(self.network_fib, sf)
 
         # log the improved design
@@ -572,7 +619,7 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         logging.info("========================================================")
         logging.info("improved network:")
         
-        text_sf = NetworkExport.tpo_content(self.network_fib)
+        text_sf = NetworkExport.export_to_string(self.network_fib)
 
         logging.info(text_sf)
         logging.info("========================================================")

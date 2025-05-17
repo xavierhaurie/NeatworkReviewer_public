@@ -10,13 +10,13 @@ class NetworkExport:
 
 
     @staticmethod
-    def tpo_content(network):
+    def export_to_string(network):
 
         if (COORDINATES_MODE != COORDINATES_MODE_LAT_LONG):
 
             logging.error(f"Only {COORDINATES_MODE_LAT_LONG} coordinates mode is supported for this operation")
 
-            raise Exception(f"Attempted to add export network in coordinate mode {COORDINATES_MODE}")
+            raise Exception(f"Attempted to applying export network in coordinate mode {COORDINATES_MODE}")
 
         str = ''
         str += '\n!Nodes'
@@ -46,32 +46,35 @@ class NetworkExport:
         if network.file_extension == '.tpo':
             return str
         
+        # Fere here on we should assume that we are exporting to a design file. 
+        # We never export simulation files
         str += '\n!loadfactor'
-        for factor in network.load_factor:
-            str += f"\n{factor.name},{factor.value},{factor.field_3}"
+        for key in network.load_factors.keys():
+            factor = network.load_factors[key]
+            str += f"\n{factor.node_name},{factor.load_factor},{factor.field_3}"
         
         str += '\n!Diameters'
         for key in network.diameters.keys():
             diameter = network.diameters[key]
-            str += f"\n{diameter.name1},{diameter.name2},{diameter.value1},{diameter.value1},{diameter.field_5},{diameter.field_6},{diameter.field_7},{diameter.field_8},{diameter.field_9}"
+            str += f"\n{diameter.id},{diameter.diam_inch},{diameter.length_maybe},{diameter.diameter},{diameter.cost},{diameter.max_pressure},{diameter.field_7},{diameter.field_8},{diameter.field_9}"
         
         str += '\n!Orifices'
         for key in network.orifices.keys():
             orifice = network.orifices[key]
-            if (orifice.field_1 == 'Global average'):
+            if orifice.field_1 == 'Global average':
                 str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10}"
-            elif ('->' in orifice.field_1):
+            elif '->' in orifice.field_1:
                 str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5}"
             elif hasattr(orifice, 'field_11'):
                 str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10},{orifice.field_11}"
             elif hasattr(orifice, 'field_10'):
                 str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10}"
             else:
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4}"    
-        
-        str += '\n!properties'
-        for prop in network.properties:
-            str += f"\n{prop.name},{prop.value1},{prop.value2}"
+                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6}" 
+        # is this garbage or did we miss something?
+        # str += '\n!properties'
+        # for prop in network.default_properties:
+        #     str += f"\n{prop.name},{prop.value1},{prop.value2}"
 
         return str
     

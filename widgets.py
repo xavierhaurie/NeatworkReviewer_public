@@ -121,6 +121,36 @@ the azimuth to 90°, south to 180°, and west to 270°"""
 
         return self.input_lat.value(), self.input_lon.value(), self.input_az.value()
     
+class SpatialSeparationFactorDialog(QDialog):
+
+    def __init__(self, spatial_separation_factor):
+
+        super().__init__()
+        self.setWindowTitle("Spatial Separation Factor")
+        self.setGeometry(450, 350, 200, 130)
+
+        layout = QFormLayout()
+
+        self.label = QLabel("Spatial Separation Factor:")
+        self.input = QDoubleSpinBox()
+        self.input.setMinimum(0.0)
+        self.input.setMaximum(1000.0)
+        self.input.setValue(spatial_separation_factor)
+        layout.addRow(self.label, self.input)
+
+        self.buttonBox = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+        layout.addRow(self.buttonBox)
+
+        self.setLayout(layout)
+        self.setModal(True)
+
+
+    def getValue(self):
+
+        return self.input.value()
+     
 
 class MapCenterDialog(QDialog):
 
