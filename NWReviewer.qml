@@ -10,14 +10,20 @@ Rectangle {
     Plugin {
         id: osmPlugin
         name: "osm"
-        PluginParameter {
-            name: "osm.useragent";
-            value: "Agua Para La Vida - a NGO focused on providing water distribution to poor rural areas in Nicaragua"
+        PluginParameter { 
+                name: "osm.mapping.providersrepository.address"; 
+                value: "https://tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=3bd6f8f6a22642fca20239662f8e69a2";
+                // value: "https://tile.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=3bd6f8f6a22642fca20239662f8e69a2";
+                // keep track of usage here: https://manage.thunderforest.com/dashboard, wvwn though we are hiding the map with a rectangle
         }
-        PluginParameter {
-            name: "osm.mapping.custom.host"
-            value: "https://tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=3bd6f8f6a22642fca20239662f8e69a2"
-        }
+        // PluginParameter {
+        //     name: "osm.useragent";
+        //     value: "Agua Para La Vida - a NGO focused on providing water distribution to poor rural areas in Nicaragua"
+        // }
+        // PluginParameter {
+        //     name: "osm.mapping.custom.host"
+        //     value: "https://tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=3bd6f8f6a22642fca20239662f8e69a2"
+        // }
     }
 
     Map {
@@ -27,7 +33,13 @@ Rectangle {
         anchors.margins: 10
         plugin: osmPlugin
         center: QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude)
+        Rectangle {
+            anchors.fill: parent
+            color: "white" // You can choose any color or transparency
+            z: 1 // Ensure the Rectangle is above the map
+        }
         MapItemView {
+            z: 2
             model: segmentmodel
             delegate: MapPolyline {
                 path: [
@@ -50,6 +62,7 @@ Rectangle {
             }
         }
         MapItemView {
+            z: 3
             model: markermodel
             delegate: MapQuickItem {
                 coordinate: model.position
@@ -79,6 +92,7 @@ Rectangle {
             }
         }
         MapItemView {
+            z: 4
             model: markermodel
             delegate: MapQuickItem  {
                 coordinate: model.position
