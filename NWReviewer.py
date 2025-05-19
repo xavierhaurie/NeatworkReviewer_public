@@ -230,9 +230,16 @@ class MainWindow(QMainWindow):
             # self.clear_map()
             self.add_elements_to_map()
             self.update_window_title()
-
+        else:
+            raise RuntimeError("Reference coordinates not set")
+        
 
     def set_spatial_separation_factor__(self):
+
+        # logging.info("setting the spatial separation factor as a constant")   
+        # self.spatial_separation_factor = 100
+        # logging.info(f"set spatial separationfactor: {self.spatial_separation_factor}")
+        # return
 
         logging.info("Interactively setting spatial factor, called from UI")
 
@@ -243,7 +250,9 @@ class MainWindow(QMainWindow):
             new_spatial_separation_factor = dialog.getValue()
             self.spatial_separation_factor = new_spatial_separation_factor
             logging.info(f"set spatial separationfactor: {self.spatial_separation_factor}")
-
+        else:
+            raise RuntimeError("Spatial separation factor not set")
+        
 
     def set_center_node__(self):
 
@@ -455,6 +464,7 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
             logging.info("========================================================")
 
             NetworkEditor.remove_temporary_nodes_for_pressure_constraints(self.network)
+            NetworkEditor.remove_load_factors_for_temporary_nodes(self.network)
             text_dsg_clean = NetworkExport.export_to_string(self.network)
 
             logging.info("========================================================")

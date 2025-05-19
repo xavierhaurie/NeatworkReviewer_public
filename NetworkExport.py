@@ -108,14 +108,27 @@ class NetworkExport:
         n_data = {
             'id': [],
             'label': [],
+            'name': [],
+            'is_faucet': [],
+            'is_source': [],
             'geometry': [],
-            'color': []
+            'color': [],
+            'orifice_ideal': [],
+            'orifice_commercial': [],
+            'height': [],
         }
         for g_node, g_data in G.nodes(data=True):
             n_data['id'].append(g_node)
             n_data['label'].append(g_data['label'])
-            n_data['geometry'].append(Point(g_data['pos'][1](), g_data['pos'][0]()))  # Note: (longitude, latitude)
+            n_data['name'].append(g_data['name'])
             n_data['color'].append(g_data['color'])
+            n_data['is_faucet'].append(g_data['is_faucet'], 0)
+            n_data['is_source'].append(g_data['is_source'], 0)
+            n_data['orifice_ideal'].append(g_data.get('orifice_ideal', ''))  # Add orifice if it exists
+            n_data['orifice_commercial'].append(g_data.get('orifice_commercial', ''))  # Add orifice if it exists
+            n_data['height'].append(g_data['height'])
+            n_data['geometry'].append(Point(g_data['pos'][1](), g_data['pos'][0]()))  # Note: (longitude, latitude)
+            
 
         nodes_gdf = gpd.GeoDataFrame(n_data, crs="EPSG:4326")
 
@@ -124,15 +137,25 @@ class NetworkExport:
             'pred': [],
             'succ': [],
             'length': [],
-            # 'diameter': [],
+            'diameter': [],
             'label': [],
-            'geometry': []
+            'geometry': [],
+            'length_1': [],
+            'length_2': [],
+            'diameter_id_1': [],
+            'diameter_id_2': [],
+            'field_8': [],
         }
         for u, v, g_data in G.edges(data=True):
             edge_data['pred'].append(u)
             edge_data['succ'].append(v)
-            edge_data['length'].append(g_data['length'])
+            edge_data['length_1'].append(g_data['length_1'])
+            edge_data['length_2'].append(g_data['length_2'])
+            edge_data['diameter_id_1'].append(g_data['diameter_id_1'])
+            edge_data['diameter_id_2'].append(g_data['diameter_id_2'])
+            edge_data['diameter'].append(g_data['diameter'])
             edge_data['label'].append(g_data['label'])
+            edge_data['field_8'].append(g_data['field_8'])
             edge_data['geometry'].append(LineString([Point(G.nodes[u]['pos'][1](), G.nodes[u]['pos'][0]()),
                                                     Point(G.nodes[v]['pos'][1](), G.nodes[v]['pos'][0]())]))
 

@@ -212,6 +212,21 @@ class NetworkEditor:
         logging.info(f"Added {len(pipes_to_add)} pipes to the network")
 
 
+    def remove_load_factors_for_temporary_nodes(network):
+
+        load_factores_to_delete = set()
+
+        for node_name in network.load_factors.keys():
+            if '^' in node_name:
+                load_factores_to_delete.add(node_name)
+            else:
+                logging.info(f"Load factor for {node_name} not deleted from the network")
+
+        for node_name in load_factores_to_delete:
+            del network.load_factors[node_name]
+            logging.info(f"Deleted load factor for {node_name} from the network")
+
+
     # This function is used to improve the design of the network by adjusting the heights of nodes
     def improve_design(net, sf=1.0):
 
