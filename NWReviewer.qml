@@ -35,7 +35,7 @@ Rectangle {
         center: QtPositioning.coordinate(coordinate_manager.latitude, coordinate_manager.longitude)
         Rectangle {
             anchors.fill: parent
-            color: "white" // You can choose any color or transparency
+            color: "white" 
             z: 1 // Ensure the Rectangle is above the map
         }
         MapItemView {

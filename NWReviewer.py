@@ -236,22 +236,22 @@ class MainWindow(QMainWindow):
 
     def set_spatial_separation_factor__(self):
 
-        # logging.info("setting the spatial separation factor as a constant")   
-        # self.spatial_separation_factor = 100
-        # logging.info(f"set spatial separationfactor: {self.spatial_separation_factor}")
-        # return
+        logging.info("setting the spatial separation factor as a constant")   
+        self.spatial_separation_factor = 100
+        logging.info(f"set spatial separationfactor: {self.spatial_separation_factor}")
+        return
 
-        logging.info("Interactively setting spatial factor, called from UI")
+        # logging.info("Interactively setting spatial factor, called from UI")
 
-        dialog = SpatialSeparationFactorDialog(1.0)
-        success = dialog.exec()
+        # dialog = SpatialSeparationFactorDialog(1.0)
+        # success = dialog.exec()
 
-        if success:
-            new_spatial_separation_factor = dialog.getValue()
-            self.spatial_separation_factor = new_spatial_separation_factor
-            logging.info(f"set spatial separationfactor: {self.spatial_separation_factor}")
-        else:
-            raise RuntimeError("Spatial separation factor not set")
+        # if success:
+        #     new_spatial_separation_factor = dialog.getValue()
+        #     self.spatial_separation_factor = new_spatial_separation_factor
+        #     logging.info(f"set spatial separationfactor: {self.spatial_separation_factor}")
+        # else:
+        #     raise RuntimeError("Spatial separation factor not set")
         
 
     def set_center_node__(self):
