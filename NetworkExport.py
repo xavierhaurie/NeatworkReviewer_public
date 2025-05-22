@@ -22,7 +22,7 @@ class NetworkExport:
         str += '\n!Nodes'
         for key in network.nodes.keys():
             node = network.nodes[key]
-            if network.file_extension == '.tpo':
+            if network.file_name_extension == '.tpo':
                 str += f"\n{node.name},{node.height:.2f},{node.longitude},{node.latitude},{node.num_faucets},{2 if node.is_faucet else 0 if node.is_source else 1}"
             else:
                 str += f"\n{node.name},{node.height:.2f},{node.longitude},{node.latitude},{node.ideal_orifice},{node.commercial_orifice},{2 if node.is_faucet else 0 if node.is_source else 1}"
@@ -30,7 +30,7 @@ class NetworkExport:
         str += '\n!Pipes'
         for pipe_key in network.pipes.keys():
             pipe = network.pipes[pipe_key]
-            if network.file_extension == '.tpo':
+            if network.file_name_extension == '.tpo':
                 # pipe = network.pipes[pipe.pred]
                 str += f"\n{pipe.pred},{pipe.succ},{pipe.length}"
             else:
@@ -43,7 +43,7 @@ class NetworkExport:
         
         # If outputing a network topology file (.tpo), we've done everything that needed
         # to be done here. So return from the function.
-        if network.file_extension == '.tpo':
+        if network.file_name_extension == '.tpo':
             return str
         
         # Fere here on we should assume that we are exporting to a design file. 
@@ -120,10 +120,8 @@ class NetworkExport:
         for g_node, g_data in G.nodes(data=True):
             n_data['id'].append(g_node)
             n_data['label'].append(g_data['label'])
-            n_data['name'].append(g_data['name'])
+            n_data['name'].append(g_node)
             n_data['color'].append(g_data['color'])
-            n_data['is_faucet'].append(g_data['is_faucet'], 0)
-            n_data['is_source'].append(g_data['is_source'], 0)
             n_data['orifice_ideal'].append(g_data.get('orifice_ideal', ''))  # Add orifice if it exists
             n_data['orifice_commercial'].append(g_data.get('orifice_commercial', ''))  # Add orifice if it exists
             n_data['height'].append(g_data['height'])

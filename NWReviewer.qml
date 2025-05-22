@@ -1,7 +1,27 @@
+/******************************************************************************
+*                                                                             * 
+*  This QML file sets up most of the functionality of the map object:         * 
+*                                                                             * 
+*  1. Identifies the tile server to use                                       * 
+*                                                                             * 
+*  2. In the following order, diplays segments, nodes, and node labels (such  * 
+*  that segments are at the bottom while node labels are at the top)          * 
+*                                                                             * 
+*  3. sets up handlers/hooks for showing popup info boxes for nodes and       * 
+*  properties (i.e. pipes) when they are clicked                              * 
+*                                                                             * 
+*  4. Fit-to-screen and center-to-a-node functionalities, which require       * 
+*  slightly sophisticated and/or kludgey handlers involving timers to ensure  * 
+*  that the map is fully loaded before these actions are undertaken           * 
+*                                                                             * 
+******************************************************************************/
+
+
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtLocation 5.15
 import QtPositioning 5.15
+
 
 Rectangle {
     id: map_container
@@ -10,12 +30,12 @@ Rectangle {
     Plugin {
         id: osmPlugin
         name: "osm"
-        PluginParameter { 
-                name: "osm.mapping.providersrepository.address"; 
-                value: "https://tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=3bd6f8f6a22642fca20239662f8e69a2";
-                // value: "https://tile.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=3bd6f8f6a22642fca20239662f8e69a2";
-                // keep track of usage here: https://manage.thunderforest.com/dashboard, wvwn though we are hiding the map with a rectangle
-        }
+        // PluginParameter { 
+        //         name: "osm.mapping.providersrepository.address"; 
+        //         value: "https://tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=3bd6f8f6a22642fca20239662f8e69a2";
+        //         // value: "https://tile.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=3bd6f8f6a22642fca20239662f8e69a2";
+        //         // keep track of usage here: https://manage.thunderforest.com/dashboard, even though we are hiding the map with a rectangle
+        // }
         // PluginParameter {
         //     name: "osm.useragent";
         //     value: "Agua Para La Vida - a NGO focused on providing water distribution to poor rural areas in Nicaragua"

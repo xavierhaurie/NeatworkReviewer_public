@@ -1,5 +1,43 @@
+################################################################################
+#                                                                              #
+# NWReviewer.py - NeatWork Reviewer                                                            #
+#                                                                              # 
+# The Reviewer tool is a standalone program that works with .tpo, .dsg, and    #
+# .sim files. It enables the analysis and modification ofdesign data and is    #
+# used in conjunction with NeatWork.                                           #
+#                                                                              #
+# Reviewer performs the following operations:                                  #
+#                                                                              #
+# 1. It opens a .tpo, .dsg, or .sim file and generates a map representation    #
+# of the network, including the attributes attached to nodes and arcs,         #
+# provided that the .tpo file includes node coordinates expressed in           #
+# longitude and latitude.                                                      #
+#                                                                              #
+# 2. It creates graphical representations based on NeatWork-4’s statistical    #
+# simulation tables.                                                           #
+#                                                                              #
+# 3. It offers an innovative method for finding a more efficient design.       #
+#                                                                              #
+# 4. It corrects an error related to the constraint on hydrostatic pressure.   #
+#                                                                              #
+# 5. It exports to Graphic Information Systems (GIS) via shape files           #
+#                                                                              #
+# 6. It offers basic map navigation operations (pan, zoom, fit to screen,      #
+# search node)                                                                 #
+#                                                                              #
+# For more information, please refer to the NeatWork documentation:            #
+#                                                                              #
+#   https://www.ordecsys.com/page/neatwork?lang=en                             #
+#                                                                              #
+# Reviewer is not integrated into NeatWork. Actions must alternate between     #
+# NeatWork and Reviewer. This is a temporary solution.                         #
+#                                                                              #
+################################################################################
+
+
 import sys
 import os
+from traceback import print_exc
 from PyQt5 import QtCore, QtPositioning
 from PyQt5.QtCore import QUrl, pyqtSlot
 from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog, QDialog
@@ -10,6 +48,7 @@ from math import sqrt, atan2, degrees
 from Network import Network, COORDINATES_MODE, COORDINATES_MODE_UTM, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_CARTESIAN
 from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
+from NetworkParser import NetworkParser
 from SimViewer import SimViewer
 from widgets import ModalAlert, CoordinateDialog, SpatialSeparationFactorDialog, MapCenterDialog, OkCancelDialog
 import logging
@@ -45,9 +84,9 @@ class MainWindow(QMainWindow):
 
         self.setGeometry(100, 100, 900, 700)
  
-        # Create the menu bar
-        # menu_bar = self.menuBar()
-        # file_menu = menu_bar.addMenu("File")
+        # Create the menu bar. Functions whose name ends in '__', except for
+        # __init__, are the event handlers associated with the menu items.
+        # Note that the menu bar has no drop-down items. Drop-downs are not needed.
         
         self.open_action = QAction("Open...", self)
         self.open_action.triggered.connect(self.open_file__)
@@ -118,6 +157,8 @@ class MainWindow(QMainWindow):
             self.coordinate_manager.latitude = 0.0
             self.coordinate_manager.longitude = 0.0
 
+        # this has to do with the positioning of fictitious nodes used to improve
+        # the design
         self.set_spatial_separation_factor__()
 
 
@@ -140,6 +181,9 @@ class MainWindow(QMainWindow):
         self.map_view.rootContext().setContextProperty("coordinate_manager", self.coordinate_manager)
         self.map_view.rootContext().setContextProperty("markermodel", self.markermodel)
         self.map_view.rootContext().setContextProperty("segmentmodel", self.segmentmodel)
+        
+        # The QML source file implements a great part of the functionality in the map area
+        # below the menu bar. See comments in the source file.
         self.map_view.setSource(self.qml_source('NWReviewer.qml'))
         self.map_container = QWidget.createWindowContainer(self.map_view)
         self.layout.addWidget(self.map_container)      
@@ -147,7 +191,7 @@ class MainWindow(QMainWindow):
 
     def clear_map__(self):
 
-        logging.info("clear the map when called from UI")
+        logging.info("cleared the map when called from UI")
 
         # maybe we can remember the coordinates that we started with when the user entered them in the UI
         self.clear_map()
@@ -236,9 +280,13 @@ class MainWindow(QMainWindow):
 
     def set_spatial_separation_factor__(self):
 
-        logging.info("setting the spatial separation factor as a constant")   
-        self.spatial_separation_factor = 100
-        logging.info(f"set spatial separationfactor: {self.spatial_separation_factor}")
+        logging.info("Setting the spatial separation factor as a constant")
+
+        # a value of 1.0 generates fictitious nodes 0.1m away from the original nodes 
+        self.spatial_separation_factor = 10
+        
+        logging.info(f"Set spatial separation factor to {self.spatial_separation_factor}")
+        
         return
 
         # logging.info("Interactively setting spatial factor, called from UI")
@@ -366,7 +414,7 @@ class MainWindow(QMainWindow):
             self.center_map_action.setEnabled(False)
             self.export_action.setEnabled(False)
             self.improve_action.setEnabled(False)
-        if self.network.file_extension == '.sim':
+        if self.network.file_name_extension == '.sim':
             self.plots_action.setEnabled(True)
         else:
             self.plots_action.setEnabled(False)
@@ -418,27 +466,27 @@ class MainWindow(QMainWindow):
         self.clear_map()
         self.init_or_clear_network()
         self.file_name = file_name
-        file_name, file_extension = os.path.splitext(file_name)
+        file_name, file_name_extension = os.path.splitext(file_name)
         file_name_root = (file_name).split('/')[-1]  
         
-        logging.info(f"file name extension: {file_extension}")
+        logging.info(f"file name extension: {file_name_extension}")
         logging.info(f"file name root: {file_name_root}")
         logging.info("""create 2 empty networks. A "regular" network, and its fibbed version (with the extra nodes
 and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         
-        self.network = Network(file_name_root, file_extension)
+        self.network = Network(file_name_root, file_name_extension)
         
         logging.info("populating the 'regular' network")
         
-        self.load_network_from_text(self.network, content, file_name_root, file_extension)
+        self.populate_network_from_text(self.network, content)
         
-        if (file_extension == '.tpo'):
+        if (file_name_extension == '.tpo'):
             # Make a copy of the network to be fibbed later. It's simpler than copying network later
             
             logging.info("populating the 'fibbed' network, ahead of time.")
             
-            self.network_fib = Network(file_name_root, file_extension)
-            self.load_network_from_text(self.network_fib, content, file_name_root, file_extension)
+            self.network_fib = Network(file_name_root, file_name_extension)
+            self.populate_network_from_text(self.network_fib, content)
             if not 'SF' in self.file_name:
                 # The following modifies the network in place
                 NetworkEditor.insert_temporary_nodes_for_pressure_constraints(self.network_fib, self.spatial_separation_factor)
@@ -446,10 +494,10 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
             # It's something a `user should not do, but if they do they will see node names like "node^^" and "node^"
             # which should alert them to the fact that they are trying to fib + improve
             # an already fibbed + improved network
-        elif (file_extension == '.sim'):
+        elif (file_name_extension == '.sim'):
             pass
 
-        elif (file_extension != '.dsg'):
+        elif (file_name_extension != '.dsg'):
             
             logging.info(f"Tried to clean-up a file that is not a .dsg or .sim file: {file_name}")
 
@@ -475,10 +523,10 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
             
             # save to a file
             # assume the file that was read in has been closed
-            with open(file_name + file_extension, 'w') as f:
+            with open(file_name + file_name_extension, 'w') as f:
                 f.write(text_dsg_clean)
                 f.close
-                self.alert = ModalAlert(f"{file_name + file_extension} was automatically cleaned up and saved.")
+                self.alert = ModalAlert(f"{file_name + file_name_extension} was automatically cleaned up and saved.")
                 self.alert.exec()
 
         self.clear_map()
@@ -487,9 +535,9 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         self.activate_menu_bar_items()
 
 
-    def load_network_from_text(self, network, content, file_name_root, file_extension):
+    def populate_network_from_text(self, network, content):
         
-        logging.info(f"parsing file content: {network.file_name_root}{network.file_extension}")
+        logging.info(f"parsing file content: {network.file_name_root}{network.file_name_extension}")
         
         self.sim_viewer = SimViewer(network, self)
 
@@ -498,14 +546,17 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         # parse the data, for any file type (.tpo, .dsg, .sim)
         try:
 
-            network.parse(content)
+            NetworkParser.ParseNetwork(network, content)
 
         except ValueError as e:
             
             logging.error(f"Error parsing network data: {e}\nExiting")
-            
+            logging.exception()
+
             print(f"Error parsing network data:\n{e}\nExiting")
             
+            print_exc()
+
             self.alert = ModalAlert(f"Error parsing network data:\n{e}\nExiting")
             self.alert.exec()
             sys.exit(1)
@@ -635,7 +686,7 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         logging.info("========================================================")
         
         # save to a file
-        proposed_filename = f"{self.network_fib.file_name_root}_SF{sf:.3}{self.network_fib.file_extension}"
+        proposed_filename = f"{self.network_fib.file_name_root}_SF{sf:.3}{self.network_fib.file_name_extension}"
         options = QFileDialog.Options()
         options |= QFileDialog.DontUseNativeDialog
         file_name, _ = QFileDialog.getSaveFileName(self, "Save File", proposed_filename, "All Files(*);;Text Files(*.txt)", options=options)
@@ -711,7 +762,7 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
 
         node_text =  f"{node.height:.1f}m"
         popup_text = f"{node.name}\nh: {node_text}"
-        if self.network.file_extension != '.tpo' and node.is_faucet:
+        if self.network.file_name_extension != '.tpo' and node.is_faucet:
                 popup_text += f"\norifice = {node.commercial_orifice}m"
         
         logging.debug(f"node coordinates: {node_coordinates}")
@@ -726,7 +777,7 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         node_succ = self.network.nodes[pipe.succ]
 
         popupText = f"{pipe.pred} - {pipe.succ}\nlength: {pipe.length:.3f}m"
-        ext = self.network.file_extension
+        ext = self.network.file_name_extension
         if ext != ".tpo":
             diameter_1 = self.network.diameters[pipe.diameter_id_1].diameter
             popupText += f"\n{pipe.diameter_id_1} : dist = {pipe.length_1}m, diam = {diameter_1}m"
@@ -1028,10 +1079,13 @@ if __name__ == "__main__":
     except Exception as e:
 
         logging.error(f"An error occurred while running the application: {e}")
-        
+
+        print_exc()
+
         print("An error occurred:")
         print(e)
-        window.alert = ModalAlert(
+        window = MainWindow()
+        if ('window' in locals()): window.alert = ModalAlert(
 f"""An error occurred while running the application:
 
 {e}

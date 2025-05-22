@@ -113,8 +113,6 @@ Make and distribute new version:
 
 - make a .exe distributable:
     pyinstaller --windowed --add-data=NWReviewer.qml:. NWReviewer.py
-- put the QML file in the same folder (it's in the dist/NWReviewer/_internals folder but that dowsn't help)
-    cp .\NWReviewer.qml dist/NWReviewer
 - Make the compressed distributable
     cd dist
     zip NWReviewer --- if you have zip installed

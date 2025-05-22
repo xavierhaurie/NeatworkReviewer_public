@@ -1,3 +1,8 @@
+################################################################################
+
+################################################################################
+
+
 from Network import Pipe, Node, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
 import logging
 
@@ -214,15 +219,15 @@ class NetworkEditor:
 
     def remove_load_factors_for_temporary_nodes(network):
 
-        load_factores_to_delete = set()
+        load_factors_to_delete = set()
 
         for node_name in network.load_factors.keys():
             if '^' in node_name:
-                load_factores_to_delete.add(node_name)
+                load_factors_to_delete.add(node_name)
             else:
                 logging.info(f"Load factor for {node_name} not deleted from the network")
 
-        for node_name in load_factores_to_delete:
+        for node_name in load_factors_to_delete:
             del network.load_factors[node_name]
             logging.info(f"Deleted load factor for {node_name} from the network")
 
