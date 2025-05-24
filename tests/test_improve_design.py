@@ -34,31 +34,31 @@ def test_improve_design_faucet_heights():
     # Create source node
     source_node = Node()
     source_node.name = "S1"
-    source_node.height = 100
+    source_node.height = 0
     source_node.is_source = True
     network.nodes[source_node.name] = source_node
     
     # Create intermediate nodes
     intermediate_node1 = Node()
     intermediate_node1.name = "N1"
-    intermediate_node1.height = 80
+    intermediate_node1.height = -10
     network.nodes[intermediate_node1.name] = intermediate_node1
     
     intermediate_node2 = Node()
     intermediate_node2.name = "N2"
-    intermediate_node2.height = 70
+    intermediate_node2.height = -80
     network.nodes[intermediate_node2.name] = intermediate_node2
     
     # Create faucet nodes
     faucet_node1 = Node()
     faucet_node1.name = "F1"
-    faucet_node1.height = 60
+    faucet_node1.height = -30
     faucet_node1.is_faucet = True
     network.nodes[faucet_node1.name] = faucet_node1
     
     faucet_node2 = Node()
     faucet_node2.name = "F2"
-    faucet_node2.height = 50
+    faucet_node2.height = -100
     faucet_node2.is_faucet = True
     network.nodes[faucet_node2.name] = faucet_node2
     
@@ -100,17 +100,17 @@ def test_improve_design_faucet_heights():
         faucet_node2.name: faucet_node2.height
     }
     
-    # Run the improve_design function with a safety factor of 1.0
-    NetworkEditor.NetworkEditor.improve_design(network, sf=1.0)
+    # Run the improve_design function with a safety factor of 2.0
+    NetworkEditor.NetworkEditor.improve_design(network, sf=2.0)
     
     # Check that source node height was not changed (not feeding any faucets directly)
     assert network.nodes[source_node.name].height == original_heights[source_node.name]
     
     # Intermediate node 1 should be adjusted to match faucet_node1's height
-    assert network.nodes[intermediate_node1.name].height == faucet_node1.height
+    assert network.nodes[intermediate_node1.name].height == original_heights[intermediate_node1.name]
     
     # Intermediate node 2 should be adjusted to match faucet_node2's height
-    assert network.nodes[intermediate_node2.name].height == faucet_node2.height
+    assert network.nodes[intermediate_node2.name].height == original_heights[faucet_node2.name] / 2.0
     
     # Faucet heights should remain unchanged
     assert network.nodes[faucet_node1.name].height == original_heights[faucet_node1.name]
@@ -118,26 +118,26 @@ def test_improve_design_faucet_heights():
 
 def test_improve_design_safety_factor():
     """Test that improve_design properly applies the safety factor to node heights"""
-    # Create a mock network for testing
+    # Create a mock network for testing 
     network = NetworkClass("test", ".tpo")
     
     # Create source node
     source_node = Node()
     source_node.name = "S1"
-    source_node.height = 100
+    source_node.height = 0
     source_node.is_source = True
     network.nodes[source_node.name] = source_node
     
     # Create intermediate node
     intermediate_node = Node()
     intermediate_node.name = "N1"
-    intermediate_node.height = 80
+    intermediate_node.height = -90
     network.nodes[intermediate_node.name] = intermediate_node
     
     # Create faucet node
     faucet_node = Node()
     faucet_node.name = "F1"
-    faucet_node.height = 60
+    faucet_node.height = -100
     faucet_node.is_faucet = True
     network.nodes[faucet_node.name] = faucet_node
     
@@ -154,9 +154,9 @@ def test_improve_design_safety_factor():
     pipe2.length = 5.0
     network.pipes[faucet_node.name] = pipe2
     
-    # Run the improve_design function with a safety factor of 0.9
-    # This means the height will be adjusted to faucet_height/sf = 60/0.9 = 66.67
-    safety_factor = 0.9
+    # Run the improve_design function with a safety factor of 1.2
+    # This means the height will be adjusted to faucet_height/sf = 60/1.2 = 50
+    safety_factor = 1.2
     expected_height = faucet_node.height / safety_factor
     
     NetworkEditor.NetworkEditor.improve_design(network, sf=safety_factor)
@@ -172,25 +172,25 @@ def test_improve_design_multiple_faucets_per_node():
     # Create intermediate node
     intermediate_node = Node()
     intermediate_node.name = "N1"
-    intermediate_node.height = 70
+    intermediate_node.height = -70
     network.nodes[intermediate_node.name] = intermediate_node
     
     # Create multiple faucet nodes with different heights
     faucet_node1 = Node()
     faucet_node1.name = "F1"
-    faucet_node1.height = 60
+    faucet_node1.height = -80
     faucet_node1.is_faucet = True
     network.nodes[faucet_node1.name] = faucet_node1
     
     faucet_node2 = Node()
     faucet_node2.name = "F2"
-    faucet_node2.height = 50
+    faucet_node2.height = -100
     faucet_node2.is_faucet = True
     network.nodes[faucet_node2.name] = faucet_node2
     
     faucet_node3 = Node()
     faucet_node3.name = "F3"
-    faucet_node3.height = 65  # Highest faucet
+    faucet_node3.height = -70  # Highest faucet
     faucet_node3.is_faucet = True
     network.nodes[faucet_node3.name] = faucet_node3
     

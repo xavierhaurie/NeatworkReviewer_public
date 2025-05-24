@@ -36,20 +36,20 @@ def test_insert_temp_nodes_for_faucet():
     # Create test nodes
     source_node = Node()
     source_node.name = "S1"
-    source_node.height = 100
+    source_node.height = -100
     source_node.latitude = 10.0
     source_node.longitude = 10.0
     source_node.is_source = True
     
     intermediate_node = Node()
     intermediate_node.name = "N1"
-    intermediate_node.height = 80
+    intermediate_node.height = -120
     intermediate_node.latitude = 10.1
     intermediate_node.longitude = 10.1
     
     faucet_node = Node()
     faucet_node.name = "F1"
-    faucet_node.height = 60
+    faucet_node.height = -140
     faucet_node.latitude = 10.2
     faucet_node.longitude = 10.2
     faucet_node.is_faucet = True
@@ -118,20 +118,20 @@ def test_insert_temp_nodes_for_uphill_node():
     # Create test nodes
     source_node = Node()
     source_node.name = "S1"
-    source_node.height = 100
+    source_node.height = -100 # 100
     source_node.latitude = 10.0
     source_node.longitude = 10.0
     source_node.is_source = True
     
     intermediate_node = Node()
     intermediate_node.name = "N1"
-    intermediate_node.height = 80
+    intermediate_node.height = -140 # 80
     intermediate_node.latitude = 10.1
     intermediate_node.longitude = 10.1
     
     uphill_node = Node()
     uphill_node.name = "U1"
-    uphill_node.height = 85  # Higher than intermediate node
+    uphill_node.height = -120  # 85  # Higher than intermediate node
     uphill_node.latitude = 10.15
     uphill_node.longitude = 10.15
     
@@ -190,13 +190,13 @@ def test_insert_temp_nodes_name_collision():
     # Create test nodes
     intermediate_node = Node()
     intermediate_node.name = "N1"
-    intermediate_node.height = 80
+    intermediate_node.height = -80
     intermediate_node.latitude = 10.1
     intermediate_node.longitude = 10.1
     
     faucet_node = Node()
     faucet_node.name = "F1"
-    faucet_node.height = 60
+    faucet_node.height = -120
     faucet_node.latitude = 10.2
     faucet_node.longitude = 10.2
     faucet_node.is_faucet = True
@@ -204,7 +204,7 @@ def test_insert_temp_nodes_name_collision():
     # Create a node with a name that would collide with a temporary node
     colliding_node = Node()
     colliding_node.name = f"{faucet_node.name}^"
-    colliding_node.height = 70
+    colliding_node.height = -110
     colliding_node.latitude = 10.3
     colliding_node.longitude = 10.3
     
@@ -243,13 +243,13 @@ def test_insert_temp_nodes_invalid_coordinates_mode():
         # Create test nodes
         intermediate_node = Node()
         intermediate_node.name = "N1"
-        intermediate_node.height = 80
+        intermediate_node.height = -80
         intermediate_node.latitude = 10.1
         intermediate_node.longitude = 10.1
         
         faucet_node = Node()
         faucet_node.name = "F1"
-        faucet_node.height = 60
+        faucet_node.height = -100
         faucet_node.latitude = 10.2
         faucet_node.longitude = 10.2
         faucet_node.is_faucet = True
@@ -286,13 +286,13 @@ def test_remove_temporary_nodes_for_pressure_constraints_faucet():
     # Create test nodes
     intermediate_node = Node()
     intermediate_node.name = "N1"
-    intermediate_node.height = 80
+    intermediate_node.height = -80
     intermediate_node.latitude = 10.1
     intermediate_node.longitude = 10.1
     
     faucet_node = Node()
     faucet_node.name = "F1"
-    faucet_node.height = 60
+    faucet_node.height = -100
     faucet_node.latitude = 10.2
     faucet_node.longitude = 10.2
     faucet_node.is_faucet = True
@@ -346,13 +346,13 @@ def test_remove_load_factors_for_temporary_nodes():
     # Create test nodes
     intermediate_node = Node()
     intermediate_node.name = "N1"
-    intermediate_node.height = 80
+    intermediate_node.height = -80
     intermediate_node.latitude = 10.1
     intermediate_node.longitude = 10.1
     
     faucet_node = Node()
     faucet_node.name = "F1"
-    faucet_node.height = 60
+    faucet_node.height = -100
     faucet_node.latitude = 10.2
     faucet_node.longitude = 10.2
     faucet_node.is_faucet = True

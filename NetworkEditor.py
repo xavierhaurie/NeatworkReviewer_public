@@ -277,5 +277,3 @@ class NetworkEditor:
                 if nh > h_final: h_final = nh
             pred_node.height = h_final
 
-        
-
