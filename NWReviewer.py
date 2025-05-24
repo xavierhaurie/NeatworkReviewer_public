@@ -46,7 +46,7 @@ from PyQt5.QtCore import Qt
 from geopy import distance, Point
 from math import sqrt, atan2, degrees
 from network import Network, COORDINATES_MODE, COORDINATES_MODE_UTM, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_CARTESIAN
-from NetworkExport import NetworkExport
+from network_export import NetworkExport
 from network_editor import NetworkEditor
 from network_parser import NetworkParser
 from SimViewer import SimViewer

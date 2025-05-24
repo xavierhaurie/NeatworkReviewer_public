@@ -7,7 +7,7 @@ from decimal import Decimal
 # Add the parent directory to sys.path to be able to import modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from NetworkParser import NetworkParser, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
+from network_parser import NetworkParser, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
 import Network
 
 class TestNetworkParser:
