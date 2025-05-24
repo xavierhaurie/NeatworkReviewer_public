@@ -48,7 +48,7 @@ from math import sqrt, atan2, degrees
 from network import Network, COORDINATES_MODE, COORDINATES_MODE_UTM, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_CARTESIAN
 from NetworkExport import NetworkExport
 from network_editor import NetworkEditor
-from NetworkParser import NetworkParser
+from network_parser import NetworkParser
 from SimViewer import SimViewer
 from widgets import ModalAlert, CoordinateDialog, SpatialSeparationFactorDialog, MapCenterDialog, OkCancelDialog
 import logging
