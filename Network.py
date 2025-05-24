@@ -1,12 +1,12 @@
 ################################################################################
 #                                                                              #
-# Network.py - Previewer's data model                                                       #
+# Network.py - Previewer's data model                                          #
 #                                                                              # 
 # The simplest way to create an instance of any of these classes is by calling #
 # their constructor with no parameters. In this case the object attributes     #
 # must be set "manually" after object creation. This is done for instance when #
 # creating fictitious nodes for guiding the NeatWork designer.                 #
-# (see NetworkEditor.py)                                                       #
+# (see network_editor.py)                                                      #
 #                                                                              #
 # The Network class represents any of these files. Attributes that are not     #
 # present in a specific file type are set to None in the Network object. It's  #
