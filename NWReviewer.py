@@ -49,7 +49,7 @@ from network import Network, COORDINATES_MODE, COORDINATES_MODE_UTM, COORDINATES
 from network_export import NetworkExport
 from network_editor import NetworkEditor
 from network_parser import NetworkParser
-from SimViewer import SimViewer
+from sim_viewer import SimViewer
 from widgets import ModalAlert, CoordinateDialog, SpatialSeparationFactorDialog, MapCenterDialog, OkCancelDialog
 import logging
 from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
