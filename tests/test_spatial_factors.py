@@ -8,23 +8,24 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # We need to import and modify the COORDINATES_MODE before importing NetworkEditor
 from network import COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
-import Network
+from network import Network
+
 # Save original value
 original_coordinates_mode = Network.COORDINATES_MODE
 
 # Import other modules after setting up the environment
 from network import Network, Node, Pipe
-import NetworkEditor
+import network_editor
 
 def setup_module(module):
     """Set up the global COORDINATES_MODE for testing"""
     Network.COORDINATES_MODE = COORDINATES_MODE_LAT_LONG
-    NetworkEditor.COORDINATES_MODE = COORDINATES_MODE_LAT_LONG
+    network_editor.COORDINATES_MODE = COORDINATES_MODE_LAT_LONG
 
 def teardown_module(module):
     """Restore the global COORDINATES_MODE after testing"""
     Network.COORDINATES_MODE = original_coordinates_mode
-    NetworkEditor.COORDINATES_MODE = original_coordinates_mode
+    network_editor.COORDINATES_MODE = original_coordinates_mode
 
 def calculate_distance(lat1, long1, lat2, long2):
     """Helper function to calculate distance between two lat/long points"""
@@ -85,7 +86,7 @@ def test_spatial_separation_factor_default():
     network.pipes[faucet_node.name] = intermediate_to_faucet_pipe
     
     # Run the function with default spatial separation factor (10)
-    NetworkEditor.NetworkEditor.insert_temporary_nodes_for_pressure_constraints(network)
+    network_editor.NetworkEditor.insert_temporary_nodes_for_pressure_constraints(network)
     
     # Check that new nodes were created
     assert f"{faucet_node.name}^" in network.nodes
@@ -144,7 +145,7 @@ def test_spatial_separation_factor_large():
     
     # Run the function with a large spatial separation factor (100)
     large_factor = 100
-    NetworkEditor.NetworkEditor.insert_temporary_nodes_for_pressure_constraints(network, spatial_separation_factor=large_factor)
+    network_editor.NetworkEditor.insert_temporary_nodes_for_pressure_constraints(network, spatial_separation_factor=large_factor)
     
     # Get the new nodes
     temp_node1 = network.nodes[f"{faucet_node.name}^"]
@@ -200,7 +201,7 @@ def test_spatial_separation_factor_small():
     
     # Run the function with a small spatial separation factor (1)
     small_factor = 1
-    NetworkEditor.NetworkEditor.insert_temporary_nodes_for_pressure_constraints(network, spatial_separation_factor=small_factor)
+    network_editor.NetworkEditor.insert_temporary_nodes_for_pressure_constraints(network, spatial_separation_factor=small_factor)
     
     # Get the new nodes
     temp_node1 = network.nodes[f"{faucet_node.name}^"]

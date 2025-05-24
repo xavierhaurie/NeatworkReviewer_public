@@ -781,7 +781,9 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         if ext != ".tpo":
             diameter_1 = self.network.diameters[pipe.diameter_id_1].diameter
             popupText += f"\n{pipe.diameter_id_1} : dist = {pipe.length_1}m, diam = {diameter_1}m"
-            if pipe.diameter_id_2 != '0':
+            # kludge here: sometims the pipe data row has a 0.0 length followed by a 5 for a 2nd pipe's length and diameter id
+            # is skipping that row the correct behavior?
+            if pipe.diameter_id_2 != '0' and pipe.length_2 != 0.0:
                 diameter_2 = self.network.diameters[pipe.diameter_id_2].diameter
                 popupText += f"\n{pipe.diameter_id_2} : dist = {pipe.length_2}m, diam = {diameter_2}m"
         self.segmentmodel.appendSegment({"start": node_pred.coordinates, "end": node_succ.coordinates, "text": popupText})

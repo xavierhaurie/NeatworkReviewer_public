@@ -7,24 +7,25 @@ import re
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # We need to import and modify the COORDINATES_MODE before importing NetworkEditor
-from network import COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
-import Network
+from network import COORDINATES_MODE, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
+from network import Network
+
 # Save original value
 original_coordinates_mode = Network.COORDINATES_MODE
 
 # Import other modules after setting up the environment
 from network import Network, Node, Pipe
-import NetworkEditor
+import network_editor
 
 def setup_module(module):
     """Set up the global COORDINATES_MODE for testing"""
-    Network.COORDINATES_MODE = COORDINATES_MODE_LAT_LONG
-    NetworkEditor.COORDINATES_MODE = COORDINATES_MODE_LAT_LONG
+    COORDINATES_MODE = COORDINATES_MODE_LAT_LONG
+    network_editor.COORDINATES_MODE = COORDINATES_MODE_LAT_LONG
 
 def teardown_module(module):
     """Restore the global COORDINATES_MODE after testing"""
-    Network.COORDINATES_MODE = original_coordinates_mode
-    NetworkEditor.COORDINATES_MODE = original_coordinates_mode
+    COORDINATES_MODE = original_coordinates_mode
+    network_editor.COORDINATES_MODE = original_coordinates_mode
 
 def test_improve_design_one_faucet_wins():
     """Test that improve_design properly adjusts the heights of nodes feeding faucets"""
@@ -101,7 +102,7 @@ def test_improve_design_one_faucet_wins():
     }
     
     # Run the improve_design function with a safety factor of 2.0
-    NetworkEditor.NetworkEditor.improve_design(network, sf=2.0)
+    network_editor.NetworkEditor.improve_design(network, sf=2.0)
     
     # Check that source node height was not changed (not feeding any faucets directly)
     assert network.nodes[source_node.name].height == original_heights[source_node.name]
@@ -159,7 +160,7 @@ def test_improve_design_safety_factor():
     safety_factor = 1.2
     expected_height = faucet_node.height / safety_factor
     
-    NetworkEditor.NetworkEditor.improve_design(network, sf=safety_factor)
+    network_editor.NetworkEditor.improve_design(network, sf=safety_factor)
     
     # Check that intermediate node height was adjusted according to safety factor
     assert network.nodes[intermediate_node.name].height == pytest.approx(expected_height)
@@ -214,7 +215,7 @@ def test_improve_design_multiple_faucets_per_node():
     network.pipes[faucet_node3.name] = pipe3
     
     # Run the improve_design function
-    NetworkEditor.NetworkEditor.improve_design(network)
+    network_editor.NetworkEditor.improve_design(network)
     
     # Intermediate node height should be adjusted to the highest faucet height
     assert network.nodes[intermediate_node.name].height == faucet_node3.height
@@ -248,7 +249,7 @@ def test_improve_design_with_higher_initial_height():
     original_height = intermediate_node.height
     
     # Run the improve_design function
-    NetworkEditor.NetworkEditor.improve_design(network)
+    network_editor.NetworkEditor.improve_design(network)
     
     # Intermediate node height should remain unchanged because it's already higher
     assert network.nodes[intermediate_node.name].height == original_height

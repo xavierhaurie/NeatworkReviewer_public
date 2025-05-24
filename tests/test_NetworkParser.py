@@ -8,7 +8,7 @@ from decimal import Decimal
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from network_parser import NetworkParser, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
-import Network
+from network import Network
 
 class TestNetworkParser:
     
@@ -283,7 +283,7 @@ P13,407,0.1999,0.1999,0.1999,0.1999,0.1999,0.1999,0.1999,N,N
 servicequal,0.65
 """
         # Create a mock network object
-        network = MagicMock(spec=Network.Network)
+        network = MagicMock(spec=network.Network)
         network.file_name_extension = '.sim'
         network.nodes = {}
         network.pipes = {}
@@ -351,7 +351,7 @@ servicequal,0.65
         
         content = ""
         
-        network = MagicMock(spec=Network.Network)
+        network = MagicMock(spec=network.Network)
         network.file_name_extension = '.tpo'
         network.nodes = {}
         network.pipes = {}
