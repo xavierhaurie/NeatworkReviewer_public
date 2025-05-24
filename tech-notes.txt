@@ -112,11 +112,11 @@ Can also select at which zoom levels the labels are displayed, so it doesn't get
 Make and distribute new version:
 
 - make a .exe distributable:
-    pyinstaller --windowed --add-data=NWReviewer.qml:. NWReviewer.py
+    pyinstaller --windowed --add-data=neat_work_reviewer.qml:. neat_work_reviewer.py
 - Make the compressed distributable
     cd dist
-    zip NWReviewer --- if you have zip installed
-    or use the Windows UI to compress the NWReviewer to NWReviewer.yyyymmdd.zip
+    zip neat_work_reviewer --- if you have zip installed
+    or use the Windows UI to compress the neat_work_reviewer to neat_work_reviewer.yyyymmdd.zip
 - test it locally
 - upload to dropbox
 - send dropbox URL to team.

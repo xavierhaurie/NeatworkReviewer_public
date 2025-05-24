@@ -24,7 +24,7 @@ plain square png image
 
 ## Logging
 
-Logging. The lifecycle of the log file, NWReviewer.log, is not managed by the application.
+Logging. The lifecycle of the log file, neat_work_reviewer.log, is not managed by the application.
 This means that the user must, periodically, delete the log file, especially because the
 logging level is set to DEBUG. At some point when the application is stable enough the log
 lovel will be set to INFO
