@@ -7,13 +7,13 @@ import re
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # We need to import and modify the COORDINATES_MODE before importing NetworkEditor
-from Network import COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
+from network import COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
 import Network
 # Save original value
 original_coordinates_mode = Network.COORDINATES_MODE
 
 # Import other modules after setting up the environment
-from Network import Network as NetworkClass, Node, Pipe
+from network import Network, Node, Pipe
 import NetworkEditor
 
 def setup_module(module):
@@ -26,10 +26,10 @@ def teardown_module(module):
     Network.COORDINATES_MODE = original_coordinates_mode
     NetworkEditor.COORDINATES_MODE = original_coordinates_mode
 
-def test_improve_design_faucet_heights():
+def test_improve_design_one_faucet_wins():
     """Test that improve_design properly adjusts the heights of nodes feeding faucets"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create source node
     source_node = Node()
@@ -119,7 +119,7 @@ def test_improve_design_faucet_heights():
 def test_improve_design_safety_factor():
     """Test that improve_design properly applies the safety factor to node heights"""
     # Create a mock network for testing 
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create source node
     source_node = Node()
@@ -167,7 +167,7 @@ def test_improve_design_safety_factor():
 def test_improve_design_multiple_faucets_per_node():
     """Test improve_design when a node feeds multiple faucets with different heights"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create intermediate node
     intermediate_node = Node()
@@ -222,7 +222,7 @@ def test_improve_design_multiple_faucets_per_node():
 def test_improve_design_with_higher_initial_height():
     """Test improve_design when the intermediate node is already higher than its faucets"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create intermediate node with height higher than faucets
     intermediate_node = Node()

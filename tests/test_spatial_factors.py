@@ -7,13 +7,13 @@ import math
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # We need to import and modify the COORDINATES_MODE before importing NetworkEditor
-from Network import COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
+from network import COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
 import Network
 # Save original value
 original_coordinates_mode = Network.COORDINATES_MODE
 
 # Import other modules after setting up the environment
-from Network import Network as NetworkClass, Node, Pipe
+from network import Network, Node, Pipe
 import NetworkEditor
 
 def setup_module(module):
@@ -47,7 +47,7 @@ def calculate_distance(lat1, long1, lat2, long2):
 def test_spatial_separation_factor_default():
     """Test that default spatial separation factor positions nodes appropriately"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create test nodes
     source_node = Node()
@@ -113,7 +113,7 @@ def test_spatial_separation_factor_default():
 def test_spatial_separation_factor_large():
     """Test that a larger spatial separation factor positions nodes further apart"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create test nodes
     intermediate_node = Node()
@@ -169,7 +169,7 @@ def test_spatial_separation_factor_large():
 def test_spatial_separation_factor_small():
     """Test that a smaller spatial separation factor positions nodes closer together"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create test nodes
     intermediate_node = Node()

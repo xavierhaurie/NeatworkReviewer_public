@@ -45,7 +45,7 @@ from PyQt5.QtQuick import QQuickView
 from PyQt5.QtCore import Qt
 from geopy import distance, Point
 from math import sqrt, atan2, degrees
-from Network import Network, COORDINATES_MODE, COORDINATES_MODE_UTM, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_CARTESIAN
+from network import Network, COORDINATES_MODE, COORDINATES_MODE_UTM, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_CARTESIAN
 from NetworkExport import NetworkExport
 from NetworkEditor import NetworkEditor
 from NetworkParser import NetworkParser

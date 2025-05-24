@@ -4,7 +4,7 @@ import shapely
 from shapely.geometry import Point, LineString
 import geopandas as gpd
 import logging
-from Network import COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
+from network import COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
 
 class NetworkExport:
 
@@ -61,16 +61,7 @@ class NetworkExport:
         str += '\n!Orifices'
         for key in network.orifices.keys():
             orifice = network.orifices[key]
-            if orifice.field_1 == 'Global average':
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10}"
-            elif '->' in orifice.field_1:
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5}"
-            elif hasattr(orifice, 'field_11'):
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10},{orifice.field_11}"
-            elif hasattr(orifice, 'field_10'):
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6},{orifice.field_7},{orifice.field_8},{orifice.field_9},{orifice.field_10}"
-            else:
-                str += f"\n{orifice.field_1},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6}" 
+            str += f"\n{orifice.diameter},{orifice.field_2},{orifice.field_3},{orifice.field_4},{orifice.field_5},{orifice.field_6}" 
         # is this garbage or did we miss something?
         # str += '\n!properties'
         # for prop in network.default_properties:

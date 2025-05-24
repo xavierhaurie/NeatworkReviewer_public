@@ -8,13 +8,13 @@ import re
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # We need to import and modify the COORDINATES_MODE before importing NetworkEditor
-from Network import COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
+from network import COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
 import Network
 # Save original value
 original_coordinates_mode = Network.COORDINATES_MODE
 
 # Import other modules after setting up the environment
-from Network import Network as NetworkClass, Node, Pipe
+from network import Network, Node, Pipe
 import NetworkEditor
 
 def setup_module(module):
@@ -31,7 +31,7 @@ def teardown_module(module):
 def test_insert_temp_nodes_for_faucet():
     """Test inserting temporary nodes for faucet connections"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create test nodes
     source_node = Node()
@@ -113,7 +113,7 @@ def test_insert_temp_nodes_for_faucet():
 def test_insert_temp_nodes_for_uphill_node():
     """Test inserting temporary nodes for connections to uphill nodes"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create test nodes
     source_node = Node()
@@ -185,7 +185,7 @@ def test_insert_temp_nodes_for_uphill_node():
 def test_insert_temp_nodes_name_collision():
     """Test that an exception is raised when a temporary node name collides with an existing node name"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create test nodes
     intermediate_node = Node()
@@ -234,7 +234,7 @@ def test_insert_temp_nodes_name_collision():
 def test_insert_temp_nodes_invalid_coordinates_mode():
     """Test that an exception is raised for unsupported coordinates mode"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Set up coordinates mode to an unsupported value temporarily
     NetworkEditor.COORDINATES_MODE = COORDINATES_MODE_UTM
@@ -281,7 +281,7 @@ def test_insert_temp_nodes_invalid_coordinates_mode():
 def test_remove_temporary_nodes_for_pressure_constraints_faucet():
     """Test removing temporary nodes for faucet connections"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create test nodes
     intermediate_node = Node()
@@ -341,7 +341,7 @@ def test_remove_temporary_nodes_for_pressure_constraints_faucet():
 def test_remove_load_factors_for_temporary_nodes():
     """Test removing load factors for temporary nodes"""
     # Create a mock network for testing
-    network = NetworkClass("test", ".tpo")
+    network = Network("test", ".tpo")
     
     # Create test nodes
     intermediate_node = Node()

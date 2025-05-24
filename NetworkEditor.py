@@ -3,7 +3,7 @@
 ################################################################################
 
 
-from Network import Pipe, Node, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
+from network import Pipe, Node, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
 import logging
 
 
