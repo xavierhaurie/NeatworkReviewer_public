@@ -3,7 +3,7 @@
 ################################################################################
 
 
-from network import Pipe, Node, COORDINATES_MODE, COORDINATES_MODE_LAT_LONG
+from network import Pipe, Node, Network
 import logging
 
 
@@ -17,11 +17,11 @@ class NetworkEditor:
     # Or, just throw an exceptions
     def insert_temporary_nodes_for_pressure_constraints(network, spatial_separation_factor=10):
 
-        if COORDINATES_MODE != COORDINATES_MODE_LAT_LONG:
+        if Network.COORDINATES_MODE != Network.COORDINATES_MODE_LAT_LONG:
                 
-                logging.error(f"Only {COORDINATES_MODE_LAT_LONG} coordinates mode is supported for this operation")
+                logging.error(f"Only {Network.COORDINATES_MODE_LAT_LONG} coordinates mode is supported for this operation")
 
-                raise Exception(f"Attempted to add temporary pipes and nodes in coordinate mode {COORDINATES_MODE}")
+                raise Exception(f"Attempted to add temporary pipes and nodes in coordinate mode {Network.COORDINATES_MODE}")
         
         pipes_to_delete = []
         nodes_to_add = []

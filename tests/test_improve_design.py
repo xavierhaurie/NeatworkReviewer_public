@@ -2,12 +2,12 @@ import pytest
 import sys
 import os
 import re
+from network import Network
 
 # Add the parent directory to sys.path to be able to import modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# We need to import and modify the COORDINATES_MODE before importing NetworkEditor
-from network import COORDINATES_MODE, COORDINATES_MODE_LAT_LONG, COORDINATES_MODE_UTM, COORDINATES_MODE_CARTESIAN
+# We need to import and modify the Network.COORDINATES_MODE before importing NetworkEditor
 from network import Network
 
 # Save original value
@@ -18,14 +18,12 @@ from network import Network, Node, Pipe
 import network_editor
 
 def setup_module(module):
-    """Set up the global COORDINATES_MODE for testing"""
-    COORDINATES_MODE = COORDINATES_MODE_LAT_LONG
-    network_editor.COORDINATES_MODE = COORDINATES_MODE_LAT_LONG
+    """Set up the global Network.COORDINATES_MODE for testing"""
+    Network.COORDINATES_MODE = Network.COORDINATES_MODE_LAT_LONG
 
 def teardown_module(module):
-    """Restore the global COORDINATES_MODE after testing"""
-    COORDINATES_MODE = original_coordinates_mode
-    network_editor.COORDINATES_MODE = original_coordinates_mode
+    """Restore the global Network.COORDINATES_MODE after testing"""
+    Network.COORDINATES_MODE = original_coordinates_mode
 
 def test_improve_design_one_faucet_wins():
     """Test that improve_design properly adjusts the heights of nodes feeding faucets"""

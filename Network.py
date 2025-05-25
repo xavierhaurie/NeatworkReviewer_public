@@ -33,12 +33,6 @@ import utm
 from unidecode import unidecode
 
 
-COORDINATES_MODE_LAT_LONG = 'LAT_LONG'
-COORDINATES_MODE_UTM = 'UTM'
-COORDINATES_MODE_CARTESIAN = 'CARTESIAN'
-COORDINATES_MODE = COORDINATES_MODE_LAT_LONG  # LAT_LONG, UTM, CARTESIAN
-# COORDINATES_MODE = COORDINATES_MODE_CARTESIAN
-
 class Node:
     
     
@@ -133,6 +127,12 @@ class Pressure:
     
 
 class Network:
+
+
+    COORDINATES_MODE_LAT_LONG = 'LAT_LONG'
+    COORDINATES_MODE_UTM = 'UTM'
+    COORDINATES_MODE_CARTESIAN = 'CARTESIAN'
+    COORDINATES_MODE = COORDINATES_MODE_LAT_LONG  # LAT_LONG, UTM, CARTESIAN
 
 
     def __init__(self, file_name_root, file_name_extension, ref_point=None):
