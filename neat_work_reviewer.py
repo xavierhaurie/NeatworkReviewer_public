@@ -918,7 +918,7 @@ class SegmentModel(QtCore.QAbstractListModel):
                 logging.debug(f"QML requested segment end node at index{index.row()}: {d}")
                 
                 return d
-            elif role == MarkerModel.TextRole:
+            elif role == SegmentModel.TextRole:
                 d = self._segments[index.row()]["text"]
                 
                 logging.debug(f"QML requested segment text at index{index.row()}: {d}")
@@ -1081,7 +1081,7 @@ if __name__ == "__main__":
         window = MainWindow()
         sys.exit(app.exec_())
             
-    except (BaseException ) as e:
+    except (Exception ) as e:
 
         logging.error(f"An error occurred while running the application: {e}")
         print_exc()
