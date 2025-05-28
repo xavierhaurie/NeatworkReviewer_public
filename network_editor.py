@@ -15,6 +15,7 @@ class NetworkEditor:
     # 
     # TODO handle the case where new node names collide with existing node
     # Or, just throw an exceptions
+    @staticmethod
     def insert_temporary_nodes_for_pressure_constraints(network, spatial_separation_factor=10):
 
         if Network.COORDINATES_MODE != Network.COORDINATES_MODE_LAT_LONG:
@@ -130,7 +131,7 @@ class NetworkEditor:
         for n in nodes_to_add:
             network.nodes[n.name] = n
 
-
+    @staticmethod
     def remove_temporary_nodes_for_pressure_constraints(network):
 
         pipes_to_delete = set()
@@ -217,6 +218,7 @@ class NetworkEditor:
         logging.info(f"Added {len(pipes_to_add)} pipes to the network")
 
 
+    @staticmethod
     def remove_load_factors_for_temporary_nodes(network):
 
         load_factors_to_delete = set()
@@ -233,6 +235,7 @@ class NetworkEditor:
 
 
     # This function is used to improve the design of the network by adjusting the heights of nodes
+    @staticmethod
     def improve_design(net, sf=1.0):
 
         # sf is the safety factor
