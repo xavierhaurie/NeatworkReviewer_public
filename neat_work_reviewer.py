@@ -193,6 +193,7 @@ class MainWindow(QMainWindow):
 
         logging.info("cleared the map when called from UI")
 
+        self.file_name = None
         # maybe we can remember the coordinates that we started with when the user entered them in the UI
         self.clear_map()
 
@@ -1095,8 +1096,7 @@ f"""An error occurred while running the application:
 
 Some incomplete changes to your data may have been performed.
 
-Please check your data. See neat_work_reviewer.log for additional details. Send neat_work_reviewer.log
-along with any information you may have about this error to the NeatWork team.""")
+Please check your data. See neat_work_reviewer.log for additional details. Send neat_work_reviewer.log along with any information you may have about this error to the NeatWork team.""")
         window.alert.exec()
         sys.exit(1)
         
