@@ -846,7 +846,7 @@ class MarkerModel(QtCore.QAbstractListModel):
                 logging.debug(f"QML requested marker color at index{index.row()}: {d}")
                 
                 return d
-            elif role == MarkerModel.TextRole:
+            elif role == SegmentModel.TextRole:
                 d = self._markers[index.row()]["text"]
                 
                 logging.debug(f"QML requested marker text at index{index.row()}: {d}")
