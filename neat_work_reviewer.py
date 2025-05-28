@@ -1045,6 +1045,7 @@ class CoordinateManager(QObject):
             self.zoomLevelChanged.emit() # Emit signal
 
 
+@staticmethod
 def travelByCartesianCoords(start, delta_x, delta_y):
     
     pass
@@ -1059,6 +1060,7 @@ def travelByCartesianCoords(start, delta_x, delta_y):
     # 
 
 
+@staticmethod
 def travelByDistanceAndBearing(start, distance, bearing):
     # from https://www.movable-type.co.uk/scripts/latlong.html:
     # JavaScript:

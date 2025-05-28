@@ -38,6 +38,7 @@ Network.COORDINATES_MODE = Network.COORDINATES_MODE_LAT_LONG  # LAT_LONG, UTM, C
 class NetworkParser:
     
     
+    @staticmethod
     def CreateNode(parsed_elements, file_name_extension):
 
         logging.debug(f"parsing elements for Node = {parsed_elements}")
@@ -78,6 +79,7 @@ class NetworkParser:
         return node
     
 
+    @staticmethod
     def CreatePipe(parsed_elements, file_name_extension):
         
         logging.debug(f"parsing elements for Pipe = {parsed_elements}")
@@ -100,6 +102,7 @@ class NetworkParser:
         return p
 
 
+    @staticmethod
     def CreateProperty(parsed_elements):   
 
         logging.debug(f"parsing elements for DefaultProperty = {parsed_elements}")
@@ -112,6 +115,7 @@ class NetworkParser:
         return p
 
 
+    @staticmethod
     def CreateLoadFactor(parsed_elements):    
         
         logging.debug(f"parsing elements for LoadFactor = {parsed_elements}")
@@ -127,6 +131,7 @@ class NetworkParser:
         return lf
     
 
+    @staticmethod
     def CreateDiameter(parsed_elements):  
  
         logging.debug(f"parsing elements for Diameter = {parsed_elements}")
@@ -148,6 +153,7 @@ class NetworkParser:
         return d
     
 
+    @staticmethod
     def CreateOrifice(parsed_elements): 
 
         logging.debug(f"parsing elements for Orifice = {parsed_elements}") 
@@ -164,6 +170,7 @@ class NetworkParser:
         return o
 
 
+    @staticmethod
     def CreateFlow(parsed_elements): 
 
         logging.debug(f"parsing elements for a Flow object = {parsed_elements}") 
@@ -183,6 +190,7 @@ class NetworkParser:
         return f
 
 
+    @staticmethod
     def CreateFlowQuantiles(parsed_elements):  
 
         logging.debug(f"parsing elements for FlowQuantiles = {parsed_elements}") 
@@ -203,6 +211,7 @@ class NetworkParser:
         return fq
     
 
+    @staticmethod
     def CreateVelocity(parsed_elements): 
 
         logging.debug(f"parsing elements for Velocity = {parsed_elements}") 
@@ -218,6 +227,7 @@ class NetworkParser:
         return v
 
 
+    @staticmethod
     def CreatePressure(parsed_elements):  
 
         logging.debug(f"parsing elements for Pressure = {parsed_elements}") 
@@ -234,6 +244,7 @@ class NetworkParser:
         return p
     
 
+    @staticmethod
     def ParseNetwork(network, content):
 
         logging.info("parsing network data")
