@@ -22,15 +22,7 @@
 ################################################################################
 
 
-import re
-from geopy import distance
-from math import sqrt, atan2, degrees
-from PyQt5 import QtPositioning
-import geopandas as gpd
 import logging
-from decimal import Decimal
-import utm
-from unidecode import unidecode
 
 
 class Node:

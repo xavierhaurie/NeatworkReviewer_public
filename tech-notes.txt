@@ -109,24 +109,41 @@ Can also select at which zoom levels the labels are displayed, so it doesn't get
 
 
 
-Make and distribute new version:
+Make and distribute new version from a terminal window:
 
-- make a .exe distributable:
-    pyinstaller --windowed --add-data=neat_work_reviewer.qml:. neat_work_reviewer.py
+!! IMPORTANT: read the blurb below about needing to downgrade pysintaller !!
+
+- make a .exe distributable: (https://stackoverflow.com/questions/68459087/pyinstaller-with-python-3-10-0b4-importerror-no-module-named-bootlocale about the "--exclude-module _bootlocale" business)
+
+    pyinstaller --windowed neat_work_reviewer.py
+
+    or maybe: 
+
+    pyinstaller --windowed --clean --exclude-module _bootlocale neat_work_reviewer.py
+    
+    cp neat_work_reviewer.qml dist/neat_work_reviewer
+
+    --- if pyinstaller created a dist/_internal folder:
+    rm dist/neat_work_reviewer/_internal
+
 - Make the compressed distributable
+
     cd dist
-    zip neat_work_reviewer --- if you have zip installed
-    or use the Windows UI to compress the neat_work_reviewer to neat_work_reviewer.yyyymmdd.zip
+    zip neat_work_reviewer --- if you have zip installed or use the Windows UI to compress the neat_work_reviewer folder to neat_work_reviewer.yyyymmdd.zip
+
 - test it locally
 - upload to dropbox
 - send dropbox URL to team.
+
+IMPORTANT:
 
 When using the latest version of pyinstallter, that is version 6.x, the way that
 it puts things together makes Windows 10 Defender's think there is a virus in the file.
 cd
 c.f. https://search.brave.com/search?q=pyinstaller+generates+a+file+with+a+virus+on+Windows+Defender+10&source=desktop&summary=1&conversation=b67b84c2165b8f3305a50f
 
-Summary of the issue as per Brave (the browser): 
+Summary of the issue as per Brave (the browser):
+
 "When using PyInstaller to convert Python scripts into executable files (.exe) on Windows 10, 
 the generated files may be flagged as containing a virus or malware by Windows Defender. 
 This is due to the way PyInstaller packages Python scripts into executables, which can 
@@ -136,6 +153,28 @@ trigger heuristic checks by antivirus software."
 Use an older version of PyInstaller, such as 4.1.0 or 3.1.1, as these versions may not trigger 
 the same flags."
 
-Downgrading pyinstallter to 3.X worked.
+- Downgrading pyinstallter to 3.6 worked:
+  pip3 install pyinstaller==3.6
+
+Some versions of pyinstaller 3 will leave a dist/_internal folder containing over 200 MB,
+which you should remove. pyinstaller 3.6 does not.
+
+python version should be lower than 3.12, so that it contains the "imp" module needed
+by pyinstaller
+
+!! IMPORTANT !!
+
+If using VSCode, ensure it is using the right version of python, that is 3.11.11 or earlier,
+because those versions contain the "imp" module which is needed by pyinstaller versions earlier than 6
 
 
+
+as per https://search.brave.com/search?q=where+is+freeze.py%3F&summary=1&conversation=765009110e4f5d23b6b7d8
+conda install conda-forge::cx_freeze
+
+ 
+
+anaconda make env with python 3.10.18
+install pyinstaller 4.10
+pyinstaller --windowed --add-data "neat_work_reviewer.qml;." neat_work_reviewer.py   <--- this works
+pyinstaller --windowed --onefile --add-data "neat_work_reviewer.qml;." neat_work_reviewer.py <--- this works too but the executable takes a long time to start up

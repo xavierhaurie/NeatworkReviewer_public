@@ -40,7 +40,7 @@ import os
 from traceback import print_exc
 from PyQt5 import QtCore, QtPositioning
 from PyQt5.QtCore import QUrl, pyqtSlot
-from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog, QDialog
+from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog
 from PyQt5.QtQuick import QQuickView
 from PyQt5.QtCore import Qt
 from geopy import distance, Point
@@ -50,7 +50,7 @@ from network_export import NetworkExport
 from network_editor import NetworkEditor
 from network_parser import NetworkParser
 from sim_viewer import SimViewer
-from widgets import ModalAlert, CoordinateDialog, SpatialSeparationFactorDialog, MapCenterDialog, OkCancelDialog
+from widgets import ModalAlert, CoordinateDialog, MapCenterDialog, OkCancelDialog
 import logging
 from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
 
@@ -431,7 +431,7 @@ class MainWindow(QMainWindow):
 
     def center_map__(self, node):
 
-        logging.info("positioning the network so node {node.name} is at the center of the window")
+        logging.info(f"positioning the network so node {node.name} is at the center of the window")
 
         node_coordinates = self.get_node_coordinates(node)
         self.coordinate_manager.center_latitude = node_coordinates.latitude()
@@ -540,7 +540,7 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         
         logging.info(f"parsing file content: {network.file_name_root}{network.file_name_extension}")
         
-        self.sim_viewer = SimViewer(network, self)
+        self.sim_viewer = SimViewer(network, self.window)
 
         logging.info("parsing the content into network elements (nodes, pipes, etc.)")
 
@@ -1098,5 +1098,8 @@ Some incomplete changes to your data may have been performed.
 
 Please check your data. See neat_work_reviewer.log for additional details. Send neat_work_reviewer.log along with any information you may have about this error to the NeatWork team.""")
         window.alert.exec()
+
+        input()
+        
         sys.exit(1)
         
