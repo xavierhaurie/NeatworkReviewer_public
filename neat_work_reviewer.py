@@ -1099,7 +1099,8 @@ Some incomplete changes to your data may have been performed.
 Please check your data. See neat_work_reviewer.log for additional details. Send neat_work_reviewer.log along with any information you may have about this error to the NeatWork team.""")
         window.alert.exec()
 
-        input()
+        # Uncomment the following line to pause the script and allow looking at the state of the application using the debugger
+        # input()
         
         sys.exit(1)
         
