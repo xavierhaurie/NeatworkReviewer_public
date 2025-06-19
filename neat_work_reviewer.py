@@ -34,15 +34,13 @@
 #                                                                              #
 ################################################################################
 
-
 import sys
 import os
 from traceback import print_exc
-from PyQt5 import QtCore, QtPositioning
-from PyQt5.QtCore import QUrl, pyqtSlot
+from PyQt5 import QtPositioning
+from PyQt5.QtCore import Qt, QUrl, pyqtSlot, QObject, pyqtProperty, pyqtSignal, QAbstractListModel, QVariant, QModelIndex
 from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QAction, QToolBar, QFileDialog, QInputDialog
 from PyQt5.QtQuick import QQuickView
-from PyQt5.QtCore import Qt
 from geopy import distance, Point
 from math import sqrt, atan2, degrees
 from network import Network
@@ -52,7 +50,6 @@ from network_parser import NetworkParser
 from sim_viewer import SimViewer
 from widgets import ModalAlert, CoordinateDialog, MapCenterDialog, OkCancelDialog
 import logging
-from PyQt5.QtCore import QObject, pyqtProperty, pyqtSignal
 
 
 # Configure logging
@@ -807,13 +804,13 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
         return q_url
 
 
-class MarkerModel(QtCore.QAbstractListModel):
+class MarkerModel(QAbstractListModel):
 
 
-    PositionRole, ColorRole, TextRole, NameRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 4)
+    PositionRole, ColorRole, TextRole, NameRole = range(Qt.UserRole, Qt.UserRole + 4)
 
     # Define the signal
-    itemAdded = QtCore.pyqtSignal()
+    itemAdded = pyqtSignal()
 
     def __init__(self, parent=None):
         super(MarkerModel, self).__init__(parent)
@@ -832,33 +829,33 @@ class MarkerModel(QtCore.QAbstractListModel):
         
         return len(self._markers)
 
-    def data(self, index, role=QtCore.Qt.DisplayRole):
+    def data(self, index, role=Qt.DisplayRole):
         if 0 <= index.row() < self.rowCount():
             if role == MarkerModel.PositionRole:
                 d = self._markers[index.row()]["position"]
                 
-                logging.debug(f"QML requested marker position at index{index.row()}: {d}")
+                logging.debug(f"QML requested marker position at index {index.row()}: {d.latitude()}, {d.longitude()}")
                 
                 return d
             elif role == MarkerModel.ColorRole:
                 d = self._markers[index.row()]["color"]
                 
-                logging.debug(f"QML requested marker color at index{index.row()}: {d}")
+                logging.debug(f"QML requested marker color at index {index.row()}: {d}")
                 
                 return d
             elif role == SegmentModel.TextRole:
                 d = self._markers[index.row()]["text"]
                 
-                logging.debug(f"QML requested marker text at index{index.row()}: {d}")
+                logging.debug(f"QML requested marker text at index {index.row()}: {d}")
                 
                 return d
             elif role == MarkerModel.NameRole:
                 d = self._markers[index.row()]["name"]
                 
-                logging.debug(f"QML requested marker name at index{index.row()}: {d}")
+                logging.debug(f"QML requested marker name at index {index.row()}: {d}")
                 
                 return d
-        return QtCore.QVariant()
+        return QVariant()
 
 
     def roleNames(self):
@@ -871,7 +868,7 @@ class MarkerModel(QtCore.QAbstractListModel):
 
         logging.debug(f"adding marker to map data: {marker}")
        
-        self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
+        self.beginInsertRows(QModelIndex(), self.rowCount(), self.rowCount())
         self._markers.append(marker)
         self.endInsertRows()
         self.itemAdded.emit()
@@ -879,9 +876,9 @@ class MarkerModel(QtCore.QAbstractListModel):
         logging.debug(f"marker added to map data, triggered itemAdded signal")
 
 
-class SegmentModel(QtCore.QAbstractListModel):
+class SegmentModel(QAbstractListModel):
 
-    StartPositionRole, EndPositionRole, TextRole = range(QtCore.Qt.UserRole, QtCore.Qt.UserRole + 3)
+    StartPositionRole, EndPositionRole, TextRole = range(Qt.UserRole, Qt.UserRole + 3)
 
     
     def __init__(self, parent=None):
@@ -904,7 +901,7 @@ class SegmentModel(QtCore.QAbstractListModel):
         return len(self._segments)
     
 
-    def data(self, index, role=QtCore.Qt.DisplayRole):
+    def data(self, index, role=Qt.DisplayRole):
         if 0 <= index.row() < self.rowCount():
             if role == SegmentModel.StartPositionRole:
                 d = self._segments[index.row()]["start"]
@@ -924,7 +921,7 @@ class SegmentModel(QtCore.QAbstractListModel):
                 logging.debug(f"QML requested segment text at index{index.row()}: {d}")
                 
                 return d
-        return QtCore.QVariant()
+        return QVariant()
 
 
     def roleNames(self):
@@ -941,7 +938,7 @@ class SegmentModel(QtCore.QAbstractListModel):
 
         logging.debug(f"adding segment to map data: {segment}")
         
-        self.beginInsertRows(QtCore.QModelIndex(), self.rowCount(), self.rowCount())
+        self.beginInsertRows(QModelIndex(), self.rowCount(), self.rowCount())
         self._segments.append(segment)
         self.endInsertRows()
         

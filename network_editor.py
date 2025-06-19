@@ -18,11 +18,11 @@ class NetworkEditor:
     @staticmethod
     def insert_temporary_nodes_for_pressure_constraints(network, spatial_separation_factor=10):
 
-        if Network.COORDINATES_MODE != Network.COORDINATES_MODE_LAT_LONG:
-                
-                logging.error(f"Only {Network.COORDINATES_MODE_LAT_LONG} coordinates mode is supported for this operation")
+        if Network.COORDINATES_MODE != Network.COORDINATES_MODE_LAT_LONG and Network.COORDINATES_MODE != Network.COORDINATES_MODE_UTM:
 
-                raise Exception(f"Attempted to add temporary pipes and nodes in coordinate mode {Network.COORDINATES_MODE}")
+            logging.error(f"Only {Network.COORDINATES_MODE_LAT_LONG} and {Network.COORDINATES_MODE_UTM} coordinates modes are supported for this operation")
+
+            raise Exception(f"Attempted to add temporary pipes and nodes in coordinate mode {Network.COORDINATES_MODE}")
         
         pipes_to_delete = []
         nodes_to_add = []

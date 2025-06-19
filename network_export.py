@@ -12,9 +12,9 @@ class NetworkExport:
     @staticmethod
     def export_to_string(network):
 
-        if (Network.COORDINATES_MODE != Network.COORDINATES_MODE_LAT_LONG):
+        if (Network.COORDINATES_MODE != Network.COORDINATES_MODE_LAT_LONG and Network.COORDINATES_MODE != Network.COORDINATES_MODE_UTM):
 
-            logging.error(f"Only {Network.COORDINATES_MODE_LAT_LONG} coordinates mode is supported for this operation")
+            logging.error(f"Only {Network.COORDINATES_MODE_LAT_LONG} and {Network.COORDINATES_MODE_LAT_LONG} coordinates mode are supported for this operation")
 
             raise Exception(f"Attempted to applying export network in coordinate mode {Network.COORDINATES_MODE}")
 

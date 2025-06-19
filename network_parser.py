@@ -21,6 +21,7 @@
 import re
 import logging
 from decimal import Decimal
+from shapely import node
 import utm
 from unidecode import unidecode
 from network import Network, Node, Pipe, Property, LoadFactor, Diameter, Orifice, Flow, FlowQuantiles, Velocity, Pressure
@@ -29,7 +30,7 @@ from network import Network, Node, Pipe, Property, LoadFactor, Diameter, Orifice
 Network.COORDINATES_MODE_LAT_LONG = 'LAT_LONG'
 Network.COORDINATES_MODE_UTM = 'UTM'
 Network.COORDINATES_MODE_CARTESIAN = 'CARTESIAN'
-Network.COORDINATES_MODE = Network.COORDINATES_MODE_LAT_LONG  # LAT_LONG, UTM, CARTESIAN
+Network.COORDINATES_MODE = Network.COORDINATES_MODE_UTM  # LAT_LONG, UTM, CARTESIAN
 
 class NetworkParser:
     
@@ -48,7 +49,10 @@ class NetworkParser:
         if Network.COORDINATES_MODE == Network.COORDINATES_MODE_UTM:
             node.utm_easting = float(parsed_elements[2]) - 500000
             node.utm_northing = float(parsed_elements[3])
+            node.utm_zone_number = 16
+            node.utm_zone_letter = "N"          
             node.utm_latitude, node.utm_longitude = utm.to_latlon(node.utm_easting, node.utm_northing, node.utm_zone_number, node.utm_zone_letter)
+            node.latitude, node.longitude = utm.to_latlon(node.utm_easting, node.utm_northing, node.utm_zone_number, node.utm_zone_letter)
         elif Network.COORDINATES_MODE == Network.COORDINATES_MODE_LAT_LONG:
             node.latitude = float(parsed_elements[3])
             node.longitude = float(parsed_elements[2])

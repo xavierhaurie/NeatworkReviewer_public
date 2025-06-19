@@ -137,7 +137,7 @@ Make and distribute new version from a terminal window:
 
 IMPORTANT:
 
-When using the latest version of pyinstallter, that is version 6.x, the way that
+When using the latest version of pyinstaller, that is version 6.x, the way that
 it puts things together makes Windows 10 Defender's think there is a virus in the file.
 cd
 c.f. https://search.brave.com/search?q=pyinstaller+generates+a+file+with+a+virus+on+Windows+Defender+10&source=desktop&summary=1&conversation=b67b84c2165b8f3305a50f
@@ -167,14 +167,24 @@ by pyinstaller
 If using VSCode, ensure it is using the right version of python, that is 3.11.11 or earlier,
 because those versions contain the "imp" module which is needed by pyinstaller versions earlier than 6
 
+The recipe or creating .executables, as f 6/6/2025:
 
+anaconda make env with python 3.10.18
+install pyinstaller 4.10
+remove existing dist/neat_work_reviewer.exe file if it exists
+
+This works: 
+
+pyinstaller --windowed --add-data "neat_work_reviewer.qml;." neat_work_reviewer.py 
+
+this works too but the executable takes a long time to start up, which seems to be the norm with "large" python programs -->
+
+pyinstaller --windowed --onefile --add-data "neat_work_reviewer.qml;." --noupx neat_work_reviewer.py 
+
+
+Alternative to pyinstaller:
 
 as per https://search.brave.com/search?q=where+is+freeze.py%3F&summary=1&conversation=765009110e4f5d23b6b7d8
 conda install conda-forge::cx_freeze
 
  
-
-anaconda make env with python 3.10.18
-install pyinstaller 4.10
-pyinstaller --windowed --add-data "neat_work_reviewer.qml;." neat_work_reviewer.py   <--- this works
-pyinstaller --windowed --onefile --add-data "neat_work_reviewer.qml;." neat_work_reviewer.py <--- this works too but the executable takes a long time to start up
