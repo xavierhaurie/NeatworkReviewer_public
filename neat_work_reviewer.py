@@ -246,9 +246,9 @@ class MainWindow(QMainWindow):
         self.utm_zone_letter = None
 
         # example:
-        self.utm_zone_number = 16    
-        self.utm_zone_letter = 'N'   # right now this is a point in Nicaragua
-            
+        self.utm_zone_number = Network.COORDINATES_MODE_UTM_ZONE    
+        self.utm_zone_letter = Network.COORDINATES_MODE_UTM_LETTER
+
 
     # TODO: change to handle UTM coordinates as well
     def set_reference_coordinates__(self):
@@ -730,7 +730,7 @@ and pipes for dealing with the pressure constraint when a pipe goes uphill)""")
             dest_longitude = dest_point.longitude
             node.coordinates = QtPositioning.QGeoCoordinate(dest_latitude, dest_longitude)
         elif Network.COORDINATES_MODE == Network.COORDINATES_MODE_UTM:
-            node.coordinates = QtPositioning.QGeoCoordinate(node.utm_latitude, node.utm_longitude)
+            node.coordinates = QtPositioning.QGeoCoordinate(node.latitude, node.longitude)
         elif Network.COORDINATES_MODE == Network.COORDINATES_MODE_LAT_LONG:
             node.coordinates = QtPositioning.QGeoCoordinate(node.latitude, node.longitude)
         else:

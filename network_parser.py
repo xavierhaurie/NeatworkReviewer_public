@@ -47,12 +47,15 @@ class NetworkParser:
         node.height_safety_factor = 1
 
         if Network.COORDINATES_MODE == Network.COORDINATES_MODE_UTM:
-            node.utm_easting = float(parsed_elements[2]) - 500000
+            # node.utm_easting = float(parsed_elements[2]) - 500000
+            node.utm_easting = float(parsed_elements[2])
             node.utm_northing = float(parsed_elements[3])
-            node.utm_zone_number = 16
-            node.utm_zone_letter = "N"          
-            node.utm_latitude, node.utm_longitude = utm.to_latlon(node.utm_easting, node.utm_northing, node.utm_zone_number, node.utm_zone_letter)
-            node.latitude, node.longitude = utm.to_latlon(node.utm_easting, node.utm_northing, node.utm_zone_number, node.utm_zone_letter)
+            node.latitude, node.longitude = utm.to_latlon(
+                node.utm_easting,
+                node.utm_northing,
+                Network.COORDINATES_MODE_UTM_ZONE,
+                Network.COORDINATES_MODE_UTM_LETTER
+                )
         elif Network.COORDINATES_MODE == Network.COORDINATES_MODE_LAT_LONG:
             node.latitude = float(parsed_elements[3])
             node.longitude = float(parsed_elements[2])

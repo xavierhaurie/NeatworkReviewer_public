@@ -125,7 +125,9 @@ class Network:
     COORDINATES_MODE_UTM = 'UTM'
     COORDINATES_MODE_CARTESIAN = 'CARTESIAN'
     COORDINATES_MODE = COORDINATES_MODE_UTM  # LAT_LONG, UTM, CARTESIAN
-
+    # right now this is a point in Nicaragua
+    COORDINATES_MODE_UTM_ZONE = 16
+    COORDINATES_MODE_UTM_LETTER = 'N'  # True for northern hemisphere, False for southern hemisphere
 
     def __init__(self, file_name_root, file_name_extension, ref_point=None):
 

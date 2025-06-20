@@ -4,7 +4,7 @@ from shapely.geometry import Point, LineString
 import geopandas as gpd
 import logging
 from network import Network
-
+import utm
 
 class NetworkExport:
 
@@ -22,11 +22,20 @@ class NetworkExport:
         str += '\n!Nodes'
         for key in network.nodes.keys():
             node = network.nodes[key]
-            if network.file_name_extension == '.tpo':
-                str += f"\n{node.name},{node.height:.2f},{node.longitude},{node.latitude},{node.num_faucets},{2 if node.is_faucet else 0 if node.is_source else 1}"
+            
+            if Network.COORDINATES_MODE == Network.COORDINATES_MODE_UTM:
+                # The two values returned by utm.from_latlon are really easting and northing, not lat/lon
+                # but it's more expedient to call them by the same names as the original code
+                (export_longitude, export_latitude, _, _) = utm.from_latlon(node.latitude, node.longitude, Network.COORDINATES_MODE_UTM_ZONE, Network.COORDINATES_MODE_UTM_LETTER)
             else:
-                str += f"\n{node.name},{node.height:.2f},{node.longitude},{node.latitude},{node.ideal_orifice},{node.commercial_orifice},{2 if node.is_faucet else 0 if node.is_source else 1}"
-        
+                export_longitude = node.longitude
+                export_latitude = node.latitude
+
+            if network.file_name_extension == '.tpo':
+                str += f"\n{node.name},{node.height:.2f},{export_longitude},{export_latitude},{node.num_faucets},{2 if node.is_faucet else 0 if node.is_source else 1}"
+            else:
+                str += f"\n{node.name},{node.height:.2f},{export_longitude},{export_latitude},{node.ideal_orifice},{node.commercial_orifice},{2 if node.is_faucet else 0 if node.is_source else 1}"
+
         str += '\n!Pipes'
         for pipe_key in network.pipes.keys():
             pipe = network.pipes[pipe_key]
